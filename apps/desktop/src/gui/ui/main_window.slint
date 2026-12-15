@@ -2100,9 +2100,11 @@ export component MainWindow inherits Window {
                 font-size: 13px; wrap: word-wrap; color: WorkbenchStyle.text;
             }
             HorizontalLayout {
-                x: 16px; y: 92px; width: parent.width - 32px; height: 32px; spacing: 10px;
-                WorkbenchButton { text: "Sound settings"; clicked => { root.skyrelay-sound(); } }
+                x: 16px; y: 92px; width: parent.width - 32px; height: 36px; spacing: 10px;
+                property <length> action-width: (self.width - 20px) / 3;
+                WorkbenchButton { width: parent.action-width; text: "Sound settings"; clicked => { root.skyrelay-sound(); } }
                 WorkbenchButton {
+                    width: parent.action-width;
                     text: root.keep-awake ? "Allow idle sleep" : "Keep Mac awake";
                     clicked => {
                         let active = root.toggle-skyrelay-awake();
@@ -2110,7 +2112,7 @@ export component MainWindow inherits Window {
                         root.keep-awake = active;
                     }
                 }
-                WorkbenchButton { text: "Advanced desktop"; clicked => { root.skyrelay-advanced = true; } }
+                WorkbenchButton { width: parent.action-width; text: "Advanced desktop"; clicked => { root.skyrelay-advanced = true; } }
             }
             Text {
                 x: 16px; y: 131px; width: parent.width - 32px; height: 26px;

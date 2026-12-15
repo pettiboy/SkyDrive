@@ -195,6 +195,41 @@ bool VerifyWorkbenchPopups(RenderTestPlatform& platform) {
   return Check(!main->get_about_open(), "Escape must dismiss About");
 }
 
+bool VerifySkyRelaySetup(RenderTestPlatform& platform) {
+  auto main = CreateMainWindow();
+  auto& screen = *platform.adapter;
+  main->set_mac_permission_settings_visible(true);
+  main->set_ip_direct_enabled(false);
+  main->window().set_size(slint::LogicalSize(
+      {main->get_minimum_window_width(), main->get_minimum_window_height()}));
+  bool awake = false;
+  int permissions = 0, sound = 0;
+  main->on_open_permissions([&] { ++permissions; });
+  main->on_skyrelay_sound([&] { ++sound; });
+  main->on_toggle_skyrelay_awake([&] { awake = !awake; return awake; });
+  main->show();
+  screen.Settle();
+  if (!Check(main->get_window_title() == "SkyRelay" && !awake,
+             "Mac setup must start with sleep prevention off")) return false;
+
+  screen.Click(460, 216);
+  screen.Click(115, 374);
+  screen.Click(320, 374);
+  if (!Check(permissions == 1 && sound == 1 && awake,
+             "Setup, Sound and idle sleep need distinct hit targets")) return false;
+  const auto idle_heading = screen.Region(36, 275, 380, 24);
+  main->set_phone_sharing(true);
+  screen.Settle();
+  if (!Check(idle_heading != screen.Region(36, 275, 380, 24),
+             "Receiving audio must update the microphone heading")) return false;
+
+  screen.Click(520, 374);  // Advanced desktop
+  screen.Click(155, 20);   // Phone setup with the mode switch hidden
+  screen.Click(320, 374);
+  return Check(!awake && sound == 1 && permissions == 1,
+               "Returning from Advanced must keep the sleep toggle available");
+}
+
 bool VerifyAutostartSettings(RenderTestPlatform& platform) {
   auto main = CreateMainWindow();
   auto& screen = *platform.adapter;
@@ -421,5 +456,6 @@ int main() {
   if (!VerifyServerPanel(*backend)) return 4;
   if (!VerifyAutostartSettings(*backend)) return 5;
   if (!VerifyUpdateRecovery(*backend)) return 6;
+  if (!VerifySkyRelaySetup(*backend)) return 7;
   std::cout << "Slint popup rendering and local input passed.\n";
 }

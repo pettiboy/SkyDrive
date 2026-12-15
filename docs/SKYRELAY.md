@@ -34,6 +34,7 @@ Run `git submodule update --init --recursive` first. Use Xmake 3.1.1 or later. O
 From the repository root, follow the [Mac prerequisites](BUILD_EN.md#macos) and run these commands for Apple Silicon. For Intel, use pkg_x64.sh instead.
 
 ```sh
+export MACOSX_DEPLOYMENT_TARGET=14.0
 xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.12 --USE_CUDA=false -y
 xmake b crossdesk
 SKYRELAY_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.12

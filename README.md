@@ -1,6 +1,12 @@
-> **Mac and mobile landing page** · [Preview](landing/preview.jpg) · [Local setup and demo](landing/README.md)
->
-> This private copy tracks [kunkundi/crossdesk](https://github.com/kunkundi/crossdesk). The app code and downloads come from upstream.
+# SkyRelay
+
+Stream your Mac’s screen to an iPhone or Android phone and send your voice back to the Mac.
+
+[Preview the landing page](landing/preview.jpg) · [Run the local demo](landing/README.md)
+
+SkyRelay is a private project based on [CrossDesk](https://github.com/kunkundi/crossdesk). The public installers and documentation below belong to the upstream project.
+
+## Upstream CrossDesk documentation
 
 <div align="center">
   <img src="docs/images/crossdesk-banner.svg" width="420" alt="CrossDesk logo with the icon on the left and a two-tone wordmark on the right" />

@@ -1,6 +1,6 @@
-# CrossDesk for Mac and mobile
+# SkyRelay for Mac and mobile
 
-![CrossDesk landing page with the Mac desktop on a phone](preview.jpg)
+![SkyRelay landing page with the Mac desktop on a phone](preview.jpg)
 
 Open [index.html](index.html) locally in a browser. The page runs directly from disk without a build, a backend, or a public deployment. To preview it through a local HTTP server, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory landing` from the repository root.
 
@@ -12,7 +12,7 @@ The download dialog links to the original [CrossDesk releases](https://github.co
 
 ## Assets
 
-The mark adapts the [CrossDesk icon](../docs/images/crossdesk-banner.svg). The phone and dock use local CSS and SVG. The Latin subsets of [Manrope](assets/manrope-OFL.txt) and [Instrument Serif](assets/instrument-OFL.txt) come from Fontsource under the SIL Open Font License.
+The SkyRelay paper plane is an original [SVG](assets/mark.svg). The phone and dock use local CSS and SVG. The Latin subsets of [Manrope](assets/manrope-OFL.txt) and [Instrument Serif](assets/instrument-OFL.txt) come from Fontsource under the SIL Open Font License.
 
 <details>
 <summary>Image generation prompts</summary>

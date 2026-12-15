@@ -7,6 +7,7 @@
 #include <ApplicationServices/ApplicationServices.h>
 #include <CoreGraphics/CoreGraphics.h>
 #include <CoreAudio/CoreAudio.h>
+#include <IOKit/pwr_mgt/IOPMLib.h>
 #import <AppKit/AppKit.h>
 #import <Foundation/Foundation.h>
 #include <cstdlib>
@@ -28,7 +29,7 @@ NSURL* BundledMicrophoneInstaller() {
   return [installer checkResourceIsReachableAndReturnError:nil] ? installer : nil;
 }
 
-bool HasCrossDeskMicrophone() {
+AudioDeviceID PhoneMicrophone() {
   AudioObjectPropertyAddress address{kAudioHardwarePropertyTranslateUIDToDevice,
                                      kAudioObjectPropertyScopeGlobal,
                                      kAudioObjectPropertyElementMain};
@@ -36,8 +37,18 @@ bool HasCrossDeskMicrophone() {
   AudioDeviceID device = kAudioObjectUnknown;
   UInt32 size = sizeof(device);
   return AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, sizeof(uid),
-                                    &uid, &size, &device) == noErr &&
-         device != kAudioObjectUnknown;
+                                    &uid, &size, &device) == noErr ? device : kAudioObjectUnknown;
+}
+
+bool IsDefaultInput(AudioDeviceID phone) {
+  if (phone == kAudioObjectUnknown) return false;
+  AudioObjectPropertyAddress address{kAudioHardwarePropertyDefaultInputDevice,
+                                     kAudioObjectPropertyScopeGlobal,
+                                     kAudioObjectPropertyElementMain};
+  AudioDeviceID current = kAudioObjectUnknown;
+  UInt32 size = sizeof(current);
+  return AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, 0, nullptr,
+                                    &size, &current) == noErr && current == phone;
 }
 
 void OpenPrivacyPreferences(const char *pane) {
@@ -88,6 +99,21 @@ void GuiRuntime::OpenMacMicrophoneInstaller() {
     LOG_WARN("Cannot open the bundled CrossDesk Microphone installer");
 }
 
+// Local opt-in for this run only. The display can sleep and the screen can lock.
+// macOS drops a process's assertions on exit, including abnormal termination.
+bool GuiRuntime::ToggleSkyRelayAwake() {
+  static IOPMAssertionID assertion = kIOPMNullAssertionID;
+  if (assertion != kIOPMNullAssertionID) {
+    if (IOPMAssertionRelease(assertion) == kIOReturnSuccess) assertion = kIOPMNullAssertionID;
+  } else {
+    IOPMAssertionID created = kIOPMNullAssertionID;
+    if (IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep,
+                                    kIOPMAssertionLevelOn, CFSTR("SkyRelay phone access"),
+                                    &created) == kIOReturnSuccess) assertion = created;
+  }
+  return assertion != kIOPMNullAssertionID;
+}
+
 void GuiRuntime::OpenAccessibilityPreferences() {
   if (mac_permission_migration_task_.valid()) return;
   if (!mac_accessibility_permission_requested_) {
@@ -132,10 +158,13 @@ void GuiRuntime::RefreshMacPermissionStatus(bool force) {
     return;
   }
 
+  const AudioDeviceID phone = PhoneMicrophone();
+  mac_phone_input_selected_ = IsDefaultInput(phone);
   if (!mac_permission_status_initialized_ || show_request_permission_window_ ||
-      mac_permission_dialog_requested_) {
+      mac_permission_dialog_requested_ ||
+      (phone != kAudioObjectUnknown) != (mac_microphone_state_ == MacMicrophoneState::ready)) {
     mac_microphone_installer_available_ = BundledMicrophoneInstaller() != nil;
-    if (HasCrossDeskMicrophone()) {
+    if (phone != kAudioObjectUnknown) {
       mac_microphone_state_ = MacMicrophoneState::ready;
     } else {
       NSString* binary = @"/Library/Audio/Plug-Ins/HAL/CrossDeskMicrophone.driver/Contents/MacOS/CrossDeskMicrophone";

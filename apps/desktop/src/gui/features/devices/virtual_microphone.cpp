@@ -110,7 +110,7 @@ bool VirtualMicrophone::Push(const void* pcm, std::size_t bytes) {
   bool writable = queued >= 0;
   if (queued > kMaxQueueBytes - length) writable = SDL_ClearAudioStream(stream_);
   if (writable && SDL_PutAudioStreamData(stream_, pcm, length)) {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
     receiving_.store(true, std::memory_order_relaxed);
 #endif
     return true;
@@ -129,7 +129,7 @@ bool VirtualMicrophone::DeviceRemoved(std::uint32_t device) {
 }
 
 void VirtualMicrophone::CloseLocked() {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
   receiving_.store(false, std::memory_order_relaxed);
 #endif
 #ifndef __OHOS__

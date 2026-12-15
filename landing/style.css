@@ -190,7 +190,14 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
 .demo-controls { gap: 12px; }
 .demo-controls button { min-height: 46px; height: auto; font-size: 15px; }
 #reset { margin-left: auto; padding: 4px; font-weight: 700; }
-#demo-mic[aria-pressed=true] { color: var(--blue); border-color: currentColor; }
+#demo-session { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 24px; font-size: clamp(12px, 3cqw, 16px); pointer-events: none; color: white; background: #101728; white-space: nowrap; }
+.demo-bar { display: flex; margin: 0 auto 16px; padding: 4px; max-width: 420px; background: #101728; border-radius: 30px; }
+.demo-bar button { flex: 1; min-height: 44px; padding: 0; color: white; font-size: clamp(12px, 3.5vw, 15px); font-weight: 700; border-radius: 24px; }
+.demo-bar button:disabled { color: #acb7cc; cursor: default; }
+.demo-bar button[aria-pressed=true] { background: #204fe0; }
+.demo-bar button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
+#demo-mic { flex: 1.35; display: flex; align-items: center; gap: 4px; justify-content: center; }
+#demo-mic svg { width: 16px; height: 16px; }
 #status { font-size: 14px; }
 .note { position: absolute; inset: 14% 22% 19%; border-radius: 2cqw; text-align: center; background: white; box-shadow: 0 10px 32px #14214260; overflow: hidden; cursor: auto; }
 .note label { background: #ffdf7c; display: block; font-weight: 750; padding: 6px; font-size: 14px; }

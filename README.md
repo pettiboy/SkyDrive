@@ -2,7 +2,7 @@
 
 Stream your Mac’s screen to an iPhone or Android phone and send your voice back to the Mac.
 
-[Preview the landing page](landing/preview.jpg) · [Run the local demo](landing/README.md)
+[Set up SkyRelay](docs/SKYRELAY.md) · [Preview the landing page](landing/preview.jpg) · [Run the local demo](landing/README.md)
 
 SkyRelay is a private project based on [CrossDesk](https://github.com/kunkundi/crossdesk). The public installers and documentation below belong to the upstream project.
 

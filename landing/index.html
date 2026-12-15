@@ -111,15 +111,15 @@
         <div id="steps">
           <details name="setup" open>
             <summary><span>01</span>Set up your Mac</summary>
-            <p>Install CrossDesk on macOS 14 or later. Grant Screen Recording and Accessibility access, then install the built-in virtual microphone when prompted.</p>
+            <p>Open SkyRelay on macOS 14 or later and choose Finish setup. Grant Screen Recording and Accessibility access, then install the virtual microphone. Public builds use CrossDesk.</p>
           </details>
           <details name="setup">
             <summary><span>02</span>Connect your phone</summary>
-            <p>Keep CrossDesk running on your awake Mac in ID mode. Open the iOS or Android app, enter the Mac’s nine-digit device ID, tap Connect, and enter the connection password.</p>
+            <p>Leave your Mac awake with the app running in ID mode. Open the iOS or Android app, enter the Mac’s nine-digit device ID, tap Connect, and enter the connection password.</p>
           </details>
           <details name="setup">
             <summary><span>03</span>Share your microphone</summary>
-            <p>Tap <strong>Share microphone</strong> in the floating session menu and allow mic access. Select <strong>CrossDesk Microphone</strong> in your Mac app or under System Settings → Sound → Input.</p>
+            <p>Select <strong>CrossDesk Microphone</strong> under Sound → Input on your Mac. Tap <strong>Mic</strong> on your phone and allow access. In CrossDesk, choose Share microphone in the floating menu.</p>
           </details>
         </div>
       </div>
@@ -159,11 +159,11 @@
       <div>
         <details>
           <summary>Can I connect away from home?</summary>
-          <p>Yes. Use device ID mode with both devices online. Keep the Mac plugged in, awake, and running CrossDesk. Test a connection over mobile data before leaving, and keep your device ID and password private.</p>
+          <p>Yes. Use device ID mode with both devices online. Keep the Mac plugged in, awake, and running SkyRelay. Test a connection over mobile data before leaving, and keep your device ID and password private.</p>
         </details>
         <details>
           <summary>Can I talk to Skydive on my Mac?</summary>
-          <p>CrossDesk can send voice to a virtual microphone on your Mac. Skydive compatibility hasn’t been verified. First check that the input meter moves in Sound settings, then try a simple request with Skydive in voice mode. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">Read the Skydive guide</a>.</p>
+          <p>Tap Mic and check the input meter in Sound settings. Tap Skydive to send Control + Space. With Skydive open, tap Voice to send Command + D. These shortcuts assume the default settings. Live voice compatibility hasn’t been verified. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">Read the Skydive guide</a>.</p>
         </details>
         <details>
           <summary>When is my microphone live?</summary>
@@ -202,17 +202,23 @@
   <dialog id="demo" aria-labelledby="demo-title">
     <form method="dialog"><button class="close" aria-label="Close demo"><svg><use href="#close"/></svg></button></form>
     <h2 id="demo-title">Try the <em>controls.</em></h2>
-    <p>Tap to move the pointer, type in Notes, or toggle the mic. This simulation never connects to a Mac or records audio.</p>
+    <p>Tap Mic, then Skydive, then Voice. This simulation never connects to a Mac or records audio.</p>
     <div class="demo-screen">
       <div class="note" hidden>
         <button class="note-close" aria-label="Close Notes"><svg><use href="#close"/></svg></button>
         <label for="note">Notes</label>
         <textarea id="note" maxlength="350" spellcheck="false" placeholder="Try typing here…"></textarea>
       </div>
+      <div id="demo-session" hidden></div>
+    </div>
+    <div class="demo-bar" role="group" aria-label="Simulated Mac shortcuts">
+      <button id="demo-mic" aria-pressed="false"><svg><use href="#muted"/></svg><span>Mic off</span></button>
+      <button id="demo-skydive" aria-pressed="false">Skydive</button>
+      <button id="demo-voice" aria-pressed="false" disabled>Voice</button>
+      <button id="demo-esc" aria-label="Send Escape twice" disabled>Esc ×2</button>
     </div>
     <div class="demo-controls">
       <button class="primary" id="notes" aria-expanded="false">Open Notes</button>
-      <button class="secondary" id="demo-mic" aria-pressed="false"><svg><use href="#muted"/></svg><span>Mic off</span></button>
       <button id="reset">Reset</button>
     </div>
     <p id="status" role="status">Simulated microphone is off.</p>

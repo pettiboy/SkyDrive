@@ -59,7 +59,15 @@ normalize_app_version() {
 
 APP_VERSION="$(normalize_app_version "$1")"
 
+BUNDLE_NAME="$APP_NAME_UPPER"
 APP_BUNDLE="${APP_NAME_UPPER}.app"
+# A private local build must not install over CrossDesk or change login items.
+if [[ "${SKYRELAY_APP_ONLY:-0}" == 1 ]]; then
+    BUNDLE_NAME="SkyRelay"
+    ICON_PATH="${PROJECT_ROOT}/apps/desktop/resources/macos/skyrelay.icns"
+    APP_BUNDLE="build/SkyRelay.app"
+    IDENTIFIER="io.github.pettiboy.skyrelay"
+fi
 CONTENTS_DIR="${APP_BUNDLE}/Contents"
 MACOS_DIR="${CONTENTS_DIR}/MacOS"
 RESOURCES_DIR="${CONTENTS_DIR}/Resources"
@@ -70,9 +78,11 @@ DMG_NAME="${APP_NAME}-${PLATFORM}-${ARCH}-${APP_VERSION}.dmg"
 VOL_NAME="Install ${APP_NAME_UPPER}"
 
 echo "delete old files"
-rm -rf "${APP_BUNDLE}" "${PKG_NAME}" "${DMG_NAME}" build_pkg_temp build_pkg_scripts CrossDesk_dmg_temp
-
-mkdir -p build_pkg_temp
+rm -rf "${APP_BUNDLE}"
+if [[ "${SKYRELAY_APP_ONLY:-0}" != 1 ]]; then
+    rm -rf "${PKG_NAME}" "${DMG_NAME}" build_pkg_temp build_pkg_scripts CrossDesk_dmg_temp
+    mkdir -p build_pkg_temp
+fi
 mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
 
 cp "${EXECUTABLE_PATH}" "${MACOS_DIR}/${APP_NAME_UPPER}"
@@ -94,9 +104,9 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>${APP_NAME_UPPER}</string>
+    <string>${BUNDLE_NAME}</string>
     <key>CFBundleDisplayName</key>
-    <string>${APP_NAME_UPPER}</string>
+    <string>${BUNDLE_NAME}</string>
     <key>CFBundleIdentifier</key>
     <string>${IDENTIFIER}</string>
     <key>CFBundleVersion</key>
@@ -125,7 +135,10 @@ find "${APP_BUNDLE}" -name '._*' -delete
 "${SCRIPT_DIR}/bundle_app.sh" "${APP_BUNDLE}" "${BINARY_ARCH}" "$(dirname "${EXECUTABLE_PATH}")/libslint_cpp.dylib"
 "${SCRIPT_DIR}/verify_app.sh" "${APP_BUNDLE}" "${BINARY_ARCH}"
 
-echo ".app created successfully."
+echo "${APP_BUNDLE} created successfully."
+if [[ "${SKYRELAY_APP_ONLY:-0}" == 1 ]]; then
+    exit 0
+fi
 
 mkdir -p build_pkg_scripts
 install -m 0755 "${SCRIPT_DIR}/autostart_postinstall.sh" build_pkg_scripts/postinstall

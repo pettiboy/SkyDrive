@@ -26,6 +26,8 @@ class VirtualMicrophone {
 
 #ifdef _WIN32
   static bool HasCableEndpoint();
+#endif
+#if defined(_WIN32) || defined(__APPLE__)
   // The controller can still be waiting for permission after Open succeeds.
   bool IsReceiving() const { return receiving_.load(std::memory_order_relaxed); }
 #endif
@@ -35,7 +37,7 @@ class VirtualMicrophone {
   void Close();
 
  private:
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
   std::atomic<bool> receiving_{false};
 #endif
   std::mutex mutex_;

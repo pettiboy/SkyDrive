@@ -352,6 +352,8 @@ class GuiRuntime : protected gui_detail::GuiState {
   MacMicrophoneState mac_microphone_state_ = MacMicrophoneState::missing;
   bool mac_microphone_installer_available_ = false;
   void OpenMacMicrophoneInstaller();
+  bool ToggleSkyRelayAwake();
+  bool mac_phone_input_selected_ = false;
   bool CheckScreenRecordingPermission();
   bool CheckAccessibilityPermission();
   void OpenScreenRecordingPreferences();

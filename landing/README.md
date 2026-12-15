@@ -6,7 +6,7 @@ Open [index.html](index.html) locally in a browser. The page runs directly from 
 
 ## What the demo does
 
-Try moving the pointer, opening Notes, typing and toggling the simulated mic. Reset or close the dialog to discard the note. The page never requests microphone permissions or connects to a real Mac. It loads all fonts, scripts and images locally.
+Tap Mic, Skydive and Voice in order to simulate voice input. Esc ×2 closes the simulated Skydive session and leaves the mic toggle independent. You can also move the pointer and type in Notes. Reset or close the dialog to discard the note. The page never requests microphone permissions or connects to a real Mac. It loads all fonts, scripts and images locally.
 
 The download dialog links to the original [CrossDesk releases](https://github.com/kunkundi/crossdesk/releases) and [iOS app](https://apps.apple.com/app/id6828859211). The Mac and Android links pin v1.7.12. Check the filenames, release tag and displayed version together when updating them. For actual sessions, follow the [microphone guide](../docs/USER_GUIDE_EN.md#microphone-forwarding). Skydive compatibility needs a live device test.
 

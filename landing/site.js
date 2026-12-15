@@ -47,7 +47,7 @@ function setMicrophone(button, on) {
   button.querySelector("span:last-child").textContent = on ? "Mic on" : "Mic off";
   button.title = on ? "Mute simulated microphone" : "Unmute simulated microphone";
   if (button === demoMic) {
-    statusLine.textContent = on ? "Simulated input · CrossDesk Microphone" : "Simulated microphone is off.";
+    renderSession();
   }
 }
 [heroMic, demoMic].forEach(button => button.addEventListener("click", () => {
@@ -64,6 +64,31 @@ desktop.addEventListener("click", event => {
   pointer.style.left = Math.min(97, 100 * (event.clientX - rect.left) / rect.width) + "%";
   pointer.style.top = Math.min(93, 100 * (event.clientY - rect.top) / rect.height) + "%";
 });
+
+const skydive = demo.querySelector("#demo-skydive");
+const voice = demo.querySelector("#demo-voice");
+const escapeTwice = demo.querySelector("#demo-esc");
+const banner = demo.querySelector("#demo-session");
+const pressed = button => button.getAttribute("aria-pressed") === "true";
+
+function renderSession() {
+  const open = pressed(skydive);
+  const sharing = pressed(demoMic);
+  voice.disabled = escapeTwice.disabled = banner.hidden = !open;
+  if (!open) voice.setAttribute("aria-pressed", "false");
+  banner.textContent = !pressed(voice) ? "Skydive · Text" :
+    sharing ? "Skydive · Voice ready" : "Skydive · Mic off";
+  statusLine.textContent = !sharing ? "Simulated microphone is off." :
+    pressed(voice) ? "Simulated voice input from your phone." :
+    "Mic on · Simulated input to CrossDesk Microphone.";
+}
+for (const button of [skydive, voice, escapeTwice]) {
+  button.addEventListener("click", () => {
+    const target = button === escapeTwice ? skydive : button;
+    target.setAttribute("aria-pressed", String(button !== escapeTwice && !pressed(target)));
+    renderSession();
+  });
+}
 
 const note = demo.querySelector(".note");
 const noteText = demo.querySelector("#note");
@@ -82,6 +107,7 @@ demo.querySelector(".note-close").addEventListener("click", () => {
 function resetDemo() {
   noteText.value = "";
   setNote(false);
+  skydive.setAttribute("aria-pressed", "false");
   setMicrophone(demoMic, false);
   pointer.style.removeProperty("left");
   pointer.style.removeProperty("top");

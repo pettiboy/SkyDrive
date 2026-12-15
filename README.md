@@ -1,3 +1,7 @@
+> **Mac and mobile landing page** · [Preview](landing/preview.jpg) · [Local setup and demo](landing/README.md)
+>
+> This private copy tracks [kunkundi/crossdesk](https://github.com/kunkundi/crossdesk). The app code and downloads come from upstream.
+
 <div align="center">
   <img src="docs/images/crossdesk-banner.svg" width="420" alt="CrossDesk logo with the icon on the left and a two-tone wordmark on the right" />
   <p>A lightweight, cross-platform remote desktop for computers, browsers, mobile devices, and terminals, with DeskHub for viewing and controlling multiple desktops.</p>

@@ -170,6 +170,7 @@ struct RemoteSessionView: View {
     @State private var disconnectConfirmationVisible = false
     @State private var cursorPosition: CGPoint?
     @State private var statusMenuVisible = false
+    @State private var skyRelayCompact = false
     private static let orbDiameter: CGFloat = 54
     @State private var statusOrbIdle = false
     @State private var statusOrbHovered = false
@@ -755,6 +756,21 @@ struct RemoteSessionView: View {
                 .frame(width: containerSize.width, height: containerSize.height)
                 .allowsHitTesting(statusMenuVisible)
 
+                if session.remotePlatform == .macos && session.isConnected && session.hasVideoFrame
+                    && !session.viewOnly && !gameActive && !statusMenuVisible && !keyboardInputVisible
+                    && !session.privacyScreen.unlockNotice && !disconnectConfirmationVisible
+                    && !showingFileImporter && session.remoteUpdateMessage == nil
+                    && scenePhase == .active && containerSize.width >= 302 {
+                    let barWidth: CGFloat = skyRelayCompact ? 98 : 238
+                    let offset = radius + barWidth / 2 + 6
+                    let x = orbCenter.x < containerSize.width / 2 ? orbCenter.x + offset : orbCenter.x - offset
+                    skyRelayControls
+                        .frame(width: barWidth, height: 50)
+                        .background(Color.black.opacity(0.84), in: Capsule())
+                        .reportPrivacyControlFrame()
+                        .position(x: min(max(x, barWidth / 2), containerSize.width - barWidth / 2), y: orbCenter.y)
+                }
+
                 CrossDeskStatusOrb(isExpanded: statusMenuVisible)
                     .frame(width: Self.orbDiameter, height: Self.orbDiameter)
                     .opacity(statusOrbIdle ? 0.5 : 1)
@@ -789,6 +805,45 @@ struct RemoteSessionView: View {
 
     private var orbCanIdle: Bool {
         scenePhase == .active && !statusMenuVisible && !statusOrbHovered && !statusOrbPressed
+    }
+
+    // Use the same guarded session methods as the advanced menu. Never start
+    // capture on connect, shortcut activation, foregrounding, or reconnection.
+    private var skyRelayControls: some View {
+        let sharing = session.microphoneSharing
+        let pending = session.microphoneRequest != 0 && !sharing
+        return HStack(spacing: 0) {
+            Button(action: session.toggleMicrophone) {
+                Text(sharing ? "Mic on" : pending ? "Wait…" : session.supportsMicrophone ? "Mic" : "N/A")
+                    .frame(width: 50, height: 44).contentShape(Rectangle())
+                    .background(sharing ? Color.blue : Color.clear, in: Capsule())
+            }
+            .disabled(!session.supportsMicrophone && !sharing && !pending)
+            .accessibilityLabel(sharing ? "Stop sharing microphone" : pending ? "Cancel microphone request" : "Share microphone")
+            if !skyRelayCompact {
+                Button { session.sendKeyChord(0x20, modifiers: [0x11]) } label: {
+                    Text("Skydive").frame(width: 54, height: 44).contentShape(Rectangle())
+                }.accessibilityHint("Sends Control Space")
+                Button { session.sendKeyChord(0x44, modifiers: [0x5B]) } label: {
+                    Text("Voice").frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityHint("Sends Command D. Use only with Skydive active.")
+                Button {
+                    session.sendKeyStroke(0x1B)
+                    session.sendKeyStroke(0x1B)
+                } label: {
+                    Text("Esc ×2").frame(width: 44, height: 44).contentShape(Rectangle())
+                }.accessibilityLabel("Send Escape twice")
+            }
+            Button { skyRelayCompact.toggle() } label: {
+                Image(systemName: skyRelayCompact ? "chevron.right" : "chevron.left")
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }.accessibilityLabel(skyRelayCompact ? "Expand controls" : "Collapse controls")
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 12, weight: .semibold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .foregroundStyle(.white)
     }
 
     private func toggleStatusMenu() {

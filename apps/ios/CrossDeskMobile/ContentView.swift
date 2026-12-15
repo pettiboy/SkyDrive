@@ -499,7 +499,7 @@ private struct ConnectionHomeView: View {
     private var remoteConnectionPanel: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text(NSLocalizedString("远程桌面", comment: ""))
+                Text("SkyRelay")
                     .font(.title3.weight(.bold))
                 Spacer(minLength: 12)
                 Toggle(NSLocalizedString("仅观看", comment: ""), isOn: $session.connectViewOnly)
@@ -510,7 +510,7 @@ private struct ConnectionHomeView: View {
             }
 
             HStack(spacing: 10) {
-                let placeholder = NSLocalizedString("设备 ID、IP 或域名", comment: "")
+                let placeholder = "Mac ID or address"
                 TextField(placeholder, text: groupedRemoteID,
                           prompt: Text(placeholder).foregroundColor(MobileTheme.placeholder))
                     .keyboardType(.asciiCapable)
@@ -520,6 +520,12 @@ private struct ConnectionHomeView: View {
                     .font(.system(.title3, design: .rounded).weight(.semibold))
                     .monospacedDigit()
                     .focused($remoteIDFocused)
+                    .submitLabel(.go)
+                    .onSubmit {
+                        if !trimmedRemoteID.isEmpty && !session.isConnecting {
+                            connectOrPromptForPassword(for: trimmedRemoteID, viewOnly: session.connectViewOnly)
+                        }
+                    }
                     .padding(.horizontal, 15)
                     .frame(height: 54)
                     .background(remoteIDFocused ? MobileTheme.focusedInput : MobileTheme.input,
@@ -616,7 +622,7 @@ private struct ConnectionHomeView: View {
     private func recentConnectionsPanel(windowWidth: CGFloat) -> some View {
         let connections = orderedRecentConnections
         let scrollIndicatorGutter: CGFloat = 8
-        let title = Text(NSLocalizedString("最近连接", comment: "")).font(.title3.bold())
+        let title = Text(session.recentConnections.isEmpty ? "First connection" : "Reconnect").font(.title3.bold())
         VStack(alignment: .leading, spacing: 14) {
             if session.recentConnections.isEmpty {
                 title
@@ -644,12 +650,12 @@ private struct ConnectionHomeView: View {
 
             if session.recentConnections.isEmpty {
                 VStack(spacing: 10) {
-                    Image(systemName: "clock.arrow.circlepath")
+                    Image(systemName: "laptopcomputer.and.iphone")
                         .font(.system(size: 30, weight: .medium))
                         .foregroundStyle(.tertiary)
-                    Text(NSLocalizedString("还没有连接记录", comment: ""))
+                    Text("Open SkyRelay on your Mac")
                         .font(.headline)
-                    Text(NSLocalizedString("成功连接后，这里会显示远端桌面的缩略图。", comment: ""))
+                    Text("Enter the ID shown on your Mac, then tap Connect. Leave View only off to share your mic.")
                         .font(.footnote)
                         .foregroundStyle(MobileTheme.secondary)
                         .multilineTextAlignment(.center)

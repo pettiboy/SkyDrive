@@ -202,6 +202,9 @@ private struct PrivacyPolicyDocument: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            Text("SkyRelay").font(.title2.bold())
+            Text("SkyRelay uses CrossDesk’s network service by default to connect to your Mac. Your mic stays off until you turn it on during a session.")
+            Divider()
             ForEach(Self.paragraphs.indices, id: \.self) { index in
                 let paragraph = Self.paragraphs[index]
                 if paragraph.hasPrefix("#") {

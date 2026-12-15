@@ -34,6 +34,9 @@ final class SessionControls extends FrameLayout {
     private final MobileUi ui;
     private final Actions actions;
     private final FrameLayout orb, orbFace;
+    private final LinearLayout phoneBar;
+    private final TextView phoneMic, fold;
+    private boolean macHost, compactBar;
     private final LinearLayout waiting;
     private View shield;
     private LinearLayout menu;
@@ -91,7 +94,7 @@ final class SessionControls extends FrameLayout {
     SessionControls(Context context,MobileUi ui,IntConsumer keyboardInsetChanged,Actions actions){
         super(context);this.ui=ui;this.actions=actions;
         this.keyboardInsetChanged = keyboardInsetChanged;
-        keyboard=new RemoteKeyboard(context,ui,actions,()->{requestLayout();positionMouse();});
+        keyboard=new RemoteKeyboard(context,ui,actions,()->{requestLayout();positionMouse();updatePhoneBar();});
         addView(keyboard,new LayoutParams(-1,ui.dp(44),Gravity.BOTTOM));
         // This container must remain transparent to remote touch outside its controls.
         waiting=ui.column();waiting.setMinimumWidth(ui.dp(200));waiting.setGravity(Gravity.CENTER);waiting.setPadding(ui.dp(20),ui.dp(20),ui.dp(20),ui.dp(20));waiting.setBackground(sessionStatusBackground());
@@ -123,6 +126,20 @@ final class SessionControls extends FrameLayout {
         noticeLayout.setMargins(ui.dp(12), 0, ui.dp(12), 0);
         privacyNotice.setVisibility(GONE);
         addView(privacyNotice, noticeLayout);
+        phoneBar = ui.row();
+        phoneBar.setGravity(Gravity.CENTER);
+        phoneBar.setBackground(ui.background(0xE6101728, 27));
+        phoneBar.setClickable(true);
+        phoneBar.setVisibility(GONE);
+        addView(phoneBar, new LayoutParams(-2, ui.dp(54)));
+        phoneMic = phoneAction("Mic", 54, "Share microphone", actions::toggleMicrophone);
+        phoneMic.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
+        phoneAction("Skydive", 56, "Skydive, Control Space", () -> actions.chord(0x20, new int[]{0x11}));
+        phoneAction("Voice", 48, "Voice, Command D with Skydive active", () -> actions.chord(0x44, new int[]{0x5B}));
+        phoneAction("Esc ×2", 48, "Send Escape twice", () -> { actions.key(0x1B); actions.key(0x1B); });
+        fold = phoneAction("‹", 48, "Collapse controls", this::foldPhoneBar);
+        fold.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+        fold.setTextSize(22);
         orb = new FrameLayout(context);
         orb.setContentDescription(L10n.tr("展开远程控制菜单"));
         orb.setFocusable(true);
@@ -149,7 +166,56 @@ final class SessionControls extends FrameLayout {
         });
     }
     void setRelative(boolean value){relative=value;if(menu!=null&&menuPage.equals("controls"))openMenu("controls");}
+    private TextView phoneAction(String label, int width, String description, Runnable action) {
+        TextView button = ui.text(label, 12, true);
+        button.setTextColor(Color.WHITE);
+        button.setGravity(Gravity.CENTER);
+        button.setSingleLine(true);
+        button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+        button.setContentDescription(description);
+        button.setOnClickListener(v -> {
+            if (macHost && gameSession != null && !gameSession.isViewOnly() && !pictureInPicture
+                    && !gameSession.privacyScreen.unlockNotice && menu == null) action.run();
+        });
+        phoneBar.addView(button, new LinearLayout.LayoutParams(ui.dp(width), ui.dp(48)));
+        return button;
+    }
+
+    private void foldPhoneBar() {
+        compactBar = !compactBar;
+        fold.setText(compactBar ? "›" : "‹");
+        fold.setContentDescription(compactBar ? "Expand controls" : "Collapse controls");
+        layoutPhoneActions(getWidth());
+    }
+
+    private void layoutPhoneActions(int width) {
+        // Keep the mic accessible even in a narrow split-screen window.
+        boolean narrow = width < ui.dp(316);
+        fold.setVisibility(narrow ? GONE : VISIBLE);
+        for (int i = 1; i < phoneBar.getChildCount() - 1; i++)
+            phoneBar.getChildAt(i).setVisibility(narrow || compactBar ? GONE : VISIBLE);
+    }
+
+    private void updatePhoneBar() {
+        if (gameSession == null) return;
+        boolean show = macHost && !pictureInPicture && !gameActive && !gameSession.isViewOnly()
+                && !gameSession.privacyScreen.unlockNotice && menu == null && !keyboard.isOpen()
+                && waiting.getVisibility() == GONE;
+        phoneBar.setVisibility(show ? VISIBLE : GONE);
+        if (!show) return;
+        boolean live = gameSession.microphoneSharing;
+        boolean pending = gameSession.microphonePending();
+        boolean available = live || pending || gameSession.supportsMicrophone;
+        phoneMic.setText(live ? "Mic on" : pending ? "Wait…" : available ? "Mic" : "N/A");
+        phoneMic.setEnabled(available);
+        phoneMic.setContentDescription(live ? "Stop sharing microphone" : pending ?
+                "Cancel microphone request" : available ? "Share microphone" : "Microphone unavailable");
+        phoneMic.setBackground(live ? ui.background(0xFF2454E8, 24) : null);
+    }
+
     void setHostPlatform(String platform){
+        macHost = "macos".equals(platform);
+        updatePhoneBar();
         keyboard.setPlatform(platform);
     }
     private NativeSession gameSession;
@@ -172,6 +238,7 @@ final class SessionControls extends FrameLayout {
 
     void attachGamePad(NativeSession session, RemoteVideoView video, SharedPreferences defaults) {
         gameSession = session;
+        updatePhoneBar();
         gameVideo = video;
         inputDefaults = defaults;
         gameMouseVisible = defaults.getBoolean(VirtualMousePreference.GAME_KEY, false);
@@ -231,6 +298,7 @@ final class SessionControls extends FrameLayout {
     private void setGameActive(boolean active) {
         if (active != gameActive) actions.releasePhysicalKeys();
         gameActive = active;
+        updatePhoneBar();
         gameVideo.setGameMode(gameActive);
         gameVideo.setMouseBarMode(active ? Mode.FOLLOW : new VirtualMousePreference(inputDefaults).mode());
         if (gamePad == null) {
@@ -256,6 +324,7 @@ final class SessionControls extends FrameLayout {
     void cancelMouseInput(){if(gameVideo!=null)gameVideo.releaseMouse();if(mouseBar!=null)mouseBar.cancelInput(); if(gameActive)gamePad.release();}
     void setPictureInPicture(boolean value){
         pictureInPicture=value;
+        updatePhoneBar();
         if(value){cancelMouseInput();closeMenu();closeKeyboard();}
         setVisibility(value?GONE:VISIBLE);updateGamePadVisibility();positionMouse();updateOrbIdleTimer();
     }
@@ -293,7 +362,7 @@ final class SessionControls extends FrameLayout {
         // Keep the pointer and viewport geometry while the panel temporarily hides the bar.
         mouseBar.setVisibility(menu == null ? VISIBLE : INVISIBLE);
     }
-    void refreshSessionControls() { if (menu != null && menuPage.equals("controls")) openMenu("controls"); }
+    void refreshSessionControls() { updatePhoneBar(); if (menu != null && menuPage.equals("controls")) openMenu("controls"); }
     void setMuted(boolean value){muted=value;if(menu!=null&&menuPage.equals("controls"))openMenu("controls");}
     boolean acceptsTouchpadScroll() { return menu == null && waiting.getVisibility() == GONE; }
     boolean acceptsRemappedMouseButton() {
@@ -306,7 +375,7 @@ final class SessionControls extends FrameLayout {
         else if (gameActive && gameVideo.gameMouseCaptured()) gameVideo.releaseMouse();
         else closeKeyboard();
     }
-    void videoSize(int width,int height){waiting.setVisibility(GONE);updateGamePadVisibility();positionMouse();}
+    void videoSize(int width,int height){waiting.setVisibility(GONE);updatePhoneBar();updateGamePadVisibility();positionMouse();}
     void resetVideoStatistics(){statistics(new RemoteNetworkStatistics.Snapshot(network.report,0,0,0,Double.NaN,network.rtt,network.remoteEncoder,network.localDecoder,network.host,network.captureMethod));}
     void statistics(RemoteNetworkStatistics.Snapshot value){network=value;renderNetwork();}
     void videoSettings(RemoteVideoSettings value){
@@ -315,7 +384,7 @@ final class SessionControls extends FrameLayout {
         renderVideoSettings();
     }
     void displayResolutions(RemoteDisplayResolutions value,int display){resolutions=value;resolutionDisplay=display;renderResolutions();}
-    void privacyScreen(RemotePrivacyScreen value){privacy=value;renderPrivacy();}
+    void privacyScreen(RemotePrivacyScreen value){privacy=value;renderPrivacy();updatePhoneBar();}
     void videoBottomChanged(int bottom) {
         if (bottom == videoBottom) return;
         videoBottom = bottom;
@@ -331,6 +400,7 @@ final class SessionControls extends FrameLayout {
         float y = videoBottom > 0 ? Math.min(videoBottom + gap, lowestTop) : lowestTop;
         y = aboveOverlappingControl(y, mouseBar, gap);
         y = aboveOverlappingControl(y, orb, gap);
+        y = aboveOverlappingControl(y, phoneBar, gap);
         privacyNotice.setY(Math.max(0, y));
     }
 
@@ -387,6 +457,7 @@ final class SessionControls extends FrameLayout {
         settingRows.clear();
         orb.setContentDescription(L10n.tr("展开远程控制菜单"));
         if (restoreMouse) positionMouse();
+        updatePhoneBar();
         updateOrbIdleTimer();
     }
     private void openMenu(String page){
@@ -394,6 +465,7 @@ final class SessionControls extends FrameLayout {
         closeMenu(false);menuPage=page;
         shield=new View(getContext());
         shield.setOnClickListener(v->closeMenu());addView(shield,new LayoutParams(-1,-1));
+        phoneBar.setVisibility(GONE);
         menu=ui.column();menu.setPadding(ui.dp(12),ui.dp(12),ui.dp(12),ui.dp(12));ui.card(menu,18);menu.setElevation(ui.dp(12));
         menu.setClickable(true);
         menu.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -718,6 +790,12 @@ final class SessionControls extends FrameLayout {
         int left = orbDragging ? Math.round(bound(orbDragX, 0, maxX)) : (orbDockedLeft ? 0 : maxX);
         int top = Math.round(bound(orbY, ui.dp(8), getHeight() - height - ui.dp(8)));
         orb.layout(left, top, left + width, top + height);
+        if (phoneBar.getVisibility() == VISIBLE) {
+            int size = phoneBar.getMeasuredWidth();
+            int x = left < maxX / 2 ? left + width + ui.dp(5) : left - size - ui.dp(5);
+            phoneBar.setX(bound(x, 0, getWidth() - size));
+            phoneBar.setY(top);
+        }
     }
     private void setOrbIdle(boolean idle) {
         if (orbIdle == idle) return;
@@ -824,6 +902,7 @@ final class SessionControls extends FrameLayout {
         positionMouse();
     }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
+        if (phoneBar.getVisibility() == VISIBLE) layoutPhoneActions(MeasureSpec.getSize(widthSpec));
         super.onMeasure(widthSpec,heightSpec);
         boolean resized=false;
         if(menu!=null){

@@ -446,7 +446,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         HomeLayout layout=new HomeLayout(ui);root.addView(layout,new LinearLayout.LayoutParams(-1,0,1));LinearLayout content=layout.panels;
         LinearLayout connection=column();connection.setPadding(dp(18),dp(18),dp(18),dp(18));content.addView(ui.shadowCard(connection,20));
         LinearLayout connectionHeader = row();
-        connectionHeader.addView(text(L10n.tr("远程桌面"), 20, true), new LinearLayout.LayoutParams(0, -2, 1));
+        connectionHeader.addView(text("SkyRelay", 20, true), new LinearLayout.LayoutParams(0, -2, 1));
         Switch viewOnly = new Switch(this);
         viewOnly.setText(L10n.tr("仅观看"));
         viewOnly.setTextSize(14);
@@ -462,7 +462,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         connection.addView(connectionHeader, ui.size(-1, -2));
         ui.gap(connection, 12);
         LinearLayout entry=row();connection.addView(entry,ui.size(-1,54));
-        remote=field(L10n.tr("设备 ID、IP 或域名"), InputType.TYPE_CLASS_TEXT
+        remote=field("Mac ID or address", InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         remote.setImeOptions(remote.getImeOptions() | android.view.inputmethod.EditorInfo.IME_FLAG_FORCE_ASCII);
         remote.setTextSize(20);remote.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
@@ -470,6 +470,12 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         remote.setText(formatId(preferences.getString("lastRemote","")));
         entry.addView(remote,new LinearLayout.LayoutParams(0,-1,1));
         TextView connect=ui.primary(L10n.tr("连接"),()->promptConnection(id()));connect.setContentDescription(L10n.tr("连接"));LinearLayout.LayoutParams buttonParams=ui.size(96,54);buttonParams.leftMargin=dp(10);entry.addView(connect,buttonParams);
+        remote.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO
+                | android.view.inputmethod.EditorInfo.IME_FLAG_FORCE_ASCII);
+        remote.setOnEditorActionListener((v, action, event) -> {
+            if (action != android.view.inputmethod.EditorInfo.IME_ACTION_GO || !connect.isEnabled()) return false;
+            return connect.performClick();
+        });
         Runnable update=()->{connect.setEnabled(!id().isEmpty());connect.setAlpha(id().isEmpty()?.45f:1);};update.run();
         remote.addTextChangedListener(new TextWatcher(){boolean editing;public void beforeTextChanged(CharSequence s,int start,int count,int after){}public void onTextChanged(CharSequence s,int start,int before,int count){update.run();}public void afterTextChanged(Editable value){if(editing)return;String formatted=formatId(value.toString());if(!formatted.equals(value.toString())){editing=true;int cursor=remote.getSelectionStart(),digits=value.subSequence(0,Math.max(0,cursor)).toString().replaceAll("[^0-9]","").length();remote.setText(formatted);remote.setSelection(Math.min(formatted.length(),digits+Math.max(0,digits-1)/3));editing=false;}}});
         int panelInset = dp(16);
@@ -477,7 +483,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         LinearLayout recent = column();
         recent.setPadding(panelInset - scrollGutter, panelInset, panelInset - scrollGutter, panelInset);
         ui.card(recent,18);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,0,1);p.topMargin=dp(20);content.addView(recent,p);
-        JSONArray records=history.list(serverKey());recentPresence.watch(records,android.os.SystemClock.elapsedRealtime());LinearLayout heading=row();heading.addView(text(L10n.tr("最近连接"),20,true),new LinearLayout.LayoutParams(0,-2,1));
+        JSONArray records=history.list(serverKey());recentPresence.watch(records,android.os.SystemClock.elapsedRealtime());LinearLayout heading=row();heading.addView(text(records.length()==0?"First connection":"Reconnect",20,true),new LinearLayout.LayoutParams(0,-2,1));
         if(!serverKey().equals(recentFilterServer)){recentFilter=null;recentFilterServer=serverKey();}
         if(records.length()>0){
             recentCount=text("",12,false);recentCount.setTextColor(ui.secondary);heading.addView(recentCount);
@@ -493,7 +499,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
             LinearLayout empty = column();
             empty.setPadding(scrollGutter, 0, scrollGutter, 0);
             empty.setGravity(Gravity.CENTER);recent.addView(empty,new LinearLayout.LayoutParams(-1,0,1));empty.addView(ui.icon("history",ui.mutedIcon),ui.size(34,34));ui.gap(empty,12);
-            TextView emptyTitle=text(L10n.tr("还没有连接记录"),17,true);emptyTitle.setGravity(Gravity.CENTER);empty.addView(emptyTitle);ui.gap(empty,8);TextView hint=text(L10n.tr("成功连接后，这里会显示最近的远程设备。"),13,false);hint.setTextColor(ui.secondary);hint.setGravity(Gravity.CENTER);empty.addView(hint);
+            TextView emptyTitle=text("Open SkyRelay on your Mac",17,true);emptyTitle.setGravity(Gravity.CENTER);empty.addView(emptyTitle);ui.gap(empty,8);TextView hint=text("Enter the ID shown on your Mac, then tap Connect. Leave View only off to share your mic.",13,false);hint.setTextColor(ui.secondary);hint.setGravity(Gravity.CENTER);empty.addView(hint);
         }else{
             ui.gap(recent,14);
             ScrollView scroll = new ScrollView(this);

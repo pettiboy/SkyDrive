@@ -105,7 +105,7 @@ export component SkyRelay inherits Rectangle {
             Heading { y: 0px; text: "Connected to " + root.device; }
             Row { y: 57px; title: "Screen shared"; detail: root.control ? "Touch and keyboard enabled" : "View only"; action: "Live"; done: true; }
             Row { y: 111px; title: "Skydive"; detail: root.skydive; action: "Open"; select => { root.act("open"); } }
-            Row { y: 165px; title: "Phone microphone"; detail: root.receiving ? "Receiving audio" : root.reload ? "Waiting for Mac audio" : !root.installed ? "Set up the included driver" : "Off · Turn on Mic from your phone"; done: root.installed && !root.reload; action: root.receiving ? "" : !root.installed ? "Set up" : root.reload ? "Review" : "Ready"; select => { root.sheet = root.reload ? "reload" : "driver"; } }
+            Row { y: 165px; title: "Phone microphone"; detail: root.receiving ? (root.level > 0 ? "Receiving audio" : "Mic live · No level detected") : root.reload ? "Waiting for Mac audio" : !root.installed ? "Set up the included driver" : "Off · Turn on Mic from your phone"; done: root.installed && !root.reload; action: root.receiving ? "" : !root.installed ? "Set up" : root.reload ? "Review" : "Ready"; select => { root.sheet = root.reload ? "reload" : "driver"; } }
             if root.receiving: Rectangle { x: parent.width - 118px; y: 190px; width: 118px; height: 7px; border-radius: 4px; background: WorkbenchStyle.separator;
                 Rectangle { x: 0px; width: parent.width * root.level / 100; height: 7px; border-radius: 4px; background: WorkbenchStyle.success; }
             }

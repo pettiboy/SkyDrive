@@ -124,7 +124,7 @@ struct RTCState {
   std::string pending_remote_id;
   std::vector<crossdesk::DisplayResolutionPreference> preferred_display_resolutions;
   uint64_t pending_controller_generation = 0;
-  std::string pending_password, expected_host_key, scan_secret, attempt;
+  std::string pending_password, expected_host_key, scan_secret, attempt, phone_name;
   bool using_saved_password = false;
   std::string transmission_id;
   std::string log_path;
@@ -1017,6 +1017,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   const std::string password_value =
       password_c_string ? password_c_string : "";
   if (identifier.empty()) return;
+  const std::string phoneName =
+      UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? "iPad" : "iPhone";
 
   // Invalidate queued callbacks immediately, before asynchronous teardown. A
   // canceled attempt for the same remote must not close a newly started one.
@@ -1031,6 +1033,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
     self->_state->pending_password = password_value;
     self->_state->expected_host_key = expectedKey.UTF8String ?: "";
     self->_state->scan_secret = scanSecret.UTF8String ?: "";
+    self->_state->phone_name = phoneName;
     self->_state->using_saved_password = saved;
     self->_state->windows_unlock.Start(windowsUnlock, self->_state->signal_host,
                                        self->_state->signal_port, identifier);
@@ -2222,7 +2225,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
         const auto type = message.value("type", "");
         if (type == "device_trust_challenge") {
           const auto proof = skyrelay::PhoneProof(*state.trust, packet, state.identity_base,
-              UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? "iPad" : "iPhone",
+              state.phone_name,
               state.attempt, state.scan_secret);
           MiniRtcSendReliableDataFrame(state.controller_peer, proof.data(), proof.size(), kControlStream);
           return;

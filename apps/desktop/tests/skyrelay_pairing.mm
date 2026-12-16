@@ -21,7 +21,11 @@ int main(int argc, char** argv) {
   auto proof = nlohmann::json::parse(skyrelay::PhoneProof(phone,challenge,"987654321","Test phone",attempt,secret));
   auto verified = TrustedDevices::Verify(proof,nonce);
   assert(verified && !TrustedDevices::Verify(proof,TrustedDevices::Nonce()));
-  assert(!host.Contains(verified->public_key));
+  TrustedDevices legacy(directory/"legacy",directory/"old-cache");
+  legacy.Add(*verified);
+  TrustedDevices login(directory/"legacy",directory/"old-cache");
+  assert(login.PublicKey() == legacy.PublicKey() && login.Contains(verified->public_key));
+  assert(host.PublicKey() != login.PublicKey() && !host.Contains(verified->public_key));
   auto transcript = skyrelay::Transcript(nonce,attempt,proof.at("signature"));
   assert(!skyrelay::Equal(skyrelay::Mac(secret,transcript),skyrelay::Mac(skyrelay::Random(),transcript)));
   assert(proof.at("skyrelay_scan") == skyrelay::Mac(secret,transcript));

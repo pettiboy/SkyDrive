@@ -132,7 +132,7 @@ int PeerEventHandler::OnSignalExchange(MiniRtcSignalExchangeStage stage, const c
   const auto signal = nlohmann::json::parse(message, message + size, nullptr, false);
   if (!signal.is_object()) return -1;
   try {
-    return handler->device_login_.Exchange(stage, signal, handler->owner_.trusted_devices_.get(),
+    return handler->device_login_.Exchange(stage, signal, handler->owner_.LoginIdentity(),
                                            response, capacity);
   } catch (const std::exception&) {
     LOG_ERROR("Device login protocol or identity unavailable");

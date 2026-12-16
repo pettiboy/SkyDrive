@@ -1850,10 +1850,14 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         let request = nextMicrophoneRequest
         microphoneRequest = request
         controlStatus = ""
+        let alreadyAllowed = AVAudioSession.sharedInstance().recordPermission == .granted
         AVAudioSession.sharedInstance().requestRecordPermission { [weak self] granted in
             DispatchQueue.main.async {
                 guard let self, self.microphoneRequest == request else { return }
-                if granted {
+                if granted && !alreadyAllowed {
+                    self.stopMicrophone()
+                    self.relayIssue = "Microphone ready. Tap Mic to start sharing."
+                } else if granted {
                     self.bridge.setMicrophoneRequest(request, windows: self.remotePlatform == .windows)
                 } else {
                     self.stopMicrophone()

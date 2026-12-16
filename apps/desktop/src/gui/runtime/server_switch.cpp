@@ -30,7 +30,7 @@ struct GuiApplication::ServerTrial {
   }
 
   bool Start(GuiApplication& app, const SignalServer& target) {
-    trust = app.trusted_devices_.get();
+    trust = app.LoginIdentity();
     MiniRtcParams params{};
     const auto host = target.Public() ? app.config_center_->GetDefaultServerHost() : target.host;
     if (!trust || host.size() >= sizeof(params.signal_server_ip)) return false;

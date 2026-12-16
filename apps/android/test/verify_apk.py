@@ -41,6 +41,10 @@ def verify(path):
             raise ValueError('APK native library entry is not 16 KB aligned')
         if archive.read('assets/PRIVACY.md') != (Path(__file__).resolve().parents[3] / 'PRIVACY.md').read_bytes():
             raise ValueError('Missing or outdated bundled privacy policy')
+        licenses = archive.read('assets/THIRD_PARTY_NOTICES.txt')
+        for name in (b'ZXing Core', b'ZXing Android Embedded'):
+            if name not in licenses:
+                raise ValueError(f'Missing QR scanner notice for {name!r}')
         source = json.loads(archive.read('assets/SourceMetadata.json'))
         if source['schemaVersion'] != 1 or len(source['revision']) != 40:
             raise ValueError('Missing source revision')
@@ -62,5 +66,8 @@ if __name__ == '__main__':
             parser.error('--aapt2, --version-name and --version-code must be supplied together')
         badging = subprocess.check_output([str(args.aapt2), 'dump', 'badging', str(args.apk)], text=True)
         verify_package_version(badging, args.version_name, args.version_code)
+        for permission in ("CAMERA", "RECORD_AUDIO"):
+            if f"uses-permission: name='android.permission.{permission}'" not in badging:
+                raise ValueError(f'Missing {permission} permission declaration')
         print(f'PASS: {args.apk.name}: versionName={args.version_name}, versionCode={args.version_code}')
     verify(args.apk)

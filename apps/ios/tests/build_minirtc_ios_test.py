@@ -31,6 +31,10 @@ class NativeBuildTest(unittest.TestCase):
         self.bin.mkdir()
         self.library_dir = self.root / "packages/lib"
         self.library_dir.mkdir(parents=True)
+        for header in ("openssl/crypto.h", "nlohmann/json.hpp"):
+            path = self.library_dir.parent / "include" / header
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
         obj = self.root / "fixture.o"
         subprocess.run(["xcrun", "clang", "-x", "c", "-c", "-", "-o", str(obj)],
                        input="int fixture(void) { return 1; }", text=True, check=True)
@@ -96,6 +100,8 @@ elif args[0] == "show":
 
     def test_noop_preserves_archives_and_manifest(self):
         self.run_build()
+        for header in ("openssl/crypto.h", "nlohmann/json.hpp"):
+            self.assertTrue((self.output.parent / "include" / header).is_file())
         manifest = self.ios / ".xmake/wire-work/xmake.lua"
         old_times = (self.output.stat().st_mtime_ns, manifest.stat().st_mtime_ns)
         self.run_build()

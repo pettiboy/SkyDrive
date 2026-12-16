@@ -16,10 +16,13 @@
 namespace crossdesk {
 void GuiRuntime::InitializeTrustedDevices(const std::filesystem::path& directory) {
   try {
-    trusted_devices_ = std::make_unique<TrustedDevices>(
 #ifdef __APPLE__
-        directory, directory, false);
+    login_identity_ = std::make_unique<TrustedDevices>(
+        directory, cache_path_, config_center_ && config_center_->IsTrustedDevicesOnly());
+    const auto phones = directory.parent_path() / "skyrelay-phones";
+    trusted_devices_ = std::make_unique<TrustedDevices>(phones, phones, false);
 #else
+    trusted_devices_ = std::make_unique<TrustedDevices>(
         directory, cache_path_, config_center_ && config_center_->IsTrustedDevicesOnly());
 #endif
   } catch (const std::exception& error) {

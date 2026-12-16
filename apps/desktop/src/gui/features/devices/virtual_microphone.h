@@ -8,6 +8,7 @@
 #define _VIRTUAL_MICROPHONE_H_
 
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -29,7 +30,11 @@ class VirtualMicrophone {
 #endif
 #if defined(_WIN32) || defined(__APPLE__)
   // The controller can still be waiting for permission after Open succeeds.
-  int Level() const { return level_.load(std::memory_order_relaxed); }
+  int Level() const {
+    if (!IsReceiving()) return 0;
+    if (NowMs() - last_packet_ms_.load(std::memory_order_relaxed) > 500) return 0;
+    return level_.load(std::memory_order_relaxed);
+  }
   bool IsReceiving() const { return receiving_.load(std::memory_order_relaxed); }
 #endif
   bool Open();
@@ -39,6 +44,11 @@ class VirtualMicrophone {
 
  private:
 #if defined(_WIN32) || defined(__APPLE__)
+  static std::int64_t NowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+  }
+  std::atomic<std::int64_t> last_packet_ms_{0};
   std::atomic<int> level_{0};
   std::atomic<bool> receiving_{false};
 #endif

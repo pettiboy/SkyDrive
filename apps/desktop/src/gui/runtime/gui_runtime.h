@@ -259,6 +259,18 @@ class GuiRuntime : protected gui_detail::GuiState {
   bool RemoveTrustedDevice(const std::string& public_key);
   int SendTrustMessage(const std::string& remote_id, const nlohmann::json& message);
   std::unique_ptr<TrustedDevices> trusted_devices_;
+#ifdef __APPLE__
+  // Existing installations must keep the device key bound to the signaling
+  // account. Its legacy controller list never authorizes a SkyRelay phone.
+  std::unique_ptr<TrustedDevices> login_identity_;
+#endif
+  TrustedDevices* LoginIdentity() const {
+#ifdef __APPLE__
+    return login_identity_.get();
+#else
+    return trusted_devices_.get();
+#endif
+  }
   struct ControllerTrust {
     PeerEventHandler* events = nullptr;
     std::string nonce;

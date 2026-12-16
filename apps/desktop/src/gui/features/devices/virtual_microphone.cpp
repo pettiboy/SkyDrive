@@ -121,6 +121,7 @@ bool VirtualMicrophone::Push(const void* pcm, std::size_t bytes) {
       peak = std::max(peak,std::abs(static_cast<int>(sample)));
     }
     level_.store(std::max(Level()*4/5,std::min(100,peak/120)),std::memory_order_relaxed);
+    last_packet_ms_.store(NowMs(), std::memory_order_relaxed);
     receiving_.store(true, std::memory_order_relaxed);
 #endif
     return true;

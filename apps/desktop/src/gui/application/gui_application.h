@@ -121,7 +121,7 @@ private:
 #ifdef __APPLE__
   void RelayAction(const std::string&);
   void SyncRelay();
-  std::chrono::steady_clock::time_point relay_probe_{}, retry_skydive_{};
+  std::chrono::steady_clock::time_point relay_probe_{}, retry_skydive_{}, invite_deadline_{};
 #endif
   bool invite_was_online_ = false;
   void ShowGalleryWindow();

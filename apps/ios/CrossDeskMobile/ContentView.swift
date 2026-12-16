@@ -149,7 +149,7 @@ private struct RelayHome: View {
                                 primary("Reconnect") { session.pairMac(saved) }
                                 Button("Scan another Mac", action: scan).frame(minHeight: 44)
                             } else {
-                                primary("Scan Mac code", action: scan)
+                                primary("Scan Mac QR", action: scan)
                             }
                             if mic != .granted {
                                 Button("Set up microphone", action: requestMic).frame(minHeight: 44)

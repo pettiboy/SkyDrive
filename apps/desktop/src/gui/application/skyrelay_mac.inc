@@ -44,6 +44,7 @@ void GuiApplication::RelayAction(const std::string& action) {
       pairing_id_ = cloud_invite_.active.id;
     }
     pairing_ = true;
+    invite_deadline_ = std::chrono::steady_clock::now() + std::chrono::seconds(15);
     ManageInvite(false,"issue",10,1);
   } else if (action == "end") {
     // End local authorization immediately, even if signaling is offline.
@@ -135,6 +136,10 @@ void GuiApplication::SyncRelay() {
     phone_notice_ = "Sharing paused. Check screen access and your connection.";
   }
   if (pairing_ && !scan_window_.id.empty() && !scan_window_.Remaining()) RelayAction("pair");
+  if (pairing_ && scan_window_.id.empty() && now >= invite_deadline_) {
+    pairing_ = false;
+    phone_notice_ = "Couldn’t get a code. Check the network and try again.";
+  }
   if (pairing_ && scan_window_.id.empty()) {
     TemporaryPassword invite;
     {

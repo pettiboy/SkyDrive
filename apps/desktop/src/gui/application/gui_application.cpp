@@ -1865,11 +1865,10 @@ int GuiApplication::Run(bool login_launch) {
   }
 #endif
 #ifdef __APPLE__
-  // Only explicit SkyRelay grants can authorize a returning phone.
-  InitializeTrustedDevices(path_manager_->GetConfigPath() / "skyrelay-phones");
-#else
-  InitializeTrustedDevices(path_manager_->GetConfigPath() / "trusted-devices");
+  // Never persist MiniRTC signal traffic or invitation strings to disk.
+  if (MiniRtcConfigureLogging(MiniRtcLogOff, nullptr, nullptr) != 0) return -1;
 #endif
+  InitializeTrustedDevices(path_manager_->GetConfigPath() / "trusted-devices");
 
   LOG_INFO("CrossDesk version: {} (Slint UI)", CROSSDESK_VERSION);
 

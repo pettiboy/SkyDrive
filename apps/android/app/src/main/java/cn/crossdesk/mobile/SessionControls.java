@@ -163,7 +163,8 @@ final class SessionControls extends FrameLayout {
         });
     }
     void setRelative(boolean value){
-        ((TextView)phoneBar.getChildAt(0)).setText(value ? "Trackpad" : "Touch");
+        ((TextView)phoneBar.getChildAt(0)).setText(value ? "Touch" : "Trackpad");
+        phoneBar.getChildAt(0).setContentDescription(value ? "Switch to touch" : "Switch to trackpad");
         relative=value;if(menu!=null&&menuPage.equals("controls"))openMenu("controls");}
     private TextView phoneAction(String label, int width, String description, Runnable action) {
         TextView button = ui.text(label, 12, true);
@@ -190,11 +191,14 @@ final class SessionControls extends FrameLayout {
     private void updatePhoneBar() {
         if (gameSession == null) return;
         boolean show = macHost && !pictureInPicture && !gameActive && !gameSession.isViewOnly()
-                && !gameSession.privacyScreen.unlockNotice && menu == null && !keyboard.isOpen()
+                && !gameSession.privacyScreen.unlockNotice && menu == null
                 && waiting.getVisibility() == GONE;
         phoneBar.setVisibility(show ? VISIBLE : GONE);
         orb.setVisibility(show || menu != null ? INVISIBLE : VISIBLE);
         if (!show) return;
+        TextView keys = (TextView)phoneBar.getChildAt(1);
+        keys.setText(keyboard.isOpen() ? "Done" : "Keyboard");
+        keys.setContentDescription(keyboard.isOpen() ? "Hide keyboard" : "Show keyboard");
         boolean live = gameSession.microphoneSharing;
         boolean pending = gameSession.microphonePending();
         boolean available = live || pending || gameSession.supportsMicrophone;
@@ -458,6 +462,7 @@ final class SessionControls extends FrameLayout {
         shield=new View(getContext());
         shield.setOnClickListener(v->closeMenu());addView(shield,new LayoutParams(-1,-1));
         phoneBar.setVisibility(GONE);
+        orb.setVisibility(INVISIBLE);
         menu=ui.column();menu.setPadding(ui.dp(12),ui.dp(12),ui.dp(12),ui.dp(12));ui.card(menu,18);menu.setElevation(ui.dp(12));
         menu.setClickable(true);
         menu.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -476,6 +481,10 @@ final class SessionControls extends FrameLayout {
         };
         boolean filePage = page.equals("files") || page.equals("browser");
         TextView title = ui.text(L10n.tr(label), filePage ? 17 : 14, true);
+        if (page.equals("controls") && gameSession != null && gameSession.microphoneSharing) {
+            title.setText("●  Mic live");
+            title.setTextColor(ui.red);
+        }
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1));header.addView(ui.iconButton("close",L10n.tr("关闭控制栏"),this::closeMenu),ui.size(30,32));menu.addView(header);ui.gap(menu,9);
         if(page.equals("video")){videoFeedback=ui.text("",12,false);videoFeedback.setOnClickListener(v -> actions.retryVideoSettings());videoFeedback.setPadding(0,0,0,ui.dp(9));menu.addView(videoFeedback);}
         LinearLayout body = ui.column();
@@ -538,10 +547,10 @@ final class SessionControls extends FrameLayout {
             TextView disconnect = ui.action(L10n.tr("断开连接"), Color.WHITE, () -> {
                 closeMenu(); closeKeyboard(); actions.disconnect();
             });
-            disconnect.setMinHeight(ui.dp(34));
+            disconnect.setMinHeight(ui.dp(48));
             disconnect.setTextSize(14);
             disconnect.setBackground(ui.background(DANGER_FILL, 8));
-            menu.addView(disconnect, ui.size(-1, 34));
+            menu.addView(disconnect, ui.size(-1, 48));
         }
         addView(menu,new LayoutParams(panelWidth(getWidth()),panelHeight(getHeight())));orb.bringToFront();orb.setContentDescription(L10n.tr("收起远程控制菜单"));
         positionMouse();
@@ -724,7 +733,8 @@ final class SessionControls extends FrameLayout {
         if (phoneBar.getVisibility() == VISIBLE) {
             int size = phoneBar.getMeasuredWidth();
             phoneBar.setX(Math.max(0,(getWidth()-size)/2f));
-            phoneBar.setY(Math.max(0,getHeight()-phoneBar.getMeasuredHeight()-ui.dp(12)));
+            phoneBar.setY(keyboard.isOpen() ? ui.dp(4) :
+                Math.max(0,getHeight()-phoneBar.getMeasuredHeight()-ui.dp(12)));
         }
     }
     private void setOrbIdle(boolean idle) {
@@ -757,7 +767,7 @@ final class SessionControls extends FrameLayout {
     boolean closeKeyboard(){return keyboard.close();}
     void resetKeyboardContext(){keyboard.resetContext();}
     void keyboardInsets(int height,boolean visible,int navigation){keyboard.updateInsets(height,visible,navigation);}
-    private void toggleKeyboard(){keyboard.bringToFront();keyboard.toggle();}
+    private void toggleKeyboard(){keyboard.toggle();phoneBar.bringToFront();updatePhoneBar();}
     @android.annotation.SuppressLint("ClickableViewAccessibility") // Tap dispatches performClick; dragging is an additional action.
     private void drag(View handle,View target,Runnable tap){
         if (tap != null) handle.setOnClickListener(v -> tap.run());

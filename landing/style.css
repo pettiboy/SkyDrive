@@ -306,3 +306,20 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
   .demo-controls button { padding-inline: 9px; gap: 5px; white-space: nowrap; }
   .demo-controls #reset { padding-inline: 2px; }
 }
+
+/* Signup */
+#waitlist { align-items: center; }
+@media (max-width: 760px) { #waitlist .signup { margin-top: 24px; } }
+#waitlist h2 { margin-bottom: 18px; }
+#waitlist p:not(.eyebrow) { max-width: 48ch; color: var(--slate); }
+.signup { background: var(--paper); border-radius: 24px; padding: clamp(22px,3vw,40px); }
+.signup label { display: block; font-weight: 750; }
+.fields { display: flex; gap: 10px; margin: 12px 0; }
+.fields input { font: inherit; color: var(--ink); min-width: 0; flex: 1; border-radius: 32px; border: 1px solid #808a9b; padding: 14px 20px; }
+.fields input::placeholder { color: #636b7c; }
+.fields button:disabled { cursor: wait; opacity: .78; }
+#waitlist #privacy { font-size: 14px; }
+#waitlist #result:not(:empty) { color: #9a251b; font-weight: 700; margin-top: 10px; }
+#waitlist form[hidden] + #result { color: var(--blue); margin: 0; font-size: 22px; }
+@media (max-width: 960px) { .fields { flex-direction: column; } }
+@media (max-width: 370px) { .actions .primary svg { display: none; } }

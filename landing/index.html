@@ -58,8 +58,8 @@
           <h1 id="headline">Your Mac,<br><em>anywhere.</em></h1>
           <p class="lead">Control your Mac from your iPhone or Android phone. See your desktop, type, and use your phone as a microphone.</p>
           <div class="actions">
-            <button class="primary" data-open="demo"><svg><use href="#play"/></svg>Try the demo</button>
-            <a class="secondary" href="#setup"><svg><use href="#scan"/></svg>How to pair</a>
+            <a class="primary" href="#waitlist">Join the waitlist<svg><use href="#arrow"/></svg></a>
+            <button class="secondary" data-open="demo"><svg><use href="#play"/></svg>Try the demo</button>
           </div>
         </div>
         <div class="scene">
@@ -199,6 +199,26 @@
         </details>
       </div>
     </section>
+
+    <section id="waitlist" class="wrap section" aria-labelledby="waitlist-title">
+      <div>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#wave"/></svg>Private preview</p>
+        <h2 id="waitlist-title">Join the <em>waitlist.</em></h2>
+        <p>SkyDrive is in testing for Mac, Android, iPhone and iPad. Sign up to register your interest in early access.</p>
+      </div>
+      <div class="signup">
+        <form id="signup" method="post" aria-label="SkyDrive waitlist">
+          <label for="email">Email address</label>
+          <div class="fields">
+            <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="254" aria-describedby="privacy result">
+            <button class="primary" type="submit">Join waitlist</button>
+          </div>
+          <p id="privacy">We save your email and signup time for this waitlist only. No automatic emails.</p>
+        </form>
+        <p id="result" role="status" tabindex="-1"></p>
+        <noscript>Enable JavaScript to join the waitlist.</noscript>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -206,7 +226,7 @@
       <a href="#top" class="brand"><img src="assets/mark.svg" width="34" height="26" alt="">SkyDrive</a>
       <a href="#setup">Setup guide<svg><use href="#arrow"/></svg></a>
       <a href="https://github.com/kunkundi/crossdesk/blob/dev/LICENSE">GPLv3<svg><use href="#arrow"/></svg></a>
-      <button class="primary" data-open="demo">Try the demo<svg><use href="#play"/></svg></button>
+      <a class="primary" href="#waitlist">Join the waitlist<svg><use href="#arrow"/></svg></a>
     </div>
   </footer>
 

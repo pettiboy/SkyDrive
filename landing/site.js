@@ -177,3 +177,59 @@ demo.addEventListener("click", event => {
   if (event.clientX < rect.left || event.clientX > rect.right ||
       event.clientY < rect.top || event.clientY > rect.bottom) demo.close();
 });
+
+// Firestore accepts creates only. No email addresses in document IDs or URLs.
+const signup = document.querySelector("#signup");
+const address = signup.querySelector("#email");
+const submit = signup.querySelector("button");
+const result = document.querySelector("#result");
+const database = "projects/personal-projects-e8a07/databases/(default)";
+const emailPattern = /^[a-zA-Z0-9!#$%&'*+/=?^_{}|~-]+([.][a-zA-Z0-9!#$%&'*+/=?^_{}|~-]+)*@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?([.][a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$/;
+address.addEventListener("input", () => {
+  address.setCustomValidity("");
+  result.textContent = "";
+});
+signup.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (submit.disabled || signup.hidden) return;
+  const email = address.value.trim();
+  if (!emailPattern.test(email)) {
+    address.setCustomValidity("Enter a complete email address, like you@example.com.");
+    address.reportValidity();
+    return;
+  }
+  submit.disabled = true;
+  address.readOnly = true;
+  submit.textContent = "Saving…";
+  result.textContent = "";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch("https://firestore.googleapis.com/v1/" + database + "/documents:commit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "omit",
+      signal: controller.signal,
+      body: JSON.stringify({ writes: [{
+        update: {
+          name: database + "/documents/skyDriveWaitlist/" + crypto.randomUUID(),
+          fields: { email: { stringValue: email } }
+        },
+        currentDocument: { exists: false },
+        updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }]
+      }] })
+    });
+    if (!response.ok || !(await response.json()).commitTime) throw new Error("Signup failed");
+    signup.reset();
+    signup.hidden = true;
+    result.textContent = "You’re on the SkyDrive waitlist.";
+    result.focus();
+  } catch {
+    result.textContent = "We couldn’t confirm your signup. Please try again.";
+  } finally {
+    clearTimeout(timeout);
+    submit.disabled = false;
+    address.readOnly = false;
+    submit.textContent = "Join waitlist";
+  }
+});

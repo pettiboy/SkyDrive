@@ -4,7 +4,7 @@
 
 Leave a document open on your Mac. Pick up your phone, put the cursor where you left off, and dictate the next paragraph into the same app. SkyDrive streams the desktop and its sound to your phone. When you turn on the mic, your voice travels back.
 
-[Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive0.web.app/) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
+[Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive0.web.app/) · [Join the waitlist](https://skydrive0.web.app/#waitlist) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
 
 [![SkyDrive showing a Mac desktop on a phone, with the microphone off](landing/preview.jpg)](https://skydrive0.web.app/)
 

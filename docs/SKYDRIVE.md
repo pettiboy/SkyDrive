@@ -39,6 +39,19 @@ python3 apps/android/test/run_native.py
 
 Before distribution, verify on dedicated hardware with an approved test account. Test camera scanning, permission denial and recovery, one-time approval, trusted return over cellular, revocation, view-only control blocking, live audio and input restoration, sleep and reconnect, and Skydive launch and voice input. Exercise driver installation and restart only during an approved maintenance window. Sign both mobile releases and sign and notarize the Mac distribution with the appropriate identities. Review the inherited license and source delivery requirements before distributing.
 
+## Source for Mac and Android downloads
+
+For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. A separate source archive linked beside the binaries can keep the development repository private. A private link that recipients cannot open, or an unmodified upstream checkout, cannot serve that purpose.
+
+Build from a clean, recorded commit and capture the exact dependency revisions. For this fork, prepare the following material for each release.
+
+- **Shared code** — The modified CrossDesk code, headers and resources used by each build, including the shared libraries in `libs/`, the root `xmake.lua`, relevant third-party build recipes and patches in `deps/thirdparty/`, and the actual MiniRTC source at the recorded submodule revision. A Git archive of the parent alone omits submodule contents.
+- **Mac** — The desktop sources, Slint UI, Xmake definitions, resources and packaging scripts under `apps/desktop/`. Include the virtual microphone code in `src/platform/macos/virtual_microphone/`, its plist, the driver build and installer scripts, and the matching Slint dependencies and patches.
+- **Android** — The app and its resources, Gradle project and wrapper, native bridge and Xmake recipe, build and notice scripts and license inputs under `apps/android/`. Match the native library and bundled dependencies to the release APK.
+- **Rebuild and notices** — Include the build and installation instructions, applicable license texts and notices, and the required dependency sources and relinking material. Check any applicable installation information obligations. Exclude private signing keys, credentials and unrelated project data.
+
+Verify the source package by rebuilding both targets in a clean checkout. Record binary and source checksums together. An APK marked `isModified: true` needs its local changes accounted for or a fresh clean build. The recorded parent revision alone is insufficient.
+
 ## Build privately
 
 Run `git submodule update --init --recursive` first. Use Xmake 3.1.1 or later. On macOS, put Python 3.12 with Meson, setuptools and wheel on PATH before starting the builds. Build one platform at a time or set a different XMAKE_GLOBALDIR per platform.

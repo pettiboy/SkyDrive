@@ -1,0 +1,11 @@
+// Insert this match inside the existing /databases/{database}/documents block.
+// This is a fragment for the shared project, never a replacement ruleset.
+match /skyDriveWaitlist/{entryId} {
+  allow create: if entryId.matches('^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$')
+    && request.resource.data.keys().hasOnly(['email', 'createdAt'])
+    && request.resource.data.email is string
+    && request.resource.data.email.size() <= 254
+    && request.resource.data.email.matches("^[a-zA-Z0-9!#$%&'*+/=?^_{}|~-]+([.][a-zA-Z0-9!#$%&'*+/=?^_{}|~-]+)*@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?([.][a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+$")
+    && request.resource.data.createdAt == request.time;
+  allow get, list, update, delete: if false;
+}

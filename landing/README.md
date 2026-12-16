@@ -10,6 +10,14 @@ Tap the desktop to place the pointer. Switch from **Touch** to **Trackpad** and 
 
 The demo never contacts a Mac, records audio or requests device access. Closing, resetting or ending the session clears the note. For the real apps, follow the [private setup guide](../docs/SKYDRIVE.md).
 
+## Waitlist
+
+[Join the waitlist](https://skydrive0.web.app/#waitlist) records an email and a Firestore server timestamp in the default database’s `skyDriveWaitlist` collection. Each signup uses a random UUID. Addresses never appear in document paths. Repeated signups can create separate entries. The form sends no messages and has no public lookup feature.
+
+[waitlist.rules](waitlist.rules) is a fragment for the existing shared Firestore rules. Keep it inside the database documents block. Never deploy this fragment as a complete replacement. Review the latest live rules for overlapping grants before merging any change. Hosting deployments exclude the rules and never update Firestore.
+
+For a smoke test, use a unique address at `example.invalid`, check that the form reports success, and verify the two fields with administrator access. Anonymous get, list, update and delete requests must return 403. Reject malformed addresses and extra fields. Delete only the test entry and confirm it is gone.
+
 ## Publish the site
 
 The Firebase project named **personal-projects** has the ID `personal-projects-e8a07`. The Hosting target in this directory maps only to `skydrive0`. From the repository root, run the following commands when a release is approved.

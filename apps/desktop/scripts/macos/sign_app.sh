@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Older private build commands must still select app-only packaging.
+export SKYDRIVE_APP_ONLY="${SKYDRIVE_APP_ONLY:-${SKYRELAY_APP_ONLY:-0}}"
+
 if [[ $# -ne 1 ]]; then
     echo "Usage: $0 <app-bundle>" >&2
     echo "Set CROSSDESK_MACOS_SIGN_IDENTITY to a full Developer ID Application name." >&2
@@ -31,7 +34,7 @@ if [[ -n "${CROSSDESK_MACOS_KEYCHAIN:-}" ]]; then
 fi
 
 executables=(CrossDesk)
-if [[ "${SKYRELAY_APP_ONLY:-0}" != 1 ]]; then executables+=(crossdesk_updater); fi
+if [[ "${SKYDRIVE_APP_ONLY:-0}" != 1 ]]; then executables+=(crossdesk_updater); fi
 for executable in "${executables[@]}"; do
     if [[ ! -x "$APP_BUNDLE/Contents/MacOS/$executable" ]]; then
         echo "Missing app executable: $APP_BUNDLE/Contents/MacOS/$executable" >&2
@@ -49,7 +52,7 @@ fi
 while IFS= read -r -d '' library; do
     codesign "${SIGN_ARGS[@]}" "$library"
 done < <(find "$APP_BUNDLE/Contents/Frameworks" -type f -name '*.dylib' -print0)
-if [[ "${SKYRELAY_APP_ONLY:-0}" != 1 ]]; then
+if [[ "${SKYDRIVE_APP_ONLY:-0}" != 1 ]]; then
     codesign "${SIGN_ARGS[@]}" "$APP_BUNDLE/Contents/MacOS/crossdesk_updater"
 fi
 codesign "${SIGN_ARGS[@]}" ${APP_ARGS[@]+"${APP_ARGS[@]}"} "$APP_BUNDLE"

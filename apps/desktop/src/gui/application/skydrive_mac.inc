@@ -32,7 +32,7 @@ void GuiApplication::RelayAction(const std::string& action) {
     }
     if (!HasRegistration() || !signal_connected_ || !IdConnectionsAllowed() ||
         ui_->main->get_lan_mode() || enable_self_hosted_) {
-      phone_notice_ = "Connect to the default SkyRelay network and try again.";
+      phone_notice_ = "Connect to the default SkyDrive network and try again.";
       return;
     }
     {
@@ -157,7 +157,7 @@ void GuiApplication::SyncRelay() {
         if (host.empty() || host.size() > 64) host = "Mac";
         const auto data = std::string("SKY1|") + client_id_ + "|" + invite.code + "|" +
             std::to_string(expiry) + "|" + trusted_devices_->PublicKey() + "|" +
-            scan_window_.code + "|" + skyrelay::Hex(host);
+            scan_window_.code + "|" + skydrive::Hex(host);
         unsigned side = 0;
         const auto rgba = MakePairingQR(data,side);
         if (rgba.empty()) throw std::runtime_error("QR unavailable");

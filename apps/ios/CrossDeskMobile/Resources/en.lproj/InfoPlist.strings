@@ -1,2 +1,2 @@
-"NSLocalNetworkUsageDescription" = "SkyRelay uses the local network to discover and establish native P2P remote control connections.";
-"NSMicrophoneUsageDescription" = "When you turn on sharing, SkyRelay sends audio from this microphone to the connected computer.";
+"NSLocalNetworkUsageDescription" = "SkyDrive uses the local network to discover and establish native P2P remote control connections.";
+"NSMicrophoneUsageDescription" = "When you turn on sharing, SkyDrive sends audio from this microphone to the connected computer.";

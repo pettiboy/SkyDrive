@@ -168,7 +168,7 @@ struct RemoteSessionView: View {
     @State private var disconnectConfirmationVisible = false
     @State private var cursorPosition: CGPoint?
     @State private var statusMenuVisible = false
-    @State private var skyRelayCompact = false
+    @State private var skyDriveCompact = false
     private var sessionStatusBackground: some View {
         RoundedRectangle(cornerRadius: 14).fill(.black.opacity(0.55))
     }
@@ -608,7 +608,7 @@ struct RemoteSessionView: View {
                     privacyBanner(in: proxy)
                 }
                 if session.isConnected && !session.privacyScreen.unlockNotice && !disconnectConfirmationVisible {
-                    skyRelayControls(narrow: proxy.size.width < 316)
+                    skyDriveControls(narrow: proxy.size.width < 316)
                         .padding(.horizontal, 6).padding(.vertical, 4)
                         .background(.black.opacity(0.88), in: Capsule())
                         .reportPrivacyControlFrame()
@@ -636,12 +636,12 @@ struct RemoteSessionView: View {
         keyboardInputVisible.toggle()
     }
 
-    private func skyRelayControls(narrow: Bool) -> some View {
+    private func skyDriveControls(narrow: Bool) -> some View {
         let live = session.microphoneSharing
         let pending = session.microphoneRequest != 0
         let mode = session.preferences.mouseControlMode == .relative ? "Touch" : "Trackpad"
         return HStack(spacing: 0) {
-            if !session.viewOnly && !skyRelayCompact {
+            if !session.viewOnly && !skyDriveCompact {
                 if !narrow {
                     Button(action: changePointerMode) { Text(mode).frame(width: 74, height: 46) }
                         .accessibilityLabel("Switch to " + mode)
@@ -651,7 +651,7 @@ struct RemoteSessionView: View {
                         .font(.title3).frame(width: 60, height: 46)
                 }.accessibilityLabel(keyboardInputVisible ? "Hide keyboard" : "Show keyboard")
             }
-            if session.viewOnly && !skyRelayCompact && !narrow {
+            if session.viewOnly && !skyDriveCompact && !narrow {
                 Text("View only").padding(.horizontal, 10)
             }
             Button(action: session.toggleMicrophone) {
@@ -662,7 +662,7 @@ struct RemoteSessionView: View {
                 Image(systemName: "ellipsis").font(.title3).frame(width: 52, height: 46)
             }
             .accessibilityLabel("More")
-            .confirmationDialog("SkyRelay", isPresented: $statusMenuVisible, titleVisibility: .visible) {
+            .confirmationDialog("SkyDrive", isPresented: $statusMenuVisible, titleVisibility: .visible) {
                 if pending {
                     Button(live ? "Stop microphone" : "Cancel microphone", action: session.toggleMicrophone)
                 }
@@ -671,7 +671,7 @@ struct RemoteSessionView: View {
                     Button(keyboardInputVisible ? "Hide keyboard" : "Keyboard", action: toggleKeyboard)
                 }
                 Button(session.audioEnabled ? "Mute Mac audio" : "Play Mac audio", action: session.toggleAudio)
-                Button(skyRelayCompact ? "Show controls" : "Hide controls") { skyRelayCompact.toggle() }
+                Button(skyDriveCompact ? "Show controls" : "Hide controls") { skyDriveCompact.toggle() }
                 Button("End session", role: .destructive) {
                     keyboardInputVisible = false
                     disconnectConfirmationVisible = true

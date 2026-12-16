@@ -119,7 +119,7 @@ struct ThirdPartyLicensesView: View {
         }
         .readableContentWidth()
         .mobileListBackground()
-        .navigationTitle("About SkyRelay")
+        .navigationTitle("About SkyDrive")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -1,29 +1,29 @@
-# SkyRelay on Mac, Android and iOS
+# SkyDrive on Mac, Android and iOS
 
-Use a matching private build on the Mac and phone. The new approval exchange requires both ends. Public CrossDesk clients and earlier SkyRelay builds cannot pair with this Mac build.
+Use a matching private build on the Mac and phone. The new approval exchange requires both ends. Public CrossDesk clients and earlier SkyDrive builds cannot pair with this Mac build.
 
 ## First connection
 
-1. Open SkyRelay on the Mac. Allow **Screen Recording** to share the display. If macOS asks you to quit and reopen, do that before pairing. **Accessibility** enables the pointer and keyboard. Choose **Continue with view only** to skip control.
+1. Open SkyDrive on the Mac. Allow **Screen Recording** to share the display. If macOS asks you to quit and reopen, do that before pairing. **Accessibility** enables the pointer and keyboard. Choose **Continue with view only** to skip control.
 2. Review **Phone microphone**. If needed, choose **Install driver** to open the included CrossDesk Microphone installer. It needs Mac administrator approval. You can skip audio and keep sharing the desktop.
-3. If the driver is installed but missing from the audio device list, choose **Review**. Restarting Mac audio interrupts all audio and could end an active call. Choose **Later** to keep working. Restart the whole Mac only if the installer asks. SkyRelay never starts a restart on its own.
-4. On Android or iPhone, review the privacy notice. SkyRelay uses CrossDesk’s network for discovery and signaling. Traffic may use a relay. Allow microphone access in setup or explicitly skip it. **Granting permission leaves the mic off.**
-5. Choose **Show pairing code** on the Mac. On the phone, tap **Scan Mac QR**, allow camera access and scan the Mac display. Confirm the Mac name. SkyRelay processes the QR on the phone. Keep the code private.
-6. On the Mac, check the request. Use **Allow once**, **Decline**, or **Trust for future connections**. Trust requires a second confirmation. SkyRelay shows a short-lived code for one pairing and refreshes it after two minutes.
+3. If the driver is installed but missing from the audio device list, choose **Review**. Restarting Mac audio interrupts all audio and could end an active call. Choose **Later** to keep working. Restart the whole Mac only if the installer asks. SkyDrive never starts a restart on its own.
+4. On Android or iPhone, review the privacy notice. SkyDrive uses CrossDesk’s network for discovery and signaling. Traffic may use a relay. Allow microphone access in setup or explicitly skip it. **Granting permission leaves the mic off.**
+5. Choose **Show pairing code** on the Mac. On the phone, tap **Scan Mac QR**, allow camera access and scan the Mac display. Confirm the Mac name. SkyDrive processes the QR on the phone. Keep the code private.
+6. On the Mac, check the request. Use **Allow once**, **Decline**, or **Trust for future connections**. Trust requires a second confirmation. SkyDrive shows a short-lived code for one pairing and refreshes it after two minutes.
 
-For a second connection, tap **Reconnect** on a trusted phone. An untrusted phone needs a fresh scan and approval. Keep the Mac awake, online and running SkyRelay. Before leaving, test reconnection over mobile data. SkyRelay does not unlock the Mac.
+For a second connection, tap **Reconnect** on a trusted phone. An untrusted phone needs a fresh scan and approval. Keep the Mac awake, online and running SkyDrive. Before leaving, test reconnection over mobile data. SkyDrive does not unlock the Mac.
 
 ## During a session
 
 - Switch between touch and trackpad, open the keyboard, or use **More** for audio and disconnect. A view-only session omits pointer and keyboard controls.
 - Tap **Mic off** to share your phone microphone. Tap **Mic live** to mute. Sharing also stops when you background the phone app or end the session. If you skipped or denied permission, set it up and tap Mic again.
-- Speak and watch the Mac level meter. It shows incoming audio. Confirm the listening app is using **CrossDesk Microphone** separately. Prefer the app’s own input picker. **Check input** provides an explicit option to switch the Mac default while sharing. This affects other apps. SkyRelay attempts to restore the previous input on mute or disconnect unless you selected another input yourself.
-- **Open Skydive on connect** uses the [documented ChatGPT shortcut](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) after approval. The Mac checks for ChatGPT and macOS 26 or later. Availability depends on your account and shortcut settings. If it does not appear, choose Skydive in ChatGPT. SkyRelay does not start listening in Skydive or confirm its input.
+- Speak and watch the Mac level meter. It shows incoming audio. Confirm the listening app is using **CrossDesk Microphone** separately. Prefer the app’s own input picker. **Check input** provides an explicit option to switch the Mac default while sharing. This affects other apps. SkyDrive attempts to restore the previous input on mute or disconnect unless you selected another input yourself.
+- **Open Skydive on connect** uses the [documented ChatGPT shortcut](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) after approval. The Mac checks for ChatGPT and macOS 26 or later. Availability depends on your account and shortcut settings. If it does not appear, choose Skydive in ChatGPT. SkyDrive does not start listening in Skydive or confirm its input.
 
 ## Recovery and access
 
 - **No code or expired code** — Check that the default network is available, the Mac clock is correct and screen access is enabled. Show a fresh code and scan it again.
-- **Camera or microphone denied** — Open the SkyRelay app settings on the phone and allow the specific permission. Return and try again. The Mac’s **Settings** also provides a permission review.
+- **Camera or microphone denied** — Open the SkyDrive app settings on the phone and allow the specific permission. Return and try again. The Mac’s **Settings** also provides a permission review.
 - **No audio** — Check the driver state on the Mac. If you skipped installation, finish it and reconnect. Check the Mac meter while speaking, then check the input in your voice app.
 - **Lost phone** — Remove the phone in **Settings → Trusted phones** on the Mac. This also ends an active trusted session. Forgetting the Mac on the phone only removes the saved connection on that phone.
 
@@ -32,7 +32,7 @@ For a second connection, tap **Reconnect** on a trusted phone. An untrusted phon
 Run these checks after building the Mac and Android dependencies. Use JDK 17 with JAVA_HOME set and the existing OpenSSL development package. The pairing test creates temporary identities and QR data. It exercises the shared phone proof, signed approval, encrypted reconnect credential, permission tampering, expiry, revocation, Android QR decoding and iOS parsing.
 
 ```sh
-bash scripts/test_skyrelay.sh
+bash scripts/test_skydrive.sh
 python3 -B -m unittest discover -s apps/ios/tests -p '*_test.py'
 python3 apps/android/test/run_native.py
 ```
@@ -51,10 +51,10 @@ From the repository root, follow the [Mac prerequisites](BUILD_EN.md#macos) and 
 export MACOSX_DEPLOYMENT_TARGET=14.0
 xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.12 --USE_CUDA=false -y
 xmake b crossdesk
-SKYRELAY_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.12
+SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.12
 ```
 
-The app-only build creates a new `build/skyrelay.XXXXXXXX/SkyRelay.app` each time with ad-hoc signing by default. The build leaves running copies alone. The bundled audio driver, executable and some settings retain CrossDesk names. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyRelay.
+The app-only build creates a new `build/skydrive.XXXXXXXX/SkyDrive.app` each time with ad-hoc signing by default. The build leaves running copies alone. The bundled audio driver, executable and some settings retain CrossDesk names. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyDrive.
 
 ### Android
 

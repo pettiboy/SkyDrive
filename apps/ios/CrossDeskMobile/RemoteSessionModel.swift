@@ -526,13 +526,13 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     private var privacyTimer: Timer?
     @Published var remoteID = ""
     private var password = ""
-    private var pair: SkyRelayPair?
+    private var pair: SkyDrivePair?
     private var admissionTimeout: Task<Void, Never>?
     @Published private(set) var connectingName = ""
     @Published var relayIssue = ""
     static let pairedAccount = "skyrelay.mac.v1.official"
 
-    func pairMac(_ code: SkyRelayPair) {
+    func pairMac(_ code: SkyDrivePair) {
         guard canStartConnection, hasNetworkConsent else { return }
         guard code.expiry > Int64(Date().timeIntervalSince1970) else {
             connectionFailureMessage = "The code expired. Scan the current code on your Mac."
@@ -554,7 +554,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         admissionTimeout = Task { @MainActor [weak self] in
             do { try await Task.sleep(for: .seconds(75)) } catch { return }
             guard let self, self.isConnecting else { return }
-            self.finishConnection(withError: "Approval expired. Make sure SkyRelay is open on the Mac and try again.")
+            self.finishConnection(withError: "Approval expired. Make sure SkyDrive is open on the Mac and try again.")
         }
     }
 
@@ -1861,7 +1861,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
                     self.bridge.setMicrophoneRequest(request, windows: self.remotePlatform == .windows)
                 } else {
                     self.stopMicrophone()
-                    self.relayIssue = "Allow Microphone in iOS Settings for SkyRelay, then tap Mic again."
+                    self.relayIssue = "Allow Microphone in iOS Settings for SkyDrive, then tap Mic again."
                     self.controlStatus = NSLocalizedString("无法使用本机麦克风。请检查默认输入设备和麦克风权限。", comment: "")
                 }
             }
@@ -2167,9 +2167,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         case 3, 4, 5:
             finishConnection(withError: "Session ended. Check the Mac and reconnect, or scan a new code.")
         case 6:
-            finishConnection(withError: "Access expired or was removed. Scan a new SkyRelay code on your Mac.")
+            finishConnection(withError: "Access expired or was removed. Scan a new SkyDrive code on your Mac.")
         case 7, 8, 9:
-            finishConnection(withError: "Mac unavailable. Check that it is awake and SkyRelay is online.")
+            finishConnection(withError: "Mac unavailable. Check that it is awake and SkyDrive is online.")
         default: connectionStatus = NSLocalizedString("未知连接状态", comment: "")
         }
     }

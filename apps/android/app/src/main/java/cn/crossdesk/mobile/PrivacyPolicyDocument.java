@@ -26,9 +26,9 @@ final class PrivacyPolicyDocument {
     ScrollView view(MobileUi ui){
         ScrollView scroll=new ScrollView(ui.context);scroll.setId(R.id.page_scroll);scroll.setBackgroundColor(ui.surface);
         LinearLayout content=ui.column();content.setPadding(ui.dp(20),ui.dp(20),ui.dp(20),ui.dp(20));scroll.addView(content);
-        content.addView(ui.text("SkyRelay", 21, true));
+        content.addView(ui.text("SkyDrive", 21, true));
         ui.gap(content, 12);
-        content.addView(ui.text("SkyRelay uses CrossDesk’s network service by default to connect to your Mac. Your mic stays off until you turn it on during a session.", 16, false));
+        content.addView(ui.text("SkyDrive uses CrossDesk’s network service by default to connect to your Mac. Your mic stays off until you turn it on during a session.", 16, false));
         ui.gap(content, 14);
         ui.divider(content);
         ui.gap(content, 14);

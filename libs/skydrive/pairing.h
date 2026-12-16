@@ -12,9 +12,11 @@
 #include <string>
 #include <string_view>
 
-namespace skyrelay {
+namespace skydrive {
+// The original wire labels, signed prefixes and key derivation inputs are
+// protocol constants. Changing them would break previously paired devices.
 inline void Require(bool ok) {
-  if (!ok) throw std::runtime_error("Invalid SkyRelay pairing");
+  if (!ok) throw std::runtime_error("Invalid SkyDrive pairing");
 }
 inline std::string Hex(std::string_view data) {
   constexpr char alphabet[] = "0123456789abcdef";
@@ -82,4 +84,4 @@ inline std::string Credential(bool seal, const std::string& secret, const std::s
   Require(EVP_CIPHER_CTX_ctrl(ctx.get(),EVP_CTRL_GCM_GET_TAG,16,bytes+18)==1);
   return Hex(payload);
 }
-} // namespace skyrelay
+} // namespace skydrive

@@ -29,7 +29,7 @@
 #include <mobile_cursor_presentation.h>
 #include "mobile_direct_connection.h"
 #include "../../../libs/controller/include/mobile_device_trust.h"
-#include "../../../libs/skyrelay/mobile_pairing.h"
+#include "../../../libs/skydrive/mobile_pairing.h"
 #include "mobile_windows_unlock.h"
 #include "file_transfer_session.h"
 #include <mobile_file_browser.h>
@@ -308,10 +308,10 @@ void Pair(Session* s, const char* data, size_t size) {
     if (!message.is_object()) return;
     const auto type = message.value("type", "");
     if (type == "device_trust_challenge") {
-      s->Send(kControlStream, skyrelay::PhoneProof(*s->trust, {data, size},
+      s->Send(kControlStream, skydrive::PhoneProof(*s->trust, {data, size},
           s->controller_login.substr(2), s->phone_name, s->phone_nonce, s->scan_secret));
     } else if (type == "skyrelay_admit") {
-      const auto approval = skyrelay::VerifyAdmission(message, s->mac_key,
+      const auto approval = skydrive::VerifyAdmission(message, s->mac_key,
                                                       s->phone_nonce, s->scan_secret);
       if (!s->admitted.exchange(true))
         s->Event(16, {{"credential",approval.credential},{"control",approval.control}});
@@ -648,10 +648,10 @@ extern "C" JNIEXPORT jboolean JNICALL JNI_METHOD(nConnect)(
   if (!s->mac_key.empty()) {
     try {
       s->scan_secret = String(env,scan_secret);
-      s->phone_nonce = skyrelay::Random();
+      s->phone_nonce = skydrive::Random();
       s->phone_name = String(env,phone_name);
-      skyrelay::Bytes(s->mac_key,32);
-      if (!s->scan_secret.empty()) skyrelay::Bytes(s->scan_secret,32);
+      skydrive::Bytes(s->mac_key,32);
+      if (!s->scan_secret.empty()) skydrive::Bytes(s->scan_secret,32);
     } catch (...) { return false; }
   }
   s->controller_login = "C-" + String(env, identity);
@@ -694,7 +694,7 @@ extern "C" JNIEXPORT jboolean JNICALL JNI_METHOD(nWindowsUnlock)(
 }
 extern "C" JNIEXPORT void JNICALL JNI_METHOD(nReady)(JNIEnv* env, jclass, jlong handle, jstring version, jbyteArray preferences) {
   auto* s = From(handle); if (!s || !s->controller) return;
-  auto action = MakeHostInformation("SkyRelay Android", {}, true, String(env, version), HostPlatform::Android);
+  auto action = MakeHostInformation("SkyDrive Android", {}, true, String(env, version), HostPlatform::Android);
   action.i.supports_video_codec_status = true;
   action.i.supports_cursor_image = true;
   if (preferences && env->GetArrayLength(preferences) <= 65536) {

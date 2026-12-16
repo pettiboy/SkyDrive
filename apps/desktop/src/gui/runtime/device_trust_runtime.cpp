@@ -2,7 +2,7 @@
 
 #include <string_view>
 #ifdef __APPLE__
-#include "../../../../../libs/skyrelay/pairing.h"
+#include "../../../../../libs/skydrive/pairing.h"
 #endif
 
 #ifdef _WIN32
@@ -220,8 +220,8 @@ bool GuiRuntime::HandleDeviceTrustMessage(const std::string& id, PeerEventHandle
           state.phone_nonce = message.at("skyrelay_nonce").get<std::string>();
           state.scan_proof = message.at("skyrelay_scan").get<std::string>();
           state.signature = message.at("signature").get<std::string>();
-          skyrelay::Bytes(state.phone_nonce,32);
-          if (!state.scan_proof.empty()) skyrelay::Bytes(state.scan_proof,32);
+          skydrive::Bytes(state.phone_nonce,32);
+          if (!state.scan_proof.empty()) skydrive::Bytes(state.scan_proof,32);
           state.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
         } catch (...) { state.invalid = true; }
       }
@@ -289,9 +289,9 @@ void GuiRuntime::TickControllerTrust() {
           state.approved = state.returning = state.IsTrusted(trusted_devices_.get());
           state.invalid = !state.approved;
         } else {
-          const auto proof = skyrelay::Transcript(state.nonce,state.phone_nonce,state.signature);
-          if (scan_window_.Remaining() && skyrelay::Equal(state.scan_proof,
-                skyrelay::Mac(scan_window_.code,proof))) {
+          const auto proof = skydrive::Transcript(state.nonce,state.phone_nonce,state.signature);
+          if (scan_window_.Remaining() && skydrive::Equal(state.scan_proof,
+                skydrive::Mac(scan_window_.code,proof))) {
             // Consume before displaying the prompt. A second connection
             // cannot reuse this code, even if the first is declined.
             state.scan_key = scan_window_.code;
@@ -310,7 +310,7 @@ void GuiRuntime::TickControllerTrust() {
         try {
           state.control = mac_accessibility_permission_granted_;
           const auto ticket = state.remember ?
-              skyrelay::Credential(true,state.scan_key,password_saved_) : std::string{};
+              skydrive::Credential(true,state.scan_key,password_saved_) : std::string{};
           const std::string body = "SkyRelay/admit/" + state.phone_nonce + "/" +
               (state.control ? "control/" : "view/") + ticket;
           approval = {{"type","skyrelay_admit"},{"ticket",ticket},{"control",state.control},

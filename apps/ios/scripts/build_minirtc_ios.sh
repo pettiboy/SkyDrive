@@ -279,7 +279,7 @@ for link_name in "${REQUIRED_LINKS[@]}"; do
   fi
 done
 
-# Expose just the two header trees used by SkyRelay's phone handshake.
+# Expose just the two header trees used by SkyDrive's phone handshake.
 # Match them to the resolved platform-specific libraries, including simulators.
 INCLUDE_DIRS=("${(@f)$(print -r -- "${CLEAN_INFO}" | sed -nE 's|.*-> (/.*)/include -> package.*|\1/include|p' | sort -u)}")
 mkdir -p "${OUTPUT_DIR}/include"

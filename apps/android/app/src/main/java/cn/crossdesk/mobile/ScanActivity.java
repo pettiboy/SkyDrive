@@ -29,7 +29,7 @@ public final class ScanActivity extends Activity {
         title.setTextColor(Color.WHITE);
         layout.addView(title,ui.size(-1,60));
         scanner=new DecoratedBarcodeView(this);
-        scanner.setStatusText("Fit the SkyRelay QR code inside the frame.");
+        scanner.setStatusText("Fit the SkyDrive QR code inside the frame.");
         scanner.getBarcodeView().setDecoderFactory(new DefaultDecoderFactory(
             Collections.singleton(BarcodeFormat.QR_CODE)));
         scanner.getBarcodeView().addStateListener(new CameraPreview.StateListener() {

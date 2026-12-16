@@ -444,7 +444,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         ImageView mark=new ImageView(this);
         mark.setImageResource(R.drawable.mobile_brand);
         bar.addView(mark,ui.size(34,34));
-        TextView brand=text("  SkyRelay",20,true);
+        TextView brand=text("  SkyDrive",20,true);
         bar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         bar.addView(ui.iconButton("settings","Connection settings",this::settings),ui.size(48,48));
         root.addView(bar,ui.size(-1,64));
@@ -467,7 +467,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         body.addView(detail);
         ui.gap(body,24);
         ImageView mountains=new ImageView(this);
-        mountains.setImageResource(R.drawable.skyrelay_alpine);
+        mountains.setImageResource(R.drawable.skydrive_alpine);
         mountains.setScaleType(ImageView.ScaleType.CENTER_CROP);
         mountains.setBackground(ui.background(ui.surface,24));
         mountains.setClipToOutline(true);
@@ -492,7 +492,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
             } else {
                 body.addView(ui.primary("Scan Mac QR",this::scanMac),ui.size(-1,54));
                 body.addView(ui.action("Where’s the code?",ui.blue,()->new AlertDialog.Builder(this)
-                    .setTitle("Find your code").setMessage("Open SkyRelay on the Mac, finish setup and select Show pairing code.")
+                    .setTitle("Find your code").setMessage("Open SkyDrive on the Mac, finish setup and select Show pairing code.")
                     .setPositiveButton("Got it",null).show()),ui.size(-1,50));
             }
             if(!micAllowed())body.addView(ui.action("Set up microphone",ui.blue,this::requestMicAccess),ui.size(-1,48));
@@ -532,7 +532,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         try { code=PairingCode.parse(value,System.currentTimeMillis()/1000); }
         catch(IllegalArgumentException invalid) {home("Code invalid or expired. Scan the new code on your Mac.");return;}
         new AlertDialog.Builder(this).setTitle("Connect to "+code.name+"?")
-            .setMessage("SkyRelay uses the CrossDesk service to find your Mac. The connection may pass through a relay. Your mic stays off.")
+            .setMessage("SkyDrive uses the CrossDesk service to find your Mac. The connection may pass through a relay. Your mic stays off.")
             .setNegativeButton("Cancel",null)
             .setPositiveButton("Connect",(d,w)->connectMac(code)).show();
     }
@@ -719,7 +719,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
 
     private void settings(){
         cancelRetry();
-        LinearLayout content=formPage("settings","SkyRelay",()->home(""));
+        LinearLayout content=formPage("settings","SkyDrive",()->home(""));
         LinearLayout card=section(content,"Connection");
         link(card,"Phone microphone",micAllowed()?"Ready":"Set up",this::requestMicAccess);
         if(savedMac!=null) link(card,"Forget "+savedMac.name,"Remove from this phone",()->{
@@ -1260,7 +1260,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         }
         long request = session.beginMicrophone();
         if (request != 0) session.microphonePermission(request, true);
-        else toast("Check the microphone driver in SkyRelay on your Mac.");
+        else toast("Check the microphone driver in SkyDrive on your Mac.");
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);

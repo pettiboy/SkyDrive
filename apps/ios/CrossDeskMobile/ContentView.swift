@@ -60,7 +60,7 @@ struct ContentView: View {
                 .presentationDragIndicator(.hidden)
                 .interactiveDismissDisabled()
         }
-        .alert("SkyRelay", isPresented: Binding(
+        .alert("SkyDrive", isPresented: Binding(
             get: { session.connectionFailureMessage != nil || !session.relayIssue.isEmpty },
             set: { if !$0 { session.dismissConnectionFailure(); session.relayIssue = "" } }
         )) {
@@ -101,8 +101,8 @@ private struct RelayHome: View {
     @Environment(\.scenePhase) private var phase
     @AppStorage("skyrelay.skipMic") private var skipped = false
     @State private var mic = AVAudioSession.sharedInstance().recordPermission
-    @State private var saved: SkyRelayPair?
-    @State private var scanned: SkyRelayPair?
+    @State private var saved: SkyDrivePair?
+    @State private var scanned: SkyDrivePair?
     @State private var scanning = false
     @State private var confirming = false
     @State private var forgetting = false
@@ -118,7 +118,7 @@ private struct RelayHome: View {
                 VStack(spacing: 22) {
                     HStack {
                         Image("RelayMark").resizable().scaledToFit().frame(width: 32)
-                        Text("SkyRelay").font(.title2.bold())
+                        Text("SkyDrive").font(.title2.bold())
                         Spacer()
                         Button { settings = true } label: {
                             Image(systemName: "gearshape").frame(width: 44, height: 44)
@@ -133,7 +133,7 @@ private struct RelayHome: View {
                             Button("Cancel", role: .cancel) { session.disconnect() }
                         } else if !session.hasNetworkConsent {
                             symbol("lock.shield")
-                            title("Connect to your Mac", "Review how SkyRelay uses the network before pairing.")
+                            title("Connect to your Mac", "Review how SkyDrive uses the network before pairing.")
                             primary("Review privacy notice", action: session.showPrivacyNotice)
                         } else if needsMic {
                             symbol("mic.slash")
@@ -144,7 +144,7 @@ private struct RelayHome: View {
                         } else {
                             symbol(saved == nil ? "qrcode.viewfinder" : "desktopcomputer")
                             title(saved?.name ?? "Connect to your Mac",
-                                  saved == nil ? "Open SkyRelay on your Mac and show its pairing code. Scan it here with your camera." : "Keep SkyRelay open on your Mac. Your mic starts off each time.")
+                                  saved == nil ? "Open SkyDrive on your Mac and show its pairing code. Scan it here with your camera." : "Keep SkyDrive open on your Mac. Your mic starts off each time.")
                             if let saved {
                                 primary("Reconnect") { session.pairMac(saved) }
                                 Button("Scan another Mac", action: scan).frame(minHeight: 44)
@@ -179,10 +179,10 @@ private struct RelayHome: View {
                 Color.black.ignoresSafeArea()
                 QRReader { value in
                     guard scanning else { return }
-                    scanned = value.flatMap { SkyRelayPair(scan: $0) }
+                    scanned = value.flatMap { SkyDrivePair(scan: $0) }
                     if scanned == nil {
                         error = value == nil ? "Camera unavailable. Close other camera apps and try again." :
-                            "Invalid or expired code. Scan the current code in SkyRelay."
+                            "Invalid or expired code. Scan the current code in SkyDrive."
                     }
                     scanning = false
                 }
@@ -230,7 +230,7 @@ private struct RelayHome: View {
             }
         }
         .toolbar(.visible, for: .navigationBar)
-        .navigationTitle("SkyRelay")
+        .navigationTitle("SkyDrive")
         .alert("Forget this Mac?", isPresented: $forgetting) {
             Button("Cancel", role: .cancel) {}
             Button("Forget", role: .destructive) {
@@ -239,7 +239,7 @@ private struct RelayHome: View {
                 } else { error = "Could not remove the saved Mac. Try again." }
                 settings = false
             }
-        } message: { Text("This removes the connection from this device. Remove this phone in SkyRelay on the Mac to revoke its access.") }
+        } message: { Text("This removes the connection from this device. Remove this phone in SkyDrive on the Mac to revoke its access.") }
     }
 
     private func symbol(_ name: String) -> some View {
@@ -266,7 +266,7 @@ private struct RelayHome: View {
         }
         do {
             let record = try ConnectionCredentialStore.password(for: RemoteSessionModel.pairedAccount)
-            saved = record.flatMap(SkyRelayPair.init(record:))
+            saved = record.flatMap(SkyDrivePair.init(record:))
         } catch { self.error = "Unlock your device to access the saved Mac, or scan again." }
     }
     private func requestMic() {
@@ -306,7 +306,7 @@ private struct QRReader: UIViewControllerRepresentable {
     final class Reader: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
         var completion: ((String?) -> Void)?
         private let capture = AVCaptureSession()
-        private let queue = DispatchQueue(label: "skyrelay.qr")
+        private let queue = DispatchQueue(label: "skydrive.qr")
         private lazy var preview = AVCaptureVideoPreviewLayer(session: capture)
         override func viewDidLoad() {
             super.viewDidLoad()

@@ -1,4 +1,4 @@
-import { SkyRelay } from "skyrelay.slint";
+import { SkyDrive } from "skydrive.slint";
 import { UiTheme } from "ui_theme.slint";
 import { LinuxTitlebar, LinuxTitlebarStyle } from "linux_titlebar.slint";
 import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
@@ -536,7 +536,7 @@ component PasswordInput inherits FlatSurface {
 
 export component MainWindow inherits Window {
     title: root.window-title;
-    out property <string> window-title: root.gallery-mode ? "CrossDesk " + GalleryStrings.texts[54] : root.mac-permission-settings-visible ? "SkyRelay" : "CrossDesk";
+    out property <string> window-title: root.gallery-mode ? "CrossDesk " + GalleryStrings.texts[54] : root.mac-permission-settings-visible ? "SkyDrive" : "CrossDesk";
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
     preferred-width: root.minimum-window-width;
     preferred-height: root.minimum-window-height;
@@ -1028,8 +1028,8 @@ export component MainWindow inherits Window {
     in property <bool> phone-sharing;
     private property <bool> keep-awake;
     private property <bool> power-error;
-    callback toggle-skyrelay-awake() -> bool;
-    callback skyrelay-sound();
+    callback toggle-skydrive-awake() -> bool;
+    callback skydrive-sound();
     in property <bool> vb-cable-setup-visible: false;
     in property <string> vb-cable-action;
     in property <bool> vb-cable-action-enabled: true;
@@ -2635,7 +2635,7 @@ export component MainWindow inherits Window {
         }
     }
 
-    if root.phone-mode: SkyRelay {
+    if root.phone-mode: SkyDrive {
         screen: root.screen-recording-granted; control: root.accessibility-granted;
         installed: root.microphone-installed; reload: root.microphone-restart-required;
         driver: root.microphone-installer-available;
@@ -2648,7 +2648,7 @@ export component MainWindow inherits Window {
             if action == "screen" { root.request-screen-recording-permission(); }
             else if action == "control" { root.request-accessibility-permission(); }
             else if action == "driver" { root.install-virtual-microphone(); }
-            else if action == "sound" { root.skyrelay-sound(); }
+            else if action == "sound" { root.skydrive-sound(); }
             else if action == "manage" { root.trusted-devices-open = true; root.trust-action("open", "", ""); }
             else if action == "about" { root.about-open = true; }
             else if action == "permissions" { root.open-permissions(); }

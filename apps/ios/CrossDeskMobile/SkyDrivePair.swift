@@ -1,7 +1,7 @@
 import Foundation
 
 /// Parses a closed wire format. The QR cannot change the server or open a URL.
-struct SkyRelayPair {
+struct SkyDrivePair {
     let id: String
     let key: String
     let name: String

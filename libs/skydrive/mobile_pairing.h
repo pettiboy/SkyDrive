@@ -3,7 +3,7 @@
 #include "../controller/include/mobile_device_trust.h"
 #include <nlohmann/json.hpp>
 
-namespace skyrelay {
+namespace skydrive {
 using PhoneIdentity = crossdesk::mobile_controller::DeviceTrustIdentity;
 // The identity signs the host challenge. A fresh scan must also prove that
 // this phone saw the QR. A returning device proves its saved signing key.
@@ -38,4 +38,4 @@ inline Admission VerifyAdmission(const nlohmann::json& message,
   Require(PhoneIdentity::VerifySignature(macKey, payload, message.at("signature")));
   return {control, ticket.empty() ? std::string{} : Credential(false, secret, ticket)};
 }
-} // namespace skyrelay
+} // namespace skydrive

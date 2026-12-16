@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Older private build commands must still select app-only packaging.
+export SKYDRIVE_APP_ONLY="${SKYDRIVE_APP_ONLY:-${SKYRELAY_APP_ONLY:-0}}"
+
 if [[ $# -lt 2 || $# -gt 3 ]]; then
     echo "Usage: $0 <app-bundle> <expected-architecture> [expected-sdk-version]" >&2
     exit 2
@@ -80,8 +83,8 @@ fi
 
 verify_dependencies "$APP_EXECUTABLE"
 UPDATER="$APP_BUNDLE/Contents/MacOS/crossdesk_updater"
-if [[ "${SKYRELAY_APP_ONLY:-0}" == 1 ]]; then
-    [[ ! -e "$UPDATER" ]] || { echo "Unexpected updater in SkyRelay" >&2; exit 1; }
+if [[ "${SKYDRIVE_APP_ONLY:-0}" == 1 ]]; then
+    [[ ! -e "$UPDATER" ]] || { echo "Unexpected updater in SkyDrive" >&2; exit 1; }
     [[ "$(plutil -extract CFBundleIdentifier raw "$INFO_PLIST")" == io.github.pettiboy.skyrelay ]] || exit 1
 else
     if [[ ! -x "$UPDATER" ]] || ! lipo "$UPDATER" -verify_arch "$EXPECTED_ARCH" >/dev/null 2>&1; then
@@ -173,7 +176,7 @@ if [[ "${CROSSDESK_MACOS_SIGN_IDENTITY:--}" != "-" ||
     }
 
     verify_distribution_signature "$APP_BUNDLE"
-    if [[ "${SKYRELAY_APP_ONLY:-0}" != 1 ]]; then verify_distribution_signature "$UPDATER"; fi
+    if [[ "${SKYDRIVE_APP_ONLY:-0}" != 1 ]]; then verify_distribution_signature "$UPDATER"; fi
     while IFS= read -r -d '' library; do
         verify_distribution_signature "$library"
     done < <(find "$FRAMEWORKS_DIR" -type f -name '*.dylib' -print0)

@@ -17,7 +17,7 @@ rule("crossdesk.about_resources")
             try {function() result = os.iorunv("git", table.join({"-C", directory}, args)) end}
             return result and result:trim() or ""
         end
-        local repository = "https://github.com/pettiboy/SkyRelay"
+        local repository = "https://github.com/pettiboy/SkyDrive"
         local revision = git(root, {"rev-parse", "HEAD"})
         local source = repository .. (revision ~= "" and "/tree/" .. revision or "")
         local mini_root = path.join(root, "deps/submodules/minirtc")
@@ -136,7 +136,7 @@ rule("crossdesk.about_resources")
         local data = json.encode({components = components, revision = revision:sub(1, 12),
             releaseNotes = json.decode(read("apps/desktop/resources/release-notes.json")),
             sourceURL = source,
-            buildURL = repository .. "/blob/" .. (revision ~= "" and revision or "dev") .. "/docs/SKYRELAY.md"},
+            buildURL = repository .. "/blob/" .. (revision ~= "" and revision or "dev") .. "/docs/SKYDRIVE.md"},
             {pure = true, orderkeys = true})
         -- A byte array avoids MSVC's limit on individual/concatenated string literals.
         local bytes = {}

@@ -28,7 +28,7 @@
 #include "../../../../libs/controller/include/mobile_game_input.h"
 #include "../../../../libs/controller/include/mobile_game_layout.h"
 #include "../../../../libs/controller/include/mobile_cursor_presentation.h"
-#include "../../../../libs/skyrelay/mobile_pairing.h"
+#include "../../../../libs/skydrive/mobile_pairing.h"
 #include "../../../../libs/controller/include/mobile_windows_unlock.h"
 #include "../../../../libs/controller/include/mobile_direct_connection.h"
 #include "../../../../libs/controller/include/history_server_endpoint.h"
@@ -769,7 +769,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
 
     try {
       // Native signaling logs can contain login strings.
-      skyrelay::Require(MiniRtcConfigureLogging(MiniRtcLogOff, nullptr, nullptr) == 0);
+      skydrive::Require(MiniRtcConfigureLogging(MiniRtcLogOff, nullptr, nullptr) == 0);
       self->_state->trust = LoadDeviceTrustIdentity();
     } catch (const std::exception&) {
       [self reportIdentityStorageStatus:errSecDecode];
@@ -1540,9 +1540,9 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   _state->cursor_image = nil;
   _admittedGeneration.store(0);
   try {
-    skyrelay::Bytes(_state->expected_host_key,32);
-    if (!_state->scan_secret.empty()) skyrelay::Bytes(_state->scan_secret,32);
-    _state->attempt = skyrelay::Random();
+    skydrive::Bytes(_state->expected_host_key,32);
+    if (!_state->scan_secret.empty()) skydrive::Bytes(_state->scan_secret,32);
+    _state->attempt = skydrive::Random();
   } catch (...) {
     [self handleConnectionState:CrossDeskConnectionStateFailed
                         remoteID:_state->pending_remote_id generation:generation];
@@ -2224,14 +2224,14 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
         if (!message.is_object()) return;
         const auto type = message.value("type", "");
         if (type == "device_trust_challenge") {
-          const auto proof = skyrelay::PhoneProof(*state.trust, packet, state.identity_base,
+          const auto proof = skydrive::PhoneProof(*state.trust, packet, state.identity_base,
               state.phone_name,
               state.attempt, state.scan_secret);
           MiniRtcSendReliableDataFrame(state.controller_peer, proof.data(), proof.size(), kControlStream);
           return;
         }
         if (type != "skyrelay_admit") return;
-        auto admission = skyrelay::VerifyAdmission(message, state.expected_host_key,
+        auto admission = skydrive::VerifyAdmission(message, state.expected_host_key,
                                                    state.attempt, state.scan_secret);
         NSString *credential = [NSString stringWithUTF8String:admission.credential.c_str()];
         if (!credential) return;
@@ -2401,7 +2401,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
     return;
   }
 
-  // SkyRelay has no clipboard or file-transfer channels.
+  // SkyDrive has no clipboard or file-transfer channels.
 
 }
 

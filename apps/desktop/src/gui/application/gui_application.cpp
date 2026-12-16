@@ -1,5 +1,5 @@
 #ifdef __APPLE__
-#include "../../../../../libs/skyrelay/pairing.h"
+#include "../../../../../libs/skydrive/pairing.h"
 #endif
 #include "application/gui_application.h"
 #include "application/login_launch_policy.h"
@@ -3278,8 +3278,8 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
 #ifdef __APPLE__
   auto_skydive_ = AutoSkydive();
   main->on_relay_action([this](slint::SharedString action) { RelayAction(std::string(action)); });
-  main->on_toggle_skyrelay_awake([this] { return ToggleSkyRelayAwake(); });
-  main->on_skyrelay_sound([this] {
+  main->on_toggle_skydrive_awake([this] { return ToggleSkyDriveAwake(); });
+  main->on_skydrive_sound([this] {
     OpenUrl("x-apple.systempreferences:com.apple.Sound-Settings.extension");
   });
 #endif
@@ -5596,7 +5596,7 @@ void GuiApplication::SyncConnectionDialog() {
 }
 
 #ifdef __APPLE__
-#include "skyrelay_mac.inc"
+#include "skydrive_mac.inc"
 #endif
 void GuiApplication::SyncPlatformDialogs() {
 #ifdef _WIN32

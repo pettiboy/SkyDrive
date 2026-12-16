@@ -119,14 +119,14 @@ void GuiRuntime::ConfirmAudioRestart() {
 
 // Local opt-in for this run only. The display can sleep and the screen can lock.
 // macOS drops a process's assertions on exit, including abnormal termination.
-bool GuiRuntime::ToggleSkyRelayAwake() {
+bool GuiRuntime::ToggleSkyDriveAwake() {
   static IOPMAssertionID assertion = kIOPMNullAssertionID;
   if (assertion != kIOPMNullAssertionID) {
     if (IOPMAssertionRelease(assertion) == kIOReturnSuccess) assertion = kIOPMNullAssertionID;
   } else {
     IOPMAssertionID created = kIOPMNullAssertionID;
     if (IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep,
-                                    kIOPMAssertionLevelOn, CFSTR("SkyRelay phone access"),
+                                    kIOPMAssertionLevelOn, CFSTR("SkyDrive phone access"),
                                     &created) == kIOReturnSuccess) assertion = created;
   }
   return assertion != kIOPMNullAssertionID;
@@ -147,7 +147,7 @@ void GuiRuntime::OpenScreenRecordingPreferences() {
   if (@available(macOS 10.15, *)) {
     if (!mac_screen_recording_permission_requested_) {
       CGRequestScreenCaptureAccess();
-      phone_notice_ = "If macOS asks, quit and reopen SkyRelay to finish setup.";
+      phone_notice_ = "If macOS asks, quit and reopen SkyDrive to finish setup.";
     } else {
       OpenPrivacyPreferences("Privacy_ScreenCapture");
     }
@@ -230,7 +230,7 @@ bool GuiRuntime::EnsureMacAccessibilityPermission() {
 
 } // namespace crossdesk
 
-#include "skyrelay_qr.h"
+#include "skydrive_qr.h"
 
 namespace crossdesk {
 namespace {
@@ -326,6 +326,6 @@ bool GuiRuntime::SwitchPhoneInput(bool restore) {
 }
 
 std::vector<uint8_t> GuiRuntime::MakePairingQR(const std::string& payload, unsigned& side) {
-  return skyrelay::MakePairingQR(payload,side);
+  return skydrive::MakePairingQR(payload,side);
 }
 } // namespace crossdesk

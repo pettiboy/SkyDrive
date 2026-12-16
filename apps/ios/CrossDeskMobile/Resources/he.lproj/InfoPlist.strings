@@ -1,2 +1,2 @@
-"NSLocalNetworkUsageDescription" = "SkyRelay משתמש ברשת המקומית כדי לאתר מכשירים וליצור חיבורי P2P ישירים לשליטה מרחוק.";
-"NSMicrophoneUsageDescription" = "כשהשיתוף מופעל, SkyRelay מעביר את השמע מהמיקרופון של המכשיר הזה למחשב המחובר.";
+"NSLocalNetworkUsageDescription" = "SkyDrive משתמש ברשת המקומית כדי לאתר מכשירים וליצור חיבורי P2P ישירים לשליטה מרחוק.";
+"NSMicrophoneUsageDescription" = "כשהשיתוף מופעל, SkyDrive מעביר את השמע מהמיקרופון של המכשיר הזה למחשב המחובר.";

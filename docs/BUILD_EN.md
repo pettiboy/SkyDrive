@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · [中文](BUILD.md)
 
-Build dependencies, configuration, packaging, and signing are organized by platform below. Prebuilt packages are available from [downloads](../README.md#download).
+Build dependencies, configuration, packaging, and signing are organized by platform below. Prebuilt packages are available from [downloads](../README_CROSSDESK.md#download).
 
 After cloning, run build and packaging commands from the repository root. The [Xmake options](../apps/desktop/xmake/options.lua) and [CI workflow](../.github/workflows/build.yml) define the build configuration. `1.4.3` is an example version for local builds; change both the configuration value and packaging argument together so the app and package versions match.
 
@@ -47,7 +47,7 @@ xmake b crossdesk
 .\apps\desktop\scripts\windows\pkg.ps1 -Arch x86 -Version v1.7.8 -BuildRoot build/installer
 ```
 
-The installer is written to `apps/desktop/scripts/windows/crossdesk-win-x86-v1.7.8.exe`. For the x64 installer, use `x64` in both architecture arguments. See the [Windows packaging script](../apps/desktop/scripts/windows/pkg.ps1) and [CI workflow](../.github/workflows/build.yml) for the full process. Manual deployment must retain the runtime libraries, both service helpers and the `usbmmidd_v2` driver folder (copied into the output directory by xmake after the build); see [Windows Service](../README.md#windows-service).
+The installer is written to `apps/desktop/scripts/windows/crossdesk-win-x86-v1.7.8.exe`. For the x64 installer, use `x64` in both architecture arguments. See the [Windows packaging script](../apps/desktop/scripts/windows/pkg.ps1) and [CI workflow](../.github/workflows/build.yml) for the full process. Manual deployment must retain the runtime libraries, both service helpers and the `usbmmidd_v2` driver folder (copied into the output directory by xmake after the build); see [Windows Service](../README_CROSSDESK.md#windows-service).
 
 After a portable build, use `pkg.ps1 -Arch x86 -Version v1.7.8 -Portable` to create the ZIP. The build workflow uploads installers and portable ZIPs for both x86 and x64. Only x64 enables CUDA. Desktop version tags publish all four files to GitHub Releases and the download server and update `version.json`.
 

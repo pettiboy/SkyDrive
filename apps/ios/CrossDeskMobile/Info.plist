@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>SkyRelay</string>
+	<string>SkyDrive</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -29,11 +29,11 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan the pairing code on your Mac. SkyRelay reads it on this device without saving images.</string>
+	<string>Scan the pairing code on your Mac. SkyDrive reads it on this device without saving images.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>开启共享后，SkyRelay 会将此设备的麦克风声音传到当前连接的电脑。</string>
+	<string>开启共享后，SkyDrive 会将此设备的麦克风声音传到当前连接的电脑。</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>SkyRelay 需要访问本地网络，以连接同一局域网内的电脑，进行远程控制和文件传输。</string>
+	<string>SkyDrive 需要访问本地网络，以连接同一局域网内的电脑，进行远程控制和文件传输。</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

@@ -59,9 +59,9 @@ final class AboutPages {
         openParent.run();
     }
     void show(){
-        LinearLayout content=activity.formPage("about","About SkyRelay",settings);
+        LinearLayout content=activity.formPage("about","About SkyDrive",settings);
         LinearLayout version=activity.section(content,"");value(version,L10n.tr("版本"),applicationVersion());
-        activity.footer(content,"SkyRelay uses the open-source CrossDesk remote desktop engine.");
+        activity.footer(content,"SkyDrive uses the open-source CrossDesk remote desktop engine.");
         if(catalog==null){unavailable(content);return;}
         LinearLayout links=activity.section(content,"");
         activity.link(links,L10n.tr("软件许可"),"",()->component(catalog.find("crossdesk"),this::show));ui.divider(links);

@@ -261,7 +261,7 @@ class GuiRuntime : protected gui_detail::GuiState {
   std::unique_ptr<TrustedDevices> trusted_devices_;
 #ifdef __APPLE__
   // Existing installations must keep the device key bound to the signaling
-  // account. Its legacy controller list never authorizes a SkyRelay phone.
+  // account. Its legacy controller list never authorizes a SkyDrive phone.
   std::unique_ptr<TrustedDevices> login_identity_;
 #endif
   TrustedDevices* LoginIdentity() const {
@@ -369,7 +369,7 @@ class GuiRuntime : protected gui_detail::GuiState {
   bool mac_microphone_installer_available_ = false;
   void OpenMacMicrophoneInstaller();
   void ConfirmAudioRestart();
-  bool ToggleSkyRelayAwake();
+  bool ToggleSkyDriveAwake();
   // UI-thread ownership except for controller_trust_ (guarded by its mutex).
   TemporaryPassword scan_window_;
   std::string pairing_id_, pending_nonce_, active_nonce_, phone_notice_, skydive_status_;

@@ -21,7 +21,7 @@ component Row inherits Rectangle {
     if root.done: Text { width: parent.width; height: parent.height; text: root.action; color: WorkbenchStyle.success; horizontal-alignment: right; vertical-alignment: center; font-size: 13px; font-weight: 600; }
     Rectangle { y: parent.height - 1px; height: 1px; background: WorkbenchStyle.separator; }
 }
-export component SkyRelay inherits Rectangle {
+export component SkyDrive inherits Rectangle {
     in property <bool> screen;
     in property <bool> control;
     in property <bool> installed;
@@ -50,8 +50,8 @@ export component SkyRelay inherits Rectangle {
     Rectangle { x: 0px; y: parent.height - 50px; width: parent.width; height: 50px;
         background: @linear-gradient(180deg, WorkbenchStyle.surface, WorkbenchStyle.field-surface);
     }
-    Image { x: 263px; y: 16px; width: 27px; height: 24px; source: @image-url("skyrelay.svg"); }
-    Text { x: 297px; y: 15px; height: 25px; text: "SkyRelay"; color: WorkbenchStyle.text; font-size: 17px; font-weight: 700; }
+    Image { x: 263px; y: 16px; width: 27px; height: 24px; source: @image-url("skydrive.svg"); }
+    Text { x: 297px; y: 15px; height: 25px; text: "SkyDrive"; color: WorkbenchStyle.text; font-size: 17px; font-weight: 700; }
     if root.stage != "approve": WorkbenchButton {
         x: parent.width - 115px; y: 12px; width: 98px; height: 30px;
         text: root.settings ? "Done" : "Settings";
@@ -82,7 +82,7 @@ export component SkyRelay inherits Rectangle {
         }
         if !root.settings && root.stage == "pair": Rectangle {
             Heading { y: 0px; text: "Connect your phone"; }
-            Hint { y: 30px; text: "In SkyRelay on your phone, choose Scan Mac QR."; }
+            Hint { y: 30px; text: "In SkyDrive on your phone, choose Scan Mac QR."; }
             if root.remaining > 0: Image { y: 70px; width: 232px; height: 232px; x: (parent.width - self.width) / 2; source: root.code; image-rendering: pixelated; }
             if root.remaining <= 0: Hint { y: 150px; text: root.notice == "" ? "Preparing a one-use code…" : root.notice; }
             Hint { y: 297px; text: root.remaining > 0 ? "One use   ·   New code in " + root.remaining + "s" : ""; }
@@ -118,10 +118,10 @@ export component SkyRelay inherits Rectangle {
             Row { y: 112px; title: "Trusted phones"; detail: "Review identities or remove future access."; action: "Manage"; select => { root.act("manage"); } }
             Row { y: 166px; title: "Permissions and audio"; detail: "Review access or finish microphone setup."; action: "Review"; select => { root.act("permissions"); } }
             Row { y: 220px; title: "Sound"; detail: "Check your Mac’s current input."; action: "Sound settings"; select => { root.act("sound"); } }
-            Row { y: 274px; title: "About SkyRelay"; detail: "Privacy, licenses and source details"; action: "About"; select => { root.act("about"); } }
+            Row { y: 274px; title: "About SkyDrive"; detail: "Privacy, licenses and source details"; action: "About"; select => { root.act("about"); } }
         }
     }
-    Hint { y: parent.height - 32px; height: 26px; text: root.stage == "pair" || root.notice == "" ? !root.screen ? "If macOS asks, quit and reopen SkyRelay to apply access." : "Keep your Mac awake, plugged in and online for remote access." : root.notice; font-size: 12px; }
+    Hint { y: parent.height - 32px; height: 26px; text: root.stage == "pair" || root.notice == "" ? !root.screen ? "If macOS asks, quit and reopen SkyDrive to apply access." : "Keep your Mac awake, plugged in and online for remote access." : root.notice; font-size: 12px; }
     if root.sheet != "": Rectangle {
         background: #12203968;
         TouchArea {}
@@ -129,11 +129,11 @@ export component SkyRelay inherits Rectangle {
             x: 100px; y: 109px; width: parent.width - 200px; height: 254px; border-radius: 18px; background: WorkbenchStyle.surface;
             Heading { y: 18px; font-size: 19px; text: root.sheet == "trust" ? "Trust this phone?" : root.sheet == "driver" ? "Install the audio driver?" : root.sheet == "reload" ? "Mac audio is still starting" : root.sheet == "end" ? "End this session?" : "Use the phone for voice?"; }
             Hint { x: 30px; y: 57px; width: parent.width - 60px; height: 88px;
-                text: root.sheet == "trust" ? "Allow future access while SkyRelay runs. Your phone will save an encrypted connection credential. Remove trust in Settings at any time."
-                    : root.sheet == "driver" ? root.driver ? "The included CrossDesk Microphone driver adds a virtual input. macOS will ask for administrator approval." : "The installer is missing. Reinstall the complete SkyRelay package."
-                    : root.sheet == "reload" ? "SkyRelay checks again automatically. Keep sharing now, or restart Mac audio after your call. Restart the Mac only if the installer asks."
-                    : root.sheet == "end" ? "Stop sharing your screen and microphone. Restore the previous input if SkyRelay switched it."
-                    : "First choose CrossDesk Microphone in the voice app. Switching the Mac input affects other apps and can interrupt calls. SkyRelay restores it on mute or disconnect."; }
+                text: root.sheet == "trust" ? "Allow future access while SkyDrive runs. Your phone will save an encrypted connection credential. Remove trust in Settings at any time."
+                    : root.sheet == "driver" ? root.driver ? "The included CrossDesk Microphone driver adds a virtual input. macOS will ask for administrator approval." : "The installer is missing. Reinstall the complete SkyDrive package."
+                    : root.sheet == "reload" ? "SkyDrive checks again automatically. Keep sharing now, or restart Mac audio after your call. Restart the Mac only if the installer asks."
+                    : root.sheet == "end" ? "Stop sharing your screen and microphone. Restore the previous input if SkyDrive switched it."
+                    : "First choose CrossDesk Microphone in the voice app. Switching the Mac input affects other apps and can interrupt calls. SkyDrive restores it on mute or disconnect."; }
             WorkbenchButton { x: 32px; y: 151px; width: parent.width - 64px; height: 36px; primary: true;
                 text: root.sheet == "trust" ? "Trust and connect" : root.sheet == "driver" ? "Install driver" : root.sheet == "reload" ? "Review audio restart…" : root.sheet == "end" ? "End session" : root.receiving && !root.selected ? "Switch Mac input for this session" : "Open Sound settings";
                 enabled: root.sheet != "driver" || root.driver;

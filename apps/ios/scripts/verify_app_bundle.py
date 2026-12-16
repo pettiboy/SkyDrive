@@ -15,8 +15,8 @@ from generate_openssl_symbols import verify_symbols
 
 def verify(app, require_release=False, dsym_dir=None):
     info = plistlib.loads((app / "Info.plist").read_bytes())
-    if info["CFBundleIdentifier"] != "io.github.pettiboy.skyrelay" or info["CFBundleDisplayName"] != "SkyRelay":
-        raise ValueError("Unexpected SkyRelay app identity")
+    if info["CFBundleIdentifier"] != "io.github.pettiboy.skyrelay" or info["CFBundleDisplayName"] != "SkyDrive":
+        raise ValueError("Unexpected SkyDrive app identity")
     for key in ("NSCameraUsageDescription", "NSMicrophoneUsageDescription", "NSLocalNetworkUsageDescription"):
         if not info.get(key, "").strip():
             raise ValueError(f"Missing {key}")

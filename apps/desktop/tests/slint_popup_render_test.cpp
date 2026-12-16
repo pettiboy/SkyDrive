@@ -195,7 +195,7 @@ bool VerifyWorkbenchPopups(RenderTestPlatform& platform) {
   return Check(!main->get_about_open(), "Escape must dismiss About");
 }
 
-bool VerifySkyRelaySetup(RenderTestPlatform& platform) {
+bool VerifySkyDriveSetup(RenderTestPlatform& platform) {
   auto main = CreateMainWindow();
   auto& screen = *platform.adapter;
   main->set_mac_permission_settings_visible(true);
@@ -210,7 +210,7 @@ bool VerifySkyRelaySetup(RenderTestPlatform& platform) {
   main->show();
   screen.Settle();
   auto snapshot = [&](std::string tag) {
-    if (auto dir = std::getenv("SKYRELAY_TEST_SNAPSHOTS")) {
+    if (auto dir = std::getenv("SKYDRIVE_TEST_SNAPSHOTS")) {
       std::ofstream out(std::string(dir)+"/"+tag+".ppm",std::ios::binary);
       out << "P6\n" << screen.extent.width << ' ' << screen.extent.height << "\n255\n";
       for (const auto pixel : screen.pixels) { out.put(pixel.r); out.put(pixel.g); out.put(pixel.b); }
@@ -470,13 +470,13 @@ int main() {
   auto platform = std::make_unique<RenderTestPlatform>();
   auto* backend = platform.get();
   slint::platform::set_platform(std::move(platform));
-  if (std::getenv("SKYRELAY_ONLY")) return VerifySkyRelaySetup(*backend) ? 0 : 7;
+  if (std::getenv("SKYDRIVE_ONLY")) return VerifySkyDriveSetup(*backend) ? 0 : 7;
   if (!VerifyStreamPopups(*backend)) return 1;
   if (!VerifyWorkbenchPopups(*backend)) return 2;
   if (!VerifyGalleryPopups(*backend)) return 3;
   if (!VerifyServerPanel(*backend)) return 4;
   if (!VerifyAutostartSettings(*backend)) return 5;
   if (!VerifyUpdateRecovery(*backend)) return 6;
-  if (!VerifySkyRelaySetup(*backend)) return 7;
+  if (!VerifySkyDriveSetup(*backend)) return 7;
   std::cout << "Slint popup rendering and local input passed.\n";
 }

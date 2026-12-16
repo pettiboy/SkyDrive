@@ -1,2 +1,2 @@
-"NSLocalNetworkUsageDescription" = "SkyRelay, yakındaki cihazları bulmak ve doğrudan P2P uzaktan denetim bağlantıları kurmak için yerel ağı kullanır.";
-"NSMicrophoneUsageDescription" = "Paylaşımı açtığınızda SkyRelay bu mikrofonun sesini bağlı bilgisayara iletir.";
+"NSLocalNetworkUsageDescription" = "SkyDrive, yakındaki cihazları bulmak ve doğrudan P2P uzaktan denetim bağlantıları kurmak için yerel ağı kullanır.";
+"NSMicrophoneUsageDescription" = "Paylaşımı açtığınızda SkyDrive bu mikrofonun sesini bağlı bilgisayara iletir.";

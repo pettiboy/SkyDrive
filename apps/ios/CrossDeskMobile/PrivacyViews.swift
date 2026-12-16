@@ -202,8 +202,8 @@ private struct PrivacyPolicyDocument: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("SkyRelay").font(.title2.bold())
-            Text("SkyRelay uses CrossDesk’s network service by default to connect to your Mac. Your mic stays off until you turn it on during a session.")
+            Text("SkyDrive").font(.title2.bold())
+            Text("SkyDrive uses CrossDesk’s network service by default to connect to your Mac. Your mic stays off until you turn it on during a session.")
             Divider()
             ForEach(Self.paragraphs.indices, id: \.self) { index in
                 let paragraph = Self.paragraphs[index]

@@ -7,6 +7,6 @@
     <key>NSAudioCaptureUsageDescription</key>
     <string>Share Mac audio with your connected phone.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>SkyRelay uses audio devices to route phone audio to the virtual microphone.</string>
+    <string>SkyDrive uses audio devices to route phone audio to the virtual microphone.</string>
 </dict>
 </plist>

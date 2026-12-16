@@ -4,7 +4,7 @@
 #include <cstring>
 #include <string>
 
-namespace skyrelay {
+namespace skydrive {
 inline std::vector<uint8_t> MakePairingQR(const std::string& payload, unsigned& side) {
   @autoreleasepool {
     CIFilter* filter = [CIFilter filterWithName:@"CIQRCodeGenerator"];
@@ -27,4 +27,4 @@ inline std::vector<uint8_t> MakePairingQR(const std::string& payload, unsigned& 
     return result;
   }
 }
-} // namespace skyrelay
+} // namespace skydrive

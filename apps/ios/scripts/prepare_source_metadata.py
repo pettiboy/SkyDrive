@@ -10,7 +10,7 @@ import sys
 from urllib.parse import quote
 
 REPO = Path(__file__).resolve().parents[3]
-REPOSITORY_URL = "https://github.com/pettiboy/SkyRelay"
+REPOSITORY_URL = "https://github.com/pettiboy/SkyDrive"
 MINIRTC_URL = "https://github.com/kunkundi/minirtc"
 
 
@@ -60,7 +60,7 @@ def source_metadata(require_release=False, tag=None):
         "tag": tag,
         "isModified": dirty,
         "sourceURL": f"{REPOSITORY_URL}/tree/{ref}",
-        "buildInstructionsURL": f"{REPOSITORY_URL}/blob/{ref}/docs/SKYRELAY.md",
+        "buildInstructionsURL": f"{REPOSITORY_URL}/blob/{ref}/docs/SKYDRIVE.md",
         "privacyPolicyURL": f"{REPOSITORY_URL}/blob/{ref}/PRIVACY.md",
         "miniRTCRevision": mini_revision,
         "miniRTCSourceURL": f"{MINIRTC_URL}/tree/{mini_revision}",

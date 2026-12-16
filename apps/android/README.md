@@ -1,6 +1,6 @@
-# SkyRelay for Android
+# SkyDrive for Android
 
-Use the [SkyRelay setup and build guide](../../docs/SKYRELAY.md) for this private fork. Pair with the QR code on your Mac. The upstream notes below describe the original CrossDesk client and contain background on its native toolchain.
+Use the [SkyDrive setup and build guide](../../docs/SKYDRIVE.md) for this private fork. Pair with the QR code on your Mac. The upstream notes below describe the original CrossDesk client and contain background on its native toolchain.
 
 ## CrossDesk Android
 

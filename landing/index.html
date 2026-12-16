@@ -111,15 +111,15 @@
         <div id="steps">
           <details name="setup" open>
             <summary><span>01</span>Set up your Mac</summary>
-            <p>Open SkyRelay on macOS 14 or later and choose Finish setup. Grant Screen Recording and Accessibility access, then install the virtual microphone. Public builds use CrossDesk.</p>
+            <p>Allow Screen Recording on your Mac. Enable Accessibility for touch and keyboard control, then review the bundled microphone driver. You can skip audio and finish it later.</p>
           </details>
           <details name="setup">
             <summary><span>02</span>Connect your phone</summary>
-            <p>Leave your Mac awake with the app running in ID mode. Open the iOS or Android app, enter the Mac’s nine-digit device ID, tap Connect, and enter the connection password.</p>
+            <p>Allow or skip microphone access on your phone. Tap <strong>Scan Mac QR</strong>, scan the code on your Mac and confirm its name. On the Mac, allow this session once or explicitly trust the phone.</p>
           </details>
           <details name="setup">
             <summary><span>03</span>Share your microphone</summary>
-            <p>Select <strong>CrossDesk Microphone</strong> under Sound → Input on your Mac. Tap <strong>Mic</strong> on your phone and allow access. In CrossDesk, choose Share microphone in the floating menu.</p>
+            <p>Tap <strong>Mic off</strong> on your phone to start sharing. Check the level meter on the Mac and choose <strong>CrossDesk Microphone</strong> in your voice app. Tap <strong>Mic live</strong> to mute.</p>
           </details>
         </div>
       </div>
@@ -136,8 +136,8 @@
           <div class="slide" hidden>
             <svg><use href="#phone"/></svg>
             <strong>Connect to your Mac</strong>
-            <div class="setting">Device ID <b>123 456 789</b></div>
-            <div class="setting">Password <b>••••••</b></div>
+            <div class="setting">Pairing code <b>One use</b></div>
+            <div class="setting">Mac approval <b>Allow once</b></div>
             <span class="sample">Example connection</span>
           </div>
           <div class="slide" hidden>
@@ -159,15 +159,15 @@
       <div>
         <details>
           <summary>Can I connect away from home?</summary>
-          <p>Yes. Use device ID mode with both devices online. Keep the Mac plugged in, awake, and running SkyRelay. Test a connection over mobile data before leaving, and keep your device ID and password private.</p>
+          <p>Yes. Pair and trust your phone before you leave. Keep your Mac awake, online and running SkyRelay. Try Reconnect over mobile data while you’re still nearby.</p>
         </details>
         <details>
           <summary>Can I talk to Skydive on my Mac?</summary>
-          <p>Tap Mic and check the input meter in Sound settings. Tap Skydive to send Control + Space. With Skydive open, tap Voice to send Command + D. These shortcuts assume the default settings. Live voice compatibility hasn’t been verified. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">Read the Skydive guide</a>.</p>
+          <p>SkyRelay can open Skydive after connection. Tap Mic on your phone and check the input in your voice app. Skydive availability depends on your ChatGPT account and Mac. Live voice compatibility still needs a device test. <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac">Read the Skydive guide</a>.</p>
         </details>
         <details>
           <summary>When is my microphone live?</summary>
-          <p>Mic sharing starts off in each session. It stops when you turn it off, switch to view-only mode, leave the mobile app, or disconnect. You’ll need to turn it on again when you return.</p>
+          <p>Mic sharing starts off in each session. It stops when you turn it off, leave the mobile app, or disconnect. You’ll need to turn it on again when you return.</p>
         </details>
         <details>
           <summary>How does SkyRelay use CrossDesk?</summary>
@@ -180,7 +180,7 @@
   <footer>
     <div class="wrap">
       <a href="#top" class="brand"><img src="assets/mark.svg" width="34" height="26" alt="">SkyRelay</a>
-      <a href="https://github.com/kunkundi/crossdesk/blob/dev/docs/USER_GUIDE_EN.md">User guide<svg><use href="#arrow"/></svg></a>
+      <a href="#setup">Setup guide<svg><use href="#arrow"/></svg></a>
       <a href="https://github.com/kunkundi/crossdesk/blob/dev/LICENSE">GPLv3<svg><use href="#arrow"/></svg></a>
       <button class="primary" data-open="downloads">Get started<svg><use href="#down"/></svg></button>
     </div>
@@ -202,7 +202,7 @@
   <dialog id="demo" aria-labelledby="demo-title">
     <form method="dialog"><button class="close" aria-label="Close demo"><svg><use href="#close"/></svg></button></form>
     <h2 id="demo-title">Try the <em>controls.</em></h2>
-    <p>Tap Mic, then Skydive, then Voice. This simulation never connects to a Mac or records audio.</p>
+    <p>Try Mic, Skydive and Voice in this simulation. It never connects to your Mac or records audio.</p>
     <div class="demo-screen">
       <div class="note" hidden>
         <button class="note-close" aria-label="Close Notes"><svg><use href="#close"/></svg></button>

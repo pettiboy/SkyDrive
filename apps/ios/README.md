@@ -1,4 +1,8 @@
-# CrossDesk Mobile (native iOS)
+# SkyRelay for iPhone and iPad
+
+Use the [SkyRelay setup and build guide](../../docs/SKYRELAY.md) for this private fork. Pair with the QR code on your Mac. The upstream notes below describe the original CrossDesk client and contain background on its native toolchain.
+
+## CrossDesk Mobile (native iOS)
 
 [App Store](https://apps.apple.com/app/id6828859211) · [User guide](../../docs/USER_GUIDE_EN.md#ios) · [Build and signing](#build) · [Licenses](#third-party-licenses)
 

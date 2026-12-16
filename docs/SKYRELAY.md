@@ -1,29 +1,43 @@
-# SkyRelay on your Mac and phone
+# SkyRelay on Mac, Android and iOS
 
-Use your iPhone or Android phone to see your Mac, control the pointer and send live microphone audio. These steps are for the private SkyRelay builds. Public CrossDesk downloads have the original interface.
+Use a matching private build on the Mac and phone. The new approval exchange requires both ends. Public CrossDesk clients and earlier SkyRelay builds cannot pair with this Mac build.
 
-## Before you leave
+## First connection
 
-1. Open SkyRelay on the Mac. Choose **Finish setup** if prompted. Allow Screen Recording for the picture and Accessibility for touch and keyboard control. Install **CrossDesk Microphone** from the permissions dialog and restart if requested.
-2. Click **Sound settings** and select **CrossDesk Microphone** under Input. This changes the input for other apps that use the system default. Switch back to your normal mic when finished. If a Mac app lets you select its own input, you can choose the virtual mic there instead.
-3. Leave SkyRelay running in ID mode. For a laptop, plug it in and keep the lid open. **Keep Mac awake** pauses idle system sleep until you turn it off or quit SkyRelay. It leaves screen locking and display sleep settings alone.
-4. On your phone, review the network consent screen. ID mode uses CrossDesk’s default network service unless you configure another one. Enter the Mac’s nine-digit ID, leave **View only** off and tap **Connect**. Enter the connection password. Keep both details private. Use **Reconnect** on later visits.
-5. Test once on mobile data while you’re still near the Mac. Check that you can reconnect after the screen locks. If your host requires someone to approve connections, plan for that before leaving.
+1. Open SkyRelay on the Mac. Allow **Screen Recording** to share the display. If macOS asks you to quit and reopen, do that before pairing. **Accessibility** enables the pointer and keyboard. Choose **Continue with view only** to skip control.
+2. Review **Phone microphone**. If needed, choose **Install driver** to open the included CrossDesk Microphone installer. It needs Mac administrator approval. You can skip audio and keep sharing the desktop.
+3. If the driver is installed but missing from the audio device list, choose **Review**. Restarting Mac audio interrupts all audio and could end an active call. Choose **Later** to keep working. Restart the whole Mac only if the installer asks. SkyRelay never starts a restart on its own.
+4. On Android or iPhone, review the privacy notice. SkyRelay uses CrossDesk’s network for discovery and signaling. Traffic may use a relay. Allow microphone access in setup or explicitly skip it. **Granting permission leaves the mic off.**
+5. Choose **Show pairing code** on the Mac. On the phone, tap **Scan Mac QR**, allow camera access and scan the Mac display. Confirm the Mac name. SkyRelay processes the QR on the phone. Keep the code private.
+6. On the Mac, check the request. Use **Allow once**, **Decline**, or **Trust for future connections**. Trust requires a second confirmation. SkyRelay shows a short-lived code for one pairing and refreshes it after two minutes.
+
+For a second connection, tap **Reconnect** on a trusted phone. An untrusted phone needs a fresh scan and approval. Keep the Mac awake, online and running SkyRelay. Before leaving, test reconnection over mobile data. SkyRelay does not unlock the Mac.
 
 ## During a session
 
-Drag the paper plane to move the controls. Tap it for the keyboard, settings, disconnect and the full session menu. The chevron folds the shortcuts away. Use **Advanced desktop** on the Mac to reach the original desktop features.
+- Switch between touch and trackpad, open the keyboard, or use **More** for audio and disconnect. A view-only session omits pointer and keyboard controls.
+- Tap **Mic off** to share your phone microphone. Tap **Mic live** to mute. Sharing also stops when you background the phone app or end the session. If you skipped or denied permission, set it up and tap Mic again.
+- Speak and watch the Mac level meter. It shows incoming audio. Confirm the listening app is using **CrossDesk Microphone** separately. Prefer the app’s own input picker. **Check input** provides an explicit option to switch the Mac default while sharing. This affects other apps. SkyRelay attempts to restore the previous input on mute or disconnect unless you selected another input yourself.
+- **Open Skydive on connect** uses the [documented ChatGPT shortcut](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) after approval. The Mac checks for ChatGPT and macOS 26 or later. Availability depends on your account and shortcut settings. If it does not appear, choose Skydive in ChatGPT. SkyRelay does not start listening in Skydive or confirm its input.
 
-| Phone control | What it does |
-| --- | --- |
-| **Mic** | Requests permission and starts sharing. Wait for **Mic on**, speak and check the input meter in Sound settings. Tap again to stop. |
-| **Skydive** | Sends Control + Space to the Mac. Check that Skydive opened. |
-| **Voice** | Sends Command + D. Use it only when Skydive is active. Other apps can interpret this shortcut differently. |
-| **Esc ×2** | Sends Escape twice. Use Skydive’s on-screen Stop if a text field has focus or the shortcut has no effect. This button leaves the mic setting alone. |
+## Recovery and access
 
-The shortcuts assume the [default Skydive bindings](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac). SkyRelay sends keystrokes and cannot tell which Mac app has focus. Live Skydive recognition through the virtual input still needs a physical-device test. Test with a harmless request before relying on it.
+- **No code or expired code** — Check that the default network is available, the Mac clock is correct and screen access is enabled. Show a fresh code and scan it again.
+- **Camera or microphone denied** — Open the SkyRelay app settings on the phone and allow the specific permission. Return and try again. The Mac’s **Settings** also provides a permission review.
+- **No audio** — Check the driver state on the Mac. If you skipped installation, finish it and reconnect. Check the Mac meter while speaking, then check the input in your voice app.
+- **Lost phone** — Remove the phone in **Settings → Trusted phones** on the Mac. This also ends an active trusted session. Forgetting the Mac on the phone only removes the saved connection on that phone.
 
-Mic sharing starts off. Switching to view-only mode, leaving the app or disconnecting stops it. If the bar is hidden, close the keyboard and session menus, check that the Mac picture is live and make sure View only is off. The full menu also has **Share microphone**. See [microphone troubleshooting](USER_GUIDE_EN.md#macos-virtual-microphone) if the meter stays flat.
+## Private verification
+
+Run these checks after building the Mac and Android dependencies. Use JDK 17 with JAVA_HOME set and the existing OpenSSL development package. The pairing test creates temporary identities and QR data. It exercises the shared phone proof, signed approval, encrypted reconnect credential, permission tampering, expiry, revocation, Android QR decoding and iOS parsing.
+
+```sh
+bash scripts/test_skyrelay.sh
+python3 -B -m unittest discover -s apps/ios/tests -p '*_test.py'
+python3 apps/android/test/run_native.py
+```
+
+Before distribution, verify on dedicated hardware with an approved test account. Test camera scanning, permission denial and recovery, one-time approval, trusted return over cellular, revocation, view-only control blocking, live audio and input restoration, sleep and reconnect, and Skydive launch and voice input. Exercise driver installation and restart only during an approved maintenance window. Sign both mobile releases and sign and notarize the Mac distribution with the appropriate identities. Review the inherited license and source delivery requirements before distributing.
 
 ## Build privately
 
@@ -40,7 +54,7 @@ xmake b crossdesk
 SKYRELAY_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.12
 ```
 
-The app-only build produces `build/SkyRelay.app` with local ad-hoc signing by default. The bundled audio driver, executable and some settings retain CrossDesk names. Quit CrossDesk before testing. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyRelay.
+The app-only build creates a new `build/skyrelay.XXXXXXXX/SkyRelay.app` each time with ad-hoc signing by default. The build leaves running copies alone. The bundled audio driver, executable and some settings retain CrossDesk names. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyRelay.
 
 ### Android
 
@@ -57,7 +71,7 @@ esac
 exec /opt/homebrew/bin/cmake "$@"
 ```
 
-### iPhone
+### iPhone and iPad
 
 Open [CrossDeskMobile.xcodeproj](../apps/ios/CrossDeskMobile.xcodeproj) in Xcode. Select your own team for a physical iPhone. See the [iOS build guide](../apps/ios/README.md) for native dependencies. For an Apple Silicon simulator, use the arm64 architecture to match the bundled libraries.
 
@@ -66,3 +80,6 @@ xcodebuild -project apps/ios/CrossDeskMobile.xcodeproj -scheme CrossDeskMobile \
   -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGN_IDENTITY=- build
 ```
+
+
+For an unsigned device build, use the same Xcode project and scheme with `-configuration Release -sdk iphoneos -destination 'generic/platform=iOS' ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build`. This produces a device binary for validation only. Physical devices require signing and provisioning.

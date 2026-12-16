@@ -1,4 +1,8 @@
-# CrossDesk Android
+# SkyRelay for Android
+
+Use the [SkyRelay setup and build guide](../../docs/SKYRELAY.md) for this private fork. Pair with the QR code on your Mac. The upstream notes below describe the original CrossDesk client and contain background on its native toolchain.
+
+## CrossDesk Android
 
 [下载安装](../../README_ZH.md#android) · [使用指南](../../docs/USER_GUIDE.md#android) · [源码构建](#构建) · [签名与发布](#release-签名)
 

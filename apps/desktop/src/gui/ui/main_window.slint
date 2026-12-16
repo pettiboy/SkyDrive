@@ -1041,6 +1041,12 @@ export component MainWindow inherits Window {
     in property <bool> microphone-restart-required: false;
     in property <bool> screen-recording-granted: true;
     in property <bool> accessibility-granted: true;
+    in property <bool> screen-requested;
+    in property <bool> control-requested;
+    in property <bool> mac-mic-granted;
+    in property <bool> mac-mic-decided;
+    in property <bool> network-available;
+    in property <bool> network-requested;
     in-out property <bool> wayland-notice-open: false;
     in property <bool> portable-service-settings-visible: false;
     in property <bool> portable-service-dialog-open: false;
@@ -2637,6 +2643,9 @@ export component MainWindow inherits Window {
 
     if root.phone-mode: SkyDrive {
         screen: root.screen-recording-granted; control: root.accessibility-granted;
+        screen-requested: root.screen-requested; control-requested: root.control-requested;
+        mac-mic-granted: root.mac-mic-granted; mac-mic-decided: root.mac-mic-decided;
+        network-available: root.network-available; network-requested: root.network-requested;
         installed: root.microphone-installed; reload: root.microphone-restart-required;
         driver: root.microphone-installer-available;
         receiving: root.phone-sharing; selected: root.phone-input-selected;
@@ -2651,7 +2660,6 @@ export component MainWindow inherits Window {
             else if action == "sound" { root.skydrive-sound(); }
             else if action == "manage" { root.trusted-devices-open = true; root.trust-action("open", "", ""); }
             else if action == "about" { root.about-open = true; }
-            else if action == "permissions" { root.open-permissions(); }
             else { root.relay-action(action); }
         }
     }

@@ -90,15 +90,14 @@ if [[ "${SKYDRIVE_APP_ONLY:-0}" != 1 ]]; then
 fi
 mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
 
-cp "${EXECUTABLE_PATH}" "${MACOS_DIR}/${APP_NAME_UPPER}"
+install -m 0755 "${EXECUTABLE_PATH}" "${MACOS_DIR}/${APP_NAME_UPPER}"
 if [[ "${SKYDRIVE_APP_ONLY:-0}" != 1 ]]; then
     cp "$(dirname "${EXECUTABLE_PATH}")/crossdesk_updater" "${MACOS_DIR}/crossdesk_updater"
     chmod +x "${MACOS_DIR}/crossdesk_updater"
 fi
-chmod +x "${MACOS_DIR}/${APP_NAME_UPPER}"
 
 if [ -f "${ICON_PATH}" ]; then
-    cp "${ICON_PATH}" "${RESOURCES_DIR}/crossedesk.icns"
+    install -m 0644 "${ICON_PATH}" "${RESOURCES_DIR}/crossedesk.icns"
     ICON_KEY="<key>CFBundleIconFile</key><string>crossedesk.icns</string>"
 else
     ICON_KEY=""

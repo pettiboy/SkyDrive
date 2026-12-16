@@ -368,6 +368,12 @@ class GuiRuntime : protected gui_detail::GuiState {
   MacMicrophoneState mac_microphone_state_ = MacMicrophoneState::missing;
   bool mac_microphone_installer_available_ = false;
   void OpenMacMicrophoneInstaller();
+  void RequestMacMicrophoneAccess();
+  void RequestLocalNetworkAccess();
+  bool mac_microphone_granted_ = false;
+  bool mac_microphone_decided_ = false;
+  bool mac_network_privacy_available_ = false;
+  bool mac_network_requested_ = false;
   void ConfirmAudioRestart();
   bool ToggleSkyDriveAwake();
   // UI-thread ownership except for controller_trust_ (guarded by its mutex).

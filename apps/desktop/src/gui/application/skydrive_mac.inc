@@ -2,7 +2,11 @@
 // pairing window and the user's audio selection run on the UI thread.
 void GuiApplication::RelayAction(const std::string& action) {
   phone_notice_.clear();
-  if (action == "restart-audio") {
+  if (action == "mac-mic") {
+    RequestMacMicrophoneAccess();
+  } else if (action == "local-network") {
+    RequestLocalNetworkAccess();
+  } else if (action == "restart-audio") {
     if (mac_microphone_state_ == MacMicrophoneState::restart_required && !virtual_microphone_.IsReceiving())
       ConfirmAudioRestart();
   } else if (action == "check") {

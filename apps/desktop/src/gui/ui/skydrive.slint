@@ -24,6 +24,12 @@ component Row inherits Rectangle {
 export component SkyDrive inherits Rectangle {
     in property <bool> screen;
     in property <bool> control;
+    in property <bool> screen-requested;
+    in property <bool> control-requested;
+    in property <bool> mac-mic-granted;
+    in property <bool> mac-mic-decided;
+    in property <bool> network-available;
+    in property <bool> network-requested;
     in property <bool> installed;
     in property <bool> reload;
     in property <bool> driver;
@@ -42,9 +48,10 @@ export component SkyDrive inherits Rectangle {
     callback act(string);
     private property <string> sheet;
     private property <bool> settings;
+    private property <bool> reviewing;
     private property <bool> skipped;
     private property <bool> skip-control;
-    changed stage => { root.sheet = ""; root.settings = false; }
+    changed stage => { root.sheet = ""; root.settings = false; root.reviewing = false; }
     background: WorkbenchStyle.surface;
     TouchArea {}
     Rectangle { x: 0px; y: parent.height - 50px; width: parent.width; height: 50px;
@@ -54,21 +61,52 @@ export component SkyDrive inherits Rectangle {
     Text { x: 297px; y: 15px; height: 25px; text: "SkyDrive"; color: WorkbenchStyle.text; font-size: 17px; font-weight: 700; }
     if root.stage != "approve": WorkbenchButton {
         x: parent.width - 115px; y: 12px; width: 98px; height: 30px;
-        text: root.settings ? "Done" : "Settings";
-        clicked => { root.settings = !root.settings; }
+        text: root.reviewing ? "Back" : root.settings ? "Done" : "Settings";
+        clicked => { if root.reviewing { root.reviewing = false; } else { root.settings = !root.settings; } }
     }
     Rectangle {
         x: 58px; y: 59px; width: parent.width - 116px; height: 367px;
-        if !root.settings && root.stage == "setup": Rectangle {
-            Heading { y: 0px; text: "Set up this Mac"; }
-            Hint { y: 30px; text: "Allow screen sharing. Choose whether to add control and phone audio."; }
-            Row { y: 74px; title: "Skydive"; detail: root.chat ? "Check availability in the ChatGPT sidebar" : "Needs ChatGPT for Mac and macOS 26 or later"; action: root.chat ? "ChatGPT found" : "Check again"; done: root.chat; select => { root.act("check"); } }
-            Row { y: 128px; title: "Screen Recording"; detail: "Shows this screen on your phone."; action: root.screen ? "Allowed" : "Allow"; done: root.screen; select => { root.act("screen"); } }
-            Row { y: 182px; title: "Accessibility"; detail: "Tap and type from your phone. Optional."; action: root.control ? "Allowed" : "Allow"; done: root.control; select => { root.act("control"); } }
-            Row { y: 236px; title: "Phone microphone"; detail: root.reload ? "Installed. Mac audio hasn’t loaded the driver." : root.installed ? "CrossDesk Microphone is ready. The mic starts off." : "Includes the audio driver. Optional."; action: root.reload ? "Review" : root.installed ? "Ready" : "Set up"; done: root.installed && !root.reload; select => { root.sheet = root.reload ? "reload" : "driver"; } }
-            WorkbenchButton {
+        if root.reviewing || (!root.settings && root.stage == "setup"): Rectangle {
+            Heading { y: 0px; text: root.reviewing ? "Permissions and audio" : "Set up this Mac"; }
+            Hint { y: 32px; height: 24px; text: root.reviewing ? "Change access in System Settings → Privacy & Security." : root.chat ? "ChatGPT found · Choose Skydive in its sidebar for voice control." : "Skydive needs ChatGPT on macOS 26 or later. You can still pair."; }
+            Row {
+                y: 56px; height: 49px; title: "Screen Recording"; done: root.screen;
+                detail: root.screen-requested && !root.screen ? "Enable SkyDrive, then reopen it if asked." : "Required to show your Mac on your phone.";
+                action: root.screen ? "Allowed" : root.screen-requested ? "Settings" : "Allow";
+                select => { root.act("screen"); }
+            }
+            Row {
+                y: 105px; height: 49px; title: "Accessibility"; done: root.control;
+                detail: root.control-requested && !root.control ? "Enable SkyDrive for remote control." : "Tap and type from your phone. Optional.";
+                action: root.control ? "Allowed" : root.control-requested ? "Settings" : "Allow";
+                select => { root.act("control"); }
+            }
+            if root.network-available: Row {
+                y: 154px; height: 49px; title: "Local Network";
+                detail: root.network-requested ? "Check access in Privacy & Security." : "Connect directly on the same Wi-Fi. Optional.";
+                action: root.network-requested ? "Settings" : "Request";
+                select => { root.act("local-network"); }
+            }
+            Row {
+                y: root.network-available ? 203px : 154px; height: 49px;
+                title: "Mac microphone"; done: root.mac-mic-granted;
+                detail: "Optional Mac input. Separate from phone audio.";
+                action: root.mac-mic-granted ? "Allowed" : root.mac-mic-decided ? "Settings" : "Allow";
+                select => { root.act("mac-mic"); }
+            }
+            Row {
+                y: root.network-available ? 252px : 203px; height: 49px;
+                title: "Phone microphone";
+                detail: root.reload ? "Installed. Mac audio hasn’t loaded the driver." : root.installed ? "Driver ready. Turn on Mic from your phone." : "Optional driver for phone audio. Mic starts off.";
+                action: root.reload ? "Review" : root.installed ? "Ready" : "Set up";
+                done: root.installed && !root.reload;
+                select => { root.sheet = root.reload ? "reload" : "driver"; }
+            }
+            if !root.reviewing: WorkbenchButton {
                 y: 309px; height: 40px; width: parent.width; primary: true;
-                text: !root.screen ? "Allow screen access" : !root.control && !root.skip-control ? "Set up remote control" : !root.installed && !root.skipped ? "Set up phone microphone" : "Show pairing code";
+                text: !root.screen ? (root.screen-requested ? "Open Screen Recording settings" : "Allow screen access")
+                    : !root.control && !root.skip-control ? (root.control-requested ? "Open Accessibility settings" : "Set up remote control")
+                    : !root.installed && !root.skipped ? "Set up phone microphone" : "Show pairing code";
                 clicked => {
                     if !root.screen { root.act("screen"); }
                     else if !root.control && !root.skip-control { root.act("control"); }
@@ -76,8 +114,12 @@ export component SkyDrive inherits Rectangle {
                     else { root.act("pair"); }
                 }
             }
-            if root.screen && !root.control && !root.skip-control: WorkbenchButton {
-                y: 356px; x: 160px; width: 204px; height: 28px; text: "Continue with view only"; clicked => { root.skip-control = true; }
+            if root.reviewing: WorkbenchButton {
+                y: 309px; height: 40px; width: parent.width; primary: true;
+                text: "Done"; clicked => { root.reviewing = false; root.settings = false; }
+            }
+            if !root.reviewing && root.screen && !root.control && !root.skip-control: WorkbenchButton {
+                y: 354px; x: 160px; width: 204px; height: 28px; text: "Continue with view only"; clicked => { root.skip-control = true; }
             }
         }
         if !root.settings && root.stage == "pair": Rectangle {
@@ -112,11 +154,11 @@ export component SkyDrive inherits Rectangle {
             Row { y: 219px; title: "Voice input"; detail: root.selected ? "Mac input · CrossDesk Microphone" : "Choose CrossDesk Microphone in your voice app."; action: root.switched ? "Restore" : "Check input"; select => { if root.switched { root.act("restore"); } else { root.sheet = "audio"; } } }
             WorkbenchButton { y: 315px; width: parent.width; height: 40px; text: "End session"; clicked => { root.sheet = "end"; } }
         }
-        if root.settings: Rectangle {
+        if root.settings && !root.reviewing: Rectangle {
             Heading { y: 0px; text: "Connection settings"; }
             Row { y: 58px; title: "Open Skydive on connect"; detail: "Use Control + Space after approval. Reuse an open session."; action: root.automatic ? "Turn off" : "Turn on"; select => { root.act("auto"); } }
             Row { y: 112px; title: "Trusted phones"; detail: "Review identities or remove future access."; action: "Manage"; select => { root.act("manage"); } }
-            Row { y: 166px; title: "Permissions and audio"; detail: "Review access or finish microphone setup."; action: "Review"; select => { root.act("permissions"); } }
+            Row { y: 166px; title: "Permissions and audio"; detail: "Review access or finish microphone setup."; action: "Review"; select => { root.reviewing = true; } }
             Row { y: 220px; title: "Sound"; detail: "Check your Mac’s current input."; action: "Sound settings"; select => { root.act("sound"); } }
             Row { y: 274px; title: "About SkyDrive"; detail: "Privacy, licenses and source details"; action: "About"; select => { root.act("about"); } }
         }

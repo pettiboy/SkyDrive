@@ -3305,6 +3305,7 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
   });
   main->on_request_screen_recording_permission([this] {
 #ifdef __APPLE__
+    if (mac_permission_migration_task_.valid()) return;
     OpenScreenRecordingPreferences();
     mac_screen_recording_permission_requested_ = true;
     RefreshMacPermissionStatus(true);
@@ -3317,6 +3318,7 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
   });
   main->on_request_accessibility_permission([this] {
 #ifdef __APPLE__
+    if (mac_permission_migration_task_.valid()) return;
     OpenAccessibilityPreferences();
     mac_accessibility_permission_requested_ = true;
     RefreshMacPermissionStatus(true);
@@ -5685,6 +5687,12 @@ void GuiApplication::SyncPlatformDialogs() {
   ui_->main->set_screen_recording_granted(
       mac_screen_recording_permission_granted_);
   ui_->main->set_accessibility_granted(mac_accessibility_permission_granted_);
+  ui_->main->set_screen_requested(mac_screen_recording_permission_requested_);
+  ui_->main->set_control_requested(mac_accessibility_permission_requested_);
+  ui_->main->set_mac_mic_granted(mac_microphone_granted_);
+  ui_->main->set_mac_mic_decided(mac_microphone_decided_);
+  ui_->main->set_network_available(mac_network_privacy_available_);
+  ui_->main->set_network_requested(mac_network_requested_);
 #else
   ui_->main->set_permission_dialog_open(false);
 #endif

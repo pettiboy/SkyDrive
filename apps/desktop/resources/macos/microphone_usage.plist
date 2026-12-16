@@ -7,6 +7,8 @@
     <key>NSAudioCaptureUsageDescription</key>
     <string>Share Mac audio with your connected phone.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>SkyDrive uses audio devices to route phone audio to the virtual microphone.</string>
+    <string>Allow SkyDrive to use this Mac’s microphone when sharing Mac input. This is separate from your phone’s microphone.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Connect directly to your phone when both devices are on the same local network.</string>
 </dict>
 </plist>

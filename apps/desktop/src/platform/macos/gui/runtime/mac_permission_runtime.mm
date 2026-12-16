@@ -9,6 +9,12 @@
 #include <CoreAudio/CoreAudio.h>
 #include <IOKit/pwr_mgt/IOPMLib.h>
 #import <AppKit/AppKit.h>
+#import <AVFoundation/AVFoundation.h>
+#include <ifaddrs.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
 #import <Foundation/Foundation.h>
 #include <cstdlib>
 #include <string>
@@ -56,11 +62,9 @@ void OpenPrivacyPreferences(const char *pane) {
     return;
   }
 
-  std::string command =
-      "open \"x-apple.systempreferences:com.apple.preference.security?";
-  command += pane;
-  command += "\"";
-  system(command.c_str());
+  NSString* url = [@"x-apple.systempreferences:com.apple.preference.security?"
+      stringByAppendingString:[NSString stringWithUTF8String:pane]];
+  [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:url]];
 }
 } // namespace
 
@@ -91,6 +95,50 @@ bool GuiRuntime::CheckAccessibilityPermission() {
   bool trusted =
       AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options);
   return trusted;
+}
+
+void GuiRuntime::RequestMacMicrophoneAccess() {
+  const auto status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
+  if (status == AVAuthorizationStatusNotDetermined) {
+    // Poll the result with the other permissions. No capture session is started.
+    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL) {}];
+  } else if (status != AVAuthorizationStatusAuthorized) {
+    OpenPrivacyPreferences("Privacy_Microphone");
+  }
+}
+
+void GuiRuntime::RequestLocalNetworkAccess() {
+  if (!mac_network_privacy_available_) return;
+  if (mac_network_requested_) {
+    OpenPrivacyPreferences("Privacy_LocalNetwork");
+    phone_notice_ = "Review SkyDrive under Privacy & Security → Local Network.";
+    return;
+  }
+  // Apple TN3179. Connecting a UDP socket without sending data can prompt
+  // on a local interface. Neither success nor failure tells us the decision.
+  ifaddrs* addresses = nullptr;
+  if (getifaddrs(&addresses) == 0) {
+    for (auto* it = addresses; it; it = it->ifa_next) {
+      if (!it->ifa_addr || it->ifa_addr->sa_family != AF_INET6 ||
+          !(it->ifa_flags & IFF_UP) || !(it->ifa_flags & IFF_BROADCAST) ||
+          (it->ifa_flags & IFF_LOOPBACK)) continue;
+      auto peer = *reinterpret_cast<const sockaddr_in6*>(it->ifa_addr);
+      if (!IN6_IS_ADDR_LINKLOCAL(&peer.sin6_addr)) continue;
+      peer.sin6_scope_id = if_nametoindex(it->ifa_name);
+      if (!peer.sin6_scope_id) continue;
+      peer.sin6_port = htons(9);
+      arc4random_buf(&peer.sin6_addr.s6_addr[8], 8);
+      const int fd = socket(AF_INET6, SOCK_DGRAM, 0);
+      if (fd < 0) continue;
+      (void)::connect(fd, reinterpret_cast<const sockaddr*>(&peer), sizeof(peer));
+      ::close(fd);
+      mac_network_requested_ = true;
+    }
+    freeifaddrs(addresses);
+  }
+  phone_notice_ = mac_network_requested_
+      ? "No prompt? Choose Settings beside Local Network to review access."
+      : "Connect to Wi-Fi or Ethernet and try Local Network again.";
 }
 
 void GuiRuntime::OpenMacMicrophoneInstaller() {
@@ -137,6 +185,7 @@ void GuiRuntime::OpenAccessibilityPreferences() {
   if (!mac_accessibility_permission_requested_) {
     NSDictionary *options = @{(__bridge id)kAXTrustedCheckOptionPrompt : @YES};
     AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options);
+    phone_notice_ = "No prompt? Choose Settings beside Accessibility and enable SkyDrive.";
   } else {
     OpenPrivacyPreferences("Privacy_Accessibility");
   }
@@ -177,6 +226,10 @@ void GuiRuntime::RefreshMacPermissionStatus(bool force) {
     return;
   }
 
+  const auto mic = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
+  mac_microphone_granted_ = mic == AVAuthorizationStatusAuthorized;
+  mac_microphone_decided_ = mic != AVAuthorizationStatusNotDetermined;
+  if (@available(macOS 15.0, *)) mac_network_privacy_available_ = true;
   const AudioDeviceID phone = PhoneMicrophone();
   mac_phone_input_selected_ = IsDefaultInput(phone);
   // Installation can finish while Core Audio still has no device. Refresh

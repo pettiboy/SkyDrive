@@ -1,3 +1,4 @@
+import { SkyRelay } from "skyrelay.slint";
 import { UiTheme } from "ui_theme.slint";
 import { LinuxTitlebar, LinuxTitlebarStyle } from "linux_titlebar.slint";
 import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
@@ -1011,10 +1012,18 @@ export component MainWindow inherits Window {
     in-out property <bool> connection-remember-password: false;
     in property <bool> permission-dialog-open: false;
     in property <bool> mac-permission-settings-visible: false;
-    private property <bool> skyrelay-advanced;
-    private property <bool> phone-mode: root.mac-permission-settings-visible && !root.skyrelay-advanced;
-    private property <bool> phone-ready: root.screen-recording-granted && root.accessibility-granted
-        && root.microphone-installed && !root.microphone-restart-required;
+    private property <bool> phone-mode: root.mac-permission-settings-visible && !root.gallery-mode;
+    in property <string> relay-stage: "setup";
+    in property <string> relay-device;
+    in property <string> relay-notice;
+    in property <string> relay-skydive;
+    in property <bool> relay-installed;
+    in property <bool> relay-auto;
+    in property <bool> relay-switched;
+    in property <image> relay-code;
+    in property <int> relay-seconds;
+    in property <int> relay-level;
+    callback relay-action(string);
     in property <bool> phone-input-selected;
     in property <bool> phone-sharing;
     private property <bool> keep-awake;
@@ -1491,6 +1500,7 @@ export component MainWindow inherits Window {
         clip: true;
 
     Rectangle {
+        visible: !root.phone-mode;
         width: parent.width;
         height: parent.height;
         background: root.gallery-mode ? UiTheme.surface : WorkbenchStyle.canvas;
@@ -1664,8 +1674,8 @@ export component MainWindow inherits Window {
             local-card := WorkbenchCard {
                 x: 0px; y: 0px;
                 width: (parent.width - 16px) / 2; height: parent.height;
-                Text { x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: root.phone-mode ? "1   Connect your phone" : UiStrings.local-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
-                Text { x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.phone-mode && !root.lan-mode ? "Enter this ID and password in SkyRelay on your phone." : root.lan-mode ? GalleryStrings.texts[69] : GalleryStrings.texts[70]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
+                Text { x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.local-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
+                Text { x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[69] : GalleryStrings.texts[70]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
                 local-address-label := Text { x: 16px; y: 68px; height: 18px; text: root.lan-mode ? GalleryStrings.texts[71] : UiStrings.local-id; font-size: 12px; color: WorkbenchStyle.muted-text; vertical-alignment: top; }
                 lan-switch-ip-metrics := Text {
                     visible: false; accessible-role: none;
@@ -1971,33 +1981,6 @@ export component MainWindow inherits Window {
                     }
                 }
             }
-            if root.phone-mode: WorkbenchCard {
-                x: local-card.width + 16px; width: local-card.width; height: parent.height;
-                Text {
-                    x: 16px; y: 14px; height: 24px; text: "2   Prepare this Mac";
-                    font-size: 16px; font-weight: 600; color: WorkbenchStyle.text;
-                }
-                for item[index] in [
-                    { label: "Screen recording", ok: root.screen-recording-granted },
-                    { label: "Touch control", ok: root.accessibility-granted },
-                    { label: "Phone microphone", ok: root.microphone-installed && !root.microphone-restart-required }
-                ]: Rectangle {
-                    x: 16px; y: 48px + index * 32px; width: parent.width - 32px; height: 28px;
-                    Text { width: parent.width; height: parent.height; text: item.label; font-size: 13px; color: WorkbenchStyle.text; vertical-alignment: center; }
-                    Text {
-                        width: parent.width; height: parent.height;
-                        text: item.ok ? "Ready" : "Set up";
-                        horizontal-alignment: right; vertical-alignment: center; font-size: 12px;
-                        color: item.ok ? WorkbenchStyle.accent : WorkbenchStyle.muted-text;
-                    }
-                }
-                WorkbenchButton {
-                    x: 16px; y: 158px; width: parent.width - 32px; height: 36px;
-                    text: root.phone-ready ? "Review permissions" : "Finish setup";
-                    primary: !root.phone-ready;
-                    clicked => { root.open-permissions(); }
-                }
-            }
             WorkbenchCard {
                 visible: !root.phone-mode;
                 x: local-card.width + 16px; y: 0px; width: local-card.width; height: parent.height;
@@ -2085,48 +2068,6 @@ export component MainWindow inherits Window {
             }
         }
 
-        if root.phone-mode: WorkbenchCard {
-            x: 20px; y: 264px; width: parent.width - 40px; height: 170px;
-            Text {
-                x: 16px; y: 11px; height: 24px;
-                text: root.phone-sharing ? "3   Receiving phone audio" : "3   Use your phone as a microphone";
-                font-size: 16px; font-weight: 600; color: WorkbenchStyle.text;
-            }
-            Text {
-                x: 16px; y: 39px; width: parent.width - 32px; height: 49px;
-                text: root.phone-input-selected
-                    ? "CrossDesk Microphone is your Mac input. Tap Mic on your phone, then Skydive. Tap Voice only when Skydive is open."
-                    : "Choose CrossDesk Microphone in Sound > Input. On your phone, tap Mic, then Skydive. Tap Voice only when Skydive is open.";
-                font-size: 13px; wrap: word-wrap; color: WorkbenchStyle.text;
-            }
-            HorizontalLayout {
-                x: 16px; y: 92px; width: parent.width - 32px; height: 36px; spacing: 10px;
-                property <length> action-width: (self.width - 20px) / 3;
-                WorkbenchButton { width: parent.action-width; text: "Sound settings"; clicked => { root.skyrelay-sound(); } }
-                WorkbenchButton {
-                    width: parent.action-width;
-                    text: root.keep-awake ? "Allow idle sleep" : "Keep Mac awake";
-                    clicked => {
-                        let active = root.toggle-skyrelay-awake();
-                        root.power-error = active == root.keep-awake;
-                        root.keep-awake = active;
-                    }
-                }
-                WorkbenchButton { width: parent.action-width; text: "Advanced desktop"; clicked => { root.skyrelay-advanced = true; } }
-            }
-            Text {
-                x: 16px; y: 131px; width: parent.width - 32px; height: 26px;
-                text: root.power-error ? "Could not change sleep prevention. Check your Mac power settings."
-                    : root.keep-awake ? "Idle sleep is paused until you quit SkyRelay. Keep the lid open and power connected."
-                    : "For access away from home, keep this Mac awake, plugged in and online.";
-                font-size: 12px; color: WorkbenchStyle.muted-text; overflow: elide;
-            }
-        }
-        if root.mac-permission-settings-visible && root.skyrelay-advanced: WorkbenchButton {
-            x: open-gallery-button.x + open-gallery-button.width + 8px; y: 6px; height: 28px;
-            width: 104px; text: "Phone setup";
-            clicked => { focus-sink.focus(); root.skyrelay-advanced = false; }
-        }
         // Recent connections: previews, presence badges, and separate primary/overflow actions.
         recent-panel := TouchArea {
             visible: !root.phone-mode;
@@ -2691,6 +2632,27 @@ export component MainWindow inherits Window {
                     }
                 }
             }
+        }
+    }
+
+    if root.phone-mode: SkyRelay {
+        screen: root.screen-recording-granted; control: root.accessibility-granted;
+        installed: root.microphone-installed; reload: root.microphone-restart-required;
+        driver: root.microphone-installer-available;
+        receiving: root.phone-sharing; selected: root.phone-input-selected;
+        switched: root.relay-switched; chat: root.relay-installed;
+        automatic: root.relay-auto; stage: root.relay-stage; device: root.relay-device;
+        notice: root.relay-notice; skydive: root.relay-skydive; code: root.relay-code;
+        remaining: root.relay-seconds; level: root.relay-level;
+        act(action) => {
+            if action == "screen" { root.request-screen-recording-permission(); }
+            else if action == "control" { root.request-accessibility-permission(); }
+            else if action == "driver" { root.install-virtual-microphone(); }
+            else if action == "sound" { root.skyrelay-sound(); }
+            else if action == "manage" { root.trusted-devices-open = true; root.trust-action("open", "", ""); }
+            else if action == "about" { root.about-open = true; }
+            else if action == "permissions" { root.open-permissions(); }
+            else { root.relay-action(action); }
         }
     }
 

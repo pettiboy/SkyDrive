@@ -151,6 +151,13 @@ void PeerEventHandler::OnReceiveDataBuffer(
         runtime->ForwardUserSessionData(remote_id, source_id, data, size, trusted)) return;
 #endif
     if (!trusted) return;
+#ifdef __APPLE__
+    // The phone surface does not expose file transfer or clipboard sharing.
+    if (source_id == kWebControlStream ||
+        source_id == runtime->file_label_ || source_id == runtime->file_feedback_label_ ||
+        source_id == runtime->clipboard_label_ || source_id == kClipboardFilesStream ||
+        source_id == web_clipboard::kStream) return;
+#endif
   }
   // The service-owned host runs as SYSTEM. Do not expose filesystem or
   // clipboard operations in that security context.
@@ -162,8 +169,10 @@ void PeerEventHandler::OnReceiveDataBuffer(
        source_id == web_clipboard::kStream))
     return;
   // MiniRTC reports the browser's reliable control channel as data-stream.
+#ifndef __APPLE__
   if ((source_id == runtime->control_data_label_ || source_id == kWebControlStream) &&
       runtime->transfers_.HandleBrowser(data, size, handler, remote_id)) return;
+#endif
   if (source_id == web_clipboard::kStream) {
     runtime->clipboard_.ReceiveWeb(
         data, size, remote_id, handler);
@@ -206,8 +215,10 @@ void PeerEventHandler::OnReceiveDataBuffer(
   if (json_str.find("\"automation\"") != std::string::npos) {
     const auto request = nlohmann::json::parse(json_str, nullptr, false);
     if (request.is_object() && request.value("type", nlohmann::json{}) == "automation") {
+#ifndef __APPLE__
       if (source_id == runtime->control_data_label_ && runtime->IsAuthorizedController(remote_id))
         runtime->HandleAutomation(remote_id, request);
+#endif
       return;
     }
   }
@@ -774,6 +785,13 @@ void PeerEventHandler::OnReceiveDataBuffer(
 InputOutcome GuiRuntime::ApplyRemoteInput(const std::string& remote_id,
                                   const RemoteAction& remote_action) {
   if (!IsAuthorizedController(remote_id)) return InputOutcome::ignored;
+#ifdef __APPLE__
+  {
+    std::lock_guard lock(controller_trust_mutex_);
+    const auto it = controller_trust_.find(remote_id);
+    if (it == controller_trust_.end() || !it->second.control) return InputOutcome::ignored;
+  }
+#endif
   if (remote_action.type == ControlType::mouse && remote_action.m.relative &&
       !HostSupportsRelativeMouse())
     return InputOutcome::ignored;

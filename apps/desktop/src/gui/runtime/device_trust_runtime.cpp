@@ -1,6 +1,9 @@
 #include "runtime/gui_runtime.h"
 
 #include <string_view>
+#ifdef __APPLE__
+#include "../../../../../libs/skyrelay/pairing.h"
+#endif
 
 #ifdef _WIN32
 #include "platform/windows/unlock/windows_unlock.h"
@@ -14,7 +17,11 @@ namespace crossdesk {
 void GuiRuntime::InitializeTrustedDevices(const std::filesystem::path& directory) {
   try {
     trusted_devices_ = std::make_unique<TrustedDevices>(
+#ifdef __APPLE__
+        directory, directory, false);
+#else
         directory, cache_path_, config_center_ && config_center_->IsTrustedDevicesOnly());
+#endif
   } catch (const std::exception& error) {
     LOG_ERROR("Cannot load trusted devices: {}", error.what());
     // The independent persisted switch stays enabled on identity/store failure.
@@ -28,22 +35,37 @@ bool GuiRuntime::TrustedControllerAllowed(const std::string& id) {
     return mirrored_controllers_.contains(id);
   }
 #endif
+#ifdef __APPLE__
+  std::lock_guard lock(controller_trust_mutex_);
+  const auto it = controller_trust_.find(id);
+  return it != controller_trust_.end() && it->second.approved &&
+         !it->second.pending && !it->second.invalid && !it->second.closing;
+#else
   if (!config_center_ || !config_center_->IsTrustedDevicesOnly()) return true;
   std::lock_guard lock(controller_trust_mutex_);
   const auto it = controller_trust_.find(id);
   return it != controller_trust_.end() && it->second.IsTrusted(trusted_devices_.get());
+#endif
 }
 
 bool GuiRuntime::BeginControllerTrust(const std::string& id, PeerEventHandler* events) {
   if (UsesHostMirror(id)) return TrustedControllerAllowed(id);
+#ifdef __APPLE__
+  constexpr bool required = true;
+#else
   const bool required = config_center_->IsTrustedDevicesOnly();
+#endif
   std::lock_guard lock(controller_trust_mutex_);
   const auto previous = controller_trust_.find(id);
   // Non-connected statuses clear this state. Duplicate Connected notifications
   // in the same application session must not restart the challenge or timeout.
   if (previous != controller_trust_.end() && previous->second.events == events) {
     auto& state = previous->second;
+#ifdef __APPLE__
+    const bool allowed = state.approved && !state.pending && !state.invalid && !state.closing;
+#else
     const bool allowed = !required || state.IsTrusted(trusted_devices_.get());
+#endif
     state.pending = !allowed;
     return allowed;
   }
@@ -189,6 +211,18 @@ bool GuiRuntime::HandleDeviceTrustMessage(const std::string& id, PeerEventHandle
       // Accept once per fresh challenge; malformed/replayed proofs grant nothing.
       TrustedDevices::ProofFailure failure;
       state.verified = TrustedDevices::Verify(message, state.nonce, &failure);
+#ifdef __APPLE__
+      if (state.verified) {
+        try {
+          state.phone_nonce = message.at("skyrelay_nonce").get<std::string>();
+          state.scan_proof = message.at("skyrelay_scan").get<std::string>();
+          state.signature = message.at("signature").get<std::string>();
+          skyrelay::Bytes(state.phone_nonce,32);
+          if (!state.scan_proof.empty()) skyrelay::Bytes(state.scan_proof,32);
+          state.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+        } catch (...) { state.invalid = true; }
+      }
+#endif
       state.supports_rejection_notice = state.verified &&
           message.contains("supports_rejection_notice") && message["supports_rejection_notice"] == true;
 #ifdef _WIN32
@@ -218,12 +252,23 @@ void GuiRuntime::TickControllerTrust() {
     Kind kind;
     std::string host_info;
     const char* rejection_reason = nullptr;
+#ifdef __APPLE__
+    nlohmann::json approval;
+#endif
   };
   std::vector<Action> actions;
   const auto now = std::chrono::steady_clock::now();
+#ifdef __APPLE__
+  constexpr bool required = true;
+#else
   const bool required = config_center_->IsTrustedDevicesOnly();
+#endif
   {
     std::lock_guard lock(controller_trust_mutex_);
+#ifdef __APPLE__
+    bool occupied = std::any_of(controller_trust_.begin(),controller_trust_.end(),
+        [](const auto& item) { return item.second.approved || !item.second.scan_key.empty(); });
+#endif
     for (auto& [id, state] : controller_trust_) {
       if (UsesHostMirror(id) && state.events == peer_events_.get()) continue;
       if (state.closing) {
@@ -233,9 +278,49 @@ void GuiRuntime::TickControllerTrust() {
         }
         continue;
       }
+#ifdef __APPLE__
+      if (state.verified && !state.invalid && !state.approved && state.scan_key.empty()) {
+        if (occupied || !mac_screen_recording_permission_granted_) {
+          state.invalid = true;
+        } else if (state.scan_proof.empty()) {
+          state.approved = state.returning = state.IsTrusted(trusted_devices_.get());
+          state.invalid = !state.approved;
+        } else {
+          const auto proof = skyrelay::Transcript(state.nonce,state.phone_nonce,state.signature);
+          if (scan_window_.Remaining() && skyrelay::Equal(state.scan_proof,
+                skyrelay::Mac(scan_window_.code,proof))) {
+            // Consume before displaying the prompt. A second connection
+            // cannot reuse this code, even if the first is declined.
+            state.scan_key = scan_window_.code;
+            scan_window_ = {};
+            pairing_ = false;
+          } else state.invalid = true;
+        }
+        if (!state.invalid) occupied = true;
+      }
+      if ((state.pending && now >= state.deadline) ||
+          (state.returning && !state.IsTrusted(trusted_devices_.get())) ||
+          (state.approved && !mac_screen_recording_permission_granted_)) state.invalid = true;
+      const bool trusted = state.approved;
+      nlohmann::json approval;
+      if (trusted && state.pending && !state.invalid) {
+        try {
+          state.control = mac_accessibility_permission_granted_;
+          const auto ticket = state.remember ?
+              skyrelay::Credential(true,state.scan_key,password_saved_) : std::string{};
+          const std::string body = "SkyRelay/admit/" + state.phone_nonce + "/" +
+              (state.control ? "control/" : "view/") + ticket;
+          approval = {{"type","skyrelay_admit"},{"ticket",ticket},{"control",state.control},
+                      {"signature",trusted_devices_->Sign(body)}};
+          state.scan_key.clear();
+        } catch (...) { state.invalid = true; }
+      }
+      if (state.invalid) {
+#else
       const bool trusted = state.IsTrusted(trusted_devices_.get());
       if (required && (state.invalid || (state.verified && !trusted) ||
                        (!state.verified && now >= state.deadline))) {
+#endif
         const char* reason = state.invalid
             ? (state.failure_reason ? state.failure_reason : "invalid_proof")
             : (state.verified ? "public_key_not_trusted" : "proof_timeout");
@@ -249,7 +334,10 @@ void GuiRuntime::TickControllerTrust() {
                            {}, reason});
       } else if (state.pending && (!required || trusted)) {
         state.pending = false;
-        actions.push_back({id, state.events, {}, Kind::Admit, std::exchange(state.early_host_info, {})});
+        actions.push_back({id, state.events, state.nonce, Kind::Admit, std::exchange(state.early_host_info, {})});
+#ifdef __APPLE__
+        actions.back().approval = std::move(approval);
+#endif
       }
       if ((required || state.capable) && !state.invalid && !state.verified &&
           now < state.deadline && now >= state.next_challenge) {
@@ -277,6 +365,18 @@ void GuiRuntime::TickControllerTrust() {
         CloseServerController(action.id);
       }
     } else if (action.kind == Kind::Admit) {
+#ifdef __APPLE__
+      {
+        std::lock_guard lock(controller_trust_mutex_);
+        auto it = controller_trust_.find(action.id);
+        if (it == controller_trust_.end() || it->second.nonce != action.nonce) continue;
+      }
+      if (SendTrustMessage(action.id,action.approval) != 0) {
+        ForgetControllerTrust(action.id,action.events);
+        CloseServerController(action.id);
+        continue;
+      }
+#endif
       events->ApplyConnectionStatus(MiniRtcConnectionConnected, action.id);
       if (!action.host_info.empty()) {
         const auto wire = events->WireId(action.id);

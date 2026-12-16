@@ -277,6 +277,10 @@ class GuiRuntime : protected gui_detail::GuiState {
     bool unlock_requested = false;
     bool supports_blank_password = false;
 #endif
+#ifdef __APPLE__
+    std::string phone_nonce, scan_proof, signature, scan_key;
+    bool approved = false, returning = false, remember = false, control = false;
+#endif
     bool pending = false, invalid = false, closing = false, capable = false;
     bool IsTrusted(const TrustedDevices* devices) const {
       return devices && !invalid && !closing && verified &&
@@ -352,7 +356,19 @@ class GuiRuntime : protected gui_detail::GuiState {
   MacMicrophoneState mac_microphone_state_ = MacMicrophoneState::missing;
   bool mac_microphone_installer_available_ = false;
   void OpenMacMicrophoneInstaller();
+  void ConfirmAudioRestart();
   bool ToggleSkyRelayAwake();
+  // UI-thread ownership except for controller_trust_ (guarded by its mutex).
+  TemporaryPassword scan_window_;
+  std::string pairing_id_, pending_nonce_, active_nonce_, phone_notice_, skydive_status_;
+  bool pairing_ = false, auto_skydive_ = true, input_switched_ = false;
+  uint32_t previous_input_ = 0;
+  bool SwitchPhoneInput(bool restore);
+  bool ChatGPTInstalled();
+  bool SkydiveRunning();
+  void RequestSkydive();
+  bool AutoSkydive(bool toggle = false);
+  std::vector<uint8_t> MakePairingQR(const std::string& payload, unsigned& side);
   bool mac_phone_input_selected_ = false;
   bool CheckScreenRecordingPermission();
   bool CheckAccessibilityPermission();

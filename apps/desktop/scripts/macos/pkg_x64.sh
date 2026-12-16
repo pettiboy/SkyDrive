@@ -65,7 +65,9 @@ APP_BUNDLE="${APP_NAME_UPPER}.app"
 if [[ "${SKYRELAY_APP_ONLY:-0}" == 1 ]]; then
     BUNDLE_NAME="SkyRelay"
     ICON_PATH="${PROJECT_ROOT}/apps/desktop/resources/macos/skyrelay.icns"
-    APP_BUNDLE="build/SkyRelay.app"
+    # Never replace a live bundle. Stage each build in a new directory.
+    mkdir -p build
+    APP_BUNDLE="$(mktemp -d build/skyrelay.XXXXXXXX)/SkyRelay.app"
     IDENTIFIER="io.github.pettiboy.skyrelay"
 fi
 CONTENTS_DIR="${APP_BUNDLE}/Contents"
@@ -123,7 +125,7 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSScreenCaptureUsageDescription</key>
-    <string>应用需要录屏权限以捕获屏幕内容</string>
+    <string>Allow screen sharing so your approved phone can see this Mac.</string>
 </dict>
 </plist>
 EOF

@@ -69,6 +69,7 @@ final class NativeSession implements AutoCloseable {
     private final String host, scope;
     private final boolean direct;
     private final String remote;
+    String macKey = "", scanSecret = "", returnCredential = "";
     private String password, identity = "";
     String expectedKey = "", verifiedKey = "";
     boolean savedCredential, windowsUnlockEnabled;
@@ -234,6 +235,8 @@ final class NativeSession implements AutoCloseable {
             listener.disconnectLockChanged();
         }
     }
+    volatile boolean transportLost;
+    boolean remoteControl = true;
     boolean supportsMicrophone, microphoneSharing;
     private boolean windowsMicrophone;
     private volatile long microphoneRequest;
@@ -463,7 +466,7 @@ final class NativeSession implements AutoCloseable {
     private void join(String deviceId) {
         if (handle == 0 || joining) return;
         joining = true;
-        if (!nConnect(handle, deviceId, remote, password, expectedKey, savedCredential, forceRelay, windowsUnlockEnabled && !viewOnly)) fail(L10n.tr("无法发起远程连接"));
+        if (!nConnect(handle, deviceId, remote, password, expectedKey, savedCredential, forceRelay, windowsUnlockEnabled && !viewOnly, macKey, scanSecret, android.os.Build.MODEL.replaceAll("[^ A-Za-z0-9_.-]", "").trim())) fail(L10n.tr("无法发起远程连接"));
         password = "";
     }
     // Called on arbitrary native callback threads; borrowed payloads were copied by JNI.
@@ -509,8 +512,22 @@ final class NativeSession implements AutoCloseable {
                             ? L10n.tr("正在确认设备状态…") : L10n.tr("正在建立远程连接");
                         ui(() -> listener.status(progress));
                     }
-                } else if (type == 2) {
-                    int status = event.getInt("status");
+                } else if (type == 2 || type == 16) {
+                    int status = type == 16 ? 1 : event.getInt("status");
+                    if (type == 2 && status == 1 && !macKey.isEmpty()) {
+                        if (!connected) {
+                            main.removeCallbacks(timeout);
+                            main.postDelayed(timeout, 75000);
+                            ui(() -> listener.status(savedCredential?"Verifying your Mac…":"Approve this phone on the Mac…"));
+                        }
+                        return;
+                    }
+                    if (type == 16 && !connected) {
+                        returnCredential = event.getString("credential");
+                        scanSecret = "";
+                        // macOS enforces Accessibility. Keep the independent mic available.
+                        remoteControl = event.getBoolean("control");
+                    }
                     String detail = event.optString("detail");
                     if (direct && detail.startsWith("HostKeyChanged:")) {
                         ui(() -> { listener.hostKeyChanged(expectedKey,detail.substring(15)); close(); });
@@ -529,6 +546,7 @@ final class NativeSession implements AutoCloseable {
                     } else if (status == 0 || status == 2) ui(() -> listener.status(L10n.tr("正在建立安全连接…")));
                     else if (status == 6) ui(() -> { listener.passwordRejected(); close(); });
                     else {
+                        transportLost = status==3 || status==4;
                         String[] reasons = {"", "", "", L10n.tr("连接已断开"), L10n.tr("连接失败"), L10n.tr("远端已关闭连接"),
                                 L10n.tr("远端密码错误"), L10n.tr("找不到该设备 ID"), L10n.tr("远端当前不可用"), L10n.tr("无法通过代理取得中继地址")};
                         if (remoteUnresponsive && status == 8) fail(L10n.tr("对端未响应，请确认设备在线后重试。"));
@@ -693,11 +711,11 @@ final class NativeSession implements AutoCloseable {
         });
     }
     void pointer(float x, float y, int flag, int wheel) {
-        if (viewOnly) return;
+        if (!remoteControl || viewOnly) return;
         execute(() -> { if (connected) nPointer(handle, x, y, flag, wheel); });
     }
     void pointerRelative(int flag, float dx, float dy, int wheel) {
-        if (viewOnly) return;
+        if (!remoteControl || viewOnly) return;
         execute(() -> {
             if (connected && supportsRelativeMouse) nPointerRelative(handle, flag, dx, dy, wheel);
         });
@@ -707,7 +725,7 @@ final class NativeSession implements AutoCloseable {
     boolean supportsNativeTouch() { return supportsNativeTouch; }
     boolean supportsNativePen() { return supportsNativePen; }
     void touch(float[] points, boolean pen) {
-        if (viewOnly) return;
+        if (!remoteControl || viewOnly) return;
         execute(() -> {
             if (connected && (points.length == 0 || (pen ? supportsNativePen : supportsNativeTouch)))
                 nTouch(handle, touchDisplay, points, pen);
@@ -715,18 +733,18 @@ final class NativeSession implements AutoCloseable {
     }
     boolean supportsRelativeMouse() { return supportsRelativeMouse; }
     void gameInput(int control, float x, float y, int binding) {
-        if (viewOnly) return;
+        if (!remoteControl || viewOnly) return;
         execute(() -> {
             if (connected && (control != 2 || supportsRelativeMouse))
                 nGameInput(handle, control, x, y, binding, supportsRelativeMouse);
         });
     }
     void key(int code, boolean down) {
-        if (viewOnly) return;
+        if (!remoteControl || viewOnly) return;
         execute(() -> { if (connected) nKey(handle, code, down); });
     }
     void chord(int code, int[] addedModifiers, boolean releaseKey) {
-        if (viewOnly || closed || !connected) return;
+        if (!remoteControl || viewOnly || closed || !connected) return;
         execute(() -> {
             if (!connected) return;
             try {
@@ -741,7 +759,7 @@ final class NativeSession implements AutoCloseable {
     boolean textEdit(int deletions,String text) {
         byte[] bytes=text.getBytes(StandardCharsets.UTF_8);
         boolean unicode=supportsTextInput;
-        if(viewOnly||closed||!connected||deletions<0||deletions>4096||bytes.length>16*1024||text.indexOf('\0')>=0)return false;
+        if(!remoteControl||viewOnly||closed||!connected||deletions<0||deletions>4096||bytes.length>16*1024||text.indexOf('\0')>=0)return false;
         if(!unicode)for(char ch:text.toCharArray())if(KeyMap.ascii(ch)==0)return false;
         // Validate the entire edit before deleting anything. One RTC task preserves order.
         execute(()->{
@@ -851,7 +869,7 @@ final class NativeSession implements AutoCloseable {
     static native String normalizeProxy(String input, boolean full);
     static native String directEndpoint(String input);
     static native boolean isDomainEndpoint(String input);
-    private static native boolean nConnect(long handle, String identity, String remote, String password, String expectedKey, boolean saved, boolean forceRelay, boolean windowsUnlock);
+    private static native boolean nConnect(long handle, String identity, String remote, String password, String expectedKey, boolean saved, boolean forceRelay, boolean windowsUnlock, String macKey, String scanSecret, String phoneName);
     private static native boolean nWindowsUnlock(long handle, String target, byte[] password, boolean blank);
     private static native void nReady(long handle,String appVersion,byte[] displayResolutions);
     private static native void nTouch(long handle, int display, float[] points, boolean pen);

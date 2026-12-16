@@ -1,3 +1,6 @@
+#ifdef __APPLE__
+#include "../../../../../libs/skyrelay/pairing.h"
+#endif
 #include "application/gui_application.h"
 #include "application/login_launch_policy.h"
 
@@ -1776,6 +1779,9 @@ GuiApplication::GuiApplication(std::unique_ptr<ConfigCenter> config) {
   config_center_ = std::move(config);
 }
 GuiApplication::~GuiApplication() {
+#ifdef __APPLE__
+  SwitchPhoneInput(true);
+#endif
 #if defined(__linux__) && !defined(__OHOS__)
   crossdesk_set_wayland_keyboard_observer(nullptr, nullptr);
 #endif
@@ -1858,9 +1864,11 @@ int GuiApplication::Run(bool login_launch) {
     }
   }
 #endif
-  InitializeTrustedDevices(path_manager_->GetConfigPath() / "trusted-devices");
 #ifdef __APPLE__
-  StartMacPermissionMigration(false);
+  // Only explicit SkyRelay grants can authorize a returning phone.
+  InitializeTrustedDevices(path_manager_->GetConfigPath() / "skyrelay-phones");
+#else
+  InitializeTrustedDevices(path_manager_->GetConfigPath() / "trusted-devices");
 #endif
 
   LOG_INFO("CrossDesk version: {} (Slint UI)", CROSSDESK_VERSION);
@@ -1940,7 +1948,7 @@ int GuiApplication::Run(bool login_launch) {
   InitializeModules();
   update_checker_ = std::make_unique<UpdateChecker>(CROSSDESK_VERSION,
       [this] { return CheckUpdateViaProxy(config_center_->GetUpdateProxy()); });
-#if CROSSDESK_HAS_UPDATER
+#if CROSSDESK_HAS_UPDATER && !defined(__APPLE__)
   updater_ = std::make_unique<updater::Controller>(path_manager_->GetCachePath());
 #endif
   InitializeUi();
@@ -2073,7 +2081,11 @@ bool GuiApplication::InitializeSDL() {
     screen_width_ = mode->w;
     screen_height_ = mode->h;
   }
+#ifdef __APPLE__
+  clipboard_.Initialize(false);
+#else
   clipboard_.Initialize(config_center_->IsClipboardSyncEnabled());
+#endif
   return true;
 }
 
@@ -2247,6 +2259,10 @@ void GuiApplication::InitializeUi() {
   const auto last_presented = config_center_->GetLastPresentedRelease();
   ui_->main->set_release_welcome_pending(
       last_presented.empty() || IsNewerVersion(last_presented, CROSSDESK_VERSION));
+#ifdef __APPLE__
+  ui_->main->set_release_welcome_pending(false);
+  ui_->main->set_lan_mode(false);
+#endif
   // Wake the event loop as decoded frames arrive, including on high-rate
   // streams. The timer also handles redraws when no new frames arrive.
   std::atomic_store_explicit(&video_frame_wakeup_,
@@ -3261,6 +3277,8 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
     need_to_rejoin_ = true;
   });
 #ifdef __APPLE__
+  auto_skydive_ = AutoSkydive();
+  main->on_relay_action([this](slint::SharedString action) { RelayAction(std::string(action)); });
   main->on_toggle_skyrelay_awake([this] { return ToggleSkyRelayAwake(); });
   main->on_skyrelay_sound([this] {
     OpenUrl("x-apple.systempreferences:com.apple.Sound-Settings.extension");
@@ -4351,7 +4369,9 @@ void GuiApplication::Tick() {
   SyncFileTransferNotifications();
   // Process queued connection requests and transfer updates before deciding
   // whether an automatic installation can start or commit on this tick.
+#ifndef __APPLE__
   PollUpdateCheck();
+#endif
 #if defined(__APPLE__)
   // Native hide/show may complete after its callback. Re-evaluate after all
   // session windows have been synchronized, including the last session close.
@@ -4782,6 +4802,13 @@ void GuiApplication::SyncTemporaryPassword() {
       if (state.error) refresh_cloud_invite_ = true;
       state.request.clear();
     }
+#ifdef __APPLE__
+    if (state.error && pairing_) {
+      pairing_ = false;
+      phone_notice_ = "No invitation received. Check the connection and try again.";
+      state.error = false;
+    }
+#endif
     if (state.error) {
       main->set_invite_dialog_open(false);
       offline_warning_text_ = localization::Literal("临时密码操作失败，请确认连接正常且服务支持临时密码。",
@@ -5569,6 +5596,9 @@ void GuiApplication::SyncConnectionDialog() {
   }
 }
 
+#ifdef __APPLE__
+#include "skyrelay_mac.inc"
+#endif
 void GuiApplication::SyncPlatformDialogs() {
 #ifdef _WIN32
   for (const auto& window : {ui_->main, ui_->wall}) {
@@ -5641,9 +5671,8 @@ void GuiApplication::SyncPlatformDialogs() {
   RefreshMacPermissionStatus(false);
   const bool permissions_missing = !mac_screen_recording_permission_granted_ ||
                                    !mac_accessibility_permission_granted_;
-  show_request_permission_window_ = !mac_permission_dialog_dismissed_ &&
-      (mac_permission_dialog_requested_ || permissions_missing ||
-       mac_microphone_state_ != MacMicrophoneState::ready);
+  show_request_permission_window_ = mac_permission_dialog_requested_ && !mac_permission_dialog_dismissed_;
+  SyncRelay();
   ui_->main->set_microphone_installer_available(mac_microphone_installer_available_);
   ui_->main->set_microphone_installed(mac_microphone_state_ != MacMicrophoneState::missing);
   ui_->main->set_microphone_restart_required(mac_microphone_state_ == MacMicrophoneState::restart_required);

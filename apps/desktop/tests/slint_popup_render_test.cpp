@@ -202,32 +202,52 @@ bool VerifySkyRelaySetup(RenderTestPlatform& platform) {
   main->set_ip_direct_enabled(false);
   main->window().set_size(slint::LogicalSize(
       {main->get_minimum_window_width(), main->get_minimum_window_height()}));
-  bool awake = false;
-  int permissions = 0, sound = 0;
-  main->on_open_permissions([&] { ++permissions; });
-  main->on_skyrelay_sound([&] { ++sound; });
-  main->on_toggle_skyrelay_awake([&] { awake = !awake; return awake; });
+  std::string action;
+  main->on_relay_action([&](slint::SharedString name) { action = std::string(name); });
+  main->on_request_screen_recording_permission([&]{action="screen";});
+  main->on_install_virtual_microphone([&]{action="install";});
+  main->set_screen_recording_granted(false);
   main->show();
   screen.Settle();
-  if (!Check(main->get_window_title() == "SkyRelay" && !awake,
-             "Mac setup must start with sleep prevention off")) return false;
-
-  screen.Click(460, 216);
-  screen.Click(115, 374);
-  screen.Click(320, 374);
-  if (!Check(permissions == 1 && sound == 1 && awake,
-             "Setup, Sound and idle sleep need distinct hit targets")) return false;
-  const auto idle_heading = screen.Region(36, 275, 380, 24);
-  main->set_phone_sharing(true);
+  auto snapshot = [&](std::string tag) {
+    if (auto dir = std::getenv("SKYRELAY_TEST_SNAPSHOTS")) {
+      std::ofstream out(std::string(dir)+"/"+tag+".ppm",std::ios::binary);
+      out << "P6\n" << screen.extent.width << ' ' << screen.extent.height << "\n255\n";
+      for (const auto pixel : screen.pixels) { out.put(pixel.r); out.put(pixel.g); out.put(pixel.b); }
+    }
+  };
+  snapshot("setup");
+  screen.Click(320,386);
+  if (!Check(action=="screen","Screen access is required")) return false;
+  main->set_screen_recording_granted(true);
+  main->set_accessibility_granted(true);
   screen.Settle();
-  if (!Check(idle_heading != screen.Region(36, 275, 380, 24),
-             "Receiving audio must update the microphone heading")) return false;
-
-  screen.Click(520, 374);  // Advanced desktop
-  screen.Click(155, 20);   // Phone setup with the mode switch hidden
-  screen.Click(320, 374);
-  return Check(!awake && sound == 1 && permissions == 1,
-               "Returning from Advanced must keep the sleep toggle available");
+  screen.Click(320,386);
+  if (!Check(action=="screen","Opening driver sheet must not install")) return false;
+  snapshot("driver");
+  screen.Click(320,276);
+  if (!Check(action=="install","Driver requires a second click")) return false;
+  main->set_microphone_installed(true);
+  screen.Settle();
+  screen.Click(320,386);
+  if (!Check(action=="pair","Pairing after setup")) return false;
+  main->set_relay_stage("approve");
+  main->set_relay_device("Pixel 9");
+  screen.Settle();
+  snapshot("approve");
+  screen.Click(320,346);
+  if (!Check(action=="pair","Trust requires confirmation")) return false;
+  screen.Click(320,320);
+  screen.Click(445,291);
+  if (!Check(action=="once","Allow once must not grant trust")) return false;
+  main->set_relay_stage("live");
+  main->set_phone_sharing(true);
+  main->set_relay_level(52);
+  screen.Settle();
+  snapshot("live");
+  screen.Click(320,390);
+  screen.Click(320,276);
+  return Check(action=="end","Ending a connection requires confirmation");
 }
 
 bool VerifyAutostartSettings(RenderTestPlatform& platform) {
@@ -450,6 +470,7 @@ int main() {
   auto platform = std::make_unique<RenderTestPlatform>();
   auto* backend = platform.get();
   slint::platform::set_platform(std::move(platform));
+  if (std::getenv("SKYRELAY_ONLY")) return VerifySkyRelaySetup(*backend) ? 0 : 7;
   if (!VerifyStreamPopups(*backend)) return 1;
   if (!VerifyWorkbenchPopups(*backend)) return 2;
   if (!VerifyGalleryPopups(*backend)) return 3;

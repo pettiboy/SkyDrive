@@ -29,6 +29,7 @@
 #include <mobile_cursor_presentation.h>
 #include "mobile_direct_connection.h"
 #include "../../../libs/controller/include/mobile_device_trust.h"
+#include "../../../libs/skyrelay/pairing.h"
 #include "mobile_windows_unlock.h"
 #include "file_transfer_session.h"
 #include <mobile_file_browser.h>
@@ -74,6 +75,8 @@ struct Session {
   std::string host, proxy, log_path, cache_directory, identity_login, controller_login, remote;
   std::unique_ptr<mobile_controller::DeviceTrustIdentity> trust;
   int port;
+  std::string mac_key, scan_secret, phone_nonce, phone_name;
+  std::atomic<bool> admitted{false};
   std::atomic<bool> stopping{false};
   std::atomic<uint64_t> signal_generation{0};
   std::atomic<int> signal_status{-1};
@@ -296,11 +299,48 @@ void Network(const char* id, size_t size, MiniRtcTraversalMode mode,
     ctx->owner->Event(7, android_controller::NetworkReport(*stats, mode));
   }
 }
+// Until the QR-pinned host signs this attempt, accept only pairing frames.
+// A fresh phone nonce prevents a stale approval from unlocking the UI.
+void Pair(Session* s, const char* data, size_t size) {
+  if (!size || size > 4096) return;
+  try {
+    const auto message = json::parse(data, data+size, nullptr, false);
+    if (!message.is_object()) return;
+    const auto type = message.value("type", "");
+    if (type == "device_trust_challenge") {
+      const auto response = s->trust->ChallengeResponse({data,size},
+          s->controller_login.substr(2), s->phone_name);
+      if (!response || response->empty()) return;
+      auto proof = json::parse(*response);
+      const auto transcript = skyrelay::Transcript(proof.at("nonce"), s->phone_nonce, proof.at("signature"));
+      proof["skyrelay_nonce"] = s->phone_nonce;
+      proof["skyrelay_scan"] = s->scan_secret.empty() ? "" :
+          skyrelay::Mac(s->scan_secret,transcript);
+      s->Send(kControlStream,proof.dump());
+    } else if (type == "skyrelay_admit") {
+      const auto ticket = message.at("ticket").get<std::string>();
+      const bool control = message.at("control").get<bool>();
+      const std::string payload = "SkyRelay/admit/" + s->phone_nonce + "/" +
+          (control ? "control/" : "view/") + ticket;
+      if (!mobile_controller::DeviceTrustIdentity::VerifySignature(
+            s->mac_key,payload,message.at("signature"))) return;
+      std::string saved;
+      if (!ticket.empty()) saved = skyrelay::Credential(false,s->scan_secret,ticket);
+      if (!s->admitted.exchange(true))
+        s->Event(16, {{"credential",saved},{"control",control}});
+      mobile_controller::DeviceTrustIdentity::ClearSecret(saved);
+    }
+  } catch (...) { /* Invalid input never admits a session. */ }
+}
 void Data(const char* data, size_t size, const char* sender, size_t sender_size,
           const char* stream, size_t stream_size, void* user) {
   auto* ctx = static_cast<CallbackContext*>(user);
   if (!ctx->controller || !data || !stream || size > kMaxClipboardBytes) return;
   const std::string name(stream, stream_size);
+  if (!ctx->owner->mac_key.empty() && !ctx->owner->admitted) {
+    if (name == kControlStream) Pair(ctx->owner,data,size);
+    return;
+  }
   if (name == kFileStream) { ctx->owner->files.Receive(data, size); return; }
   if (name == kFileFeedbackStream) { ctx->owner->files.Ack(data, size); return; }
   if (name == kMouseStream || name == kCursorImageStream) {
@@ -357,7 +397,7 @@ void Audio(const char* data, size_t size, const char*, size_t,
   if (stream && std::string_view(stream, stream_size) == kMicrophoneStream) return;
   auto* ctx = static_cast<CallbackContext*>(user);
   auto* s = ctx->owner;
-  if (!ctx->controller || s->stopping || !data || !size || size > 23040) return;
+  if (!ctx->controller || (!s->mac_key.empty() && !s->admitted) || s->stopping || !data || !size || size > 23040) return;
   Environment scope;
   if (!scope.env) return;
   auto bytes = scope.env->NewByteArray(size);
@@ -614,9 +654,20 @@ extern "C" JNIEXPORT jboolean JNICALL JNI_METHOD(isDomainEndpoint)(JNIEnv* env, 
   return mobile_controller::DirectConnection::IsDomain(String(env, input));
 }
 extern "C" JNIEXPORT jboolean JNICALL JNI_METHOD(nConnect)(
-    JNIEnv* env, jclass, jlong handle, jstring identity, jstring remote, jstring password, jstring expectedKey, jboolean saved, jboolean force_relay, jboolean unlock) {
+    JNIEnv* env, jclass, jlong handle, jstring identity, jstring remote, jstring password, jstring expectedKey, jboolean saved, jboolean force_relay, jboolean unlock,
+    jstring mac_key, jstring scan_secret, jstring phone_name) {
   auto* s = From(handle);
   if (!s || s->controller) return false;
+  s->mac_key = String(env,mac_key);
+  if (!s->mac_key.empty()) {
+    try {
+      s->scan_secret = String(env,scan_secret);
+      s->phone_nonce = skyrelay::Random();
+      s->phone_name = String(env,phone_name);
+      skyrelay::Bytes(s->mac_key,32);
+      if (!s->scan_secret.empty()) skyrelay::Bytes(s->scan_secret,32);
+    } catch (...) { return false; }
+  }
   s->controller_login = "C-" + String(env, identity);
   s->remote = String(env, remote);
   s->windows_unlock.Start(unlock, s->host, s->port, s->remote);
@@ -657,7 +708,7 @@ extern "C" JNIEXPORT jboolean JNICALL JNI_METHOD(nWindowsUnlock)(
 }
 extern "C" JNIEXPORT void JNICALL JNI_METHOD(nReady)(JNIEnv* env, jclass, jlong handle, jstring version, jbyteArray preferences) {
   auto* s = From(handle); if (!s || !s->controller) return;
-  auto action = MakeHostInformation("CrossDesk Android", {}, true, String(env, version), HostPlatform::Android);
+  auto action = MakeHostInformation("SkyRelay Android", {}, true, String(env, version), HostPlatform::Android);
   action.i.supports_video_codec_status = true;
   action.i.supports_cursor_image = true;
   if (preferences && env->GetArrayLength(preferences) <= 65536) {

@@ -59,14 +59,9 @@ final class AboutPages {
         openParent.run();
     }
     void show(){
-        LinearLayout content=activity.formPage("about",L10n.tr("关于 CrossDesk"),settings);
+        LinearLayout content=activity.formPage("about","About SkyRelay",settings);
         LinearLayout version=activity.section(content,"");value(version,L10n.tr("版本"),applicationVersion());
-        updateRow=ui.row();updateRow.setPadding(ui.dp(16),0,ui.dp(16),0);updateRow.addView(activity.updateDot(),ui.size(8,8));
-        updateLink=ui.action("",ui.blue,()->open("https://crossdesk.cn"));updateLink.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);updateLink.setPadding(ui.dp(8),ui.dp(12),0,ui.dp(12));updateRow.addView(updateLink,new LinearLayout.LayoutParams(0,-2,1));version.addView(updateRow);
-        updateStatus=ui.text("",13,false);updateStatus.setPadding(ui.dp(16),ui.dp(8),ui.dp(16),ui.dp(8));version.addView(updateStatus);
-        checkButton=ui.action(L10n.tr("检查更新"),ui.blue,activity::checkAppUpdates);version.addView(checkButton);renderUpdates();ui.gap(content,28);
-        actionLink(version,L10n.tr("复制诊断 ID"),()->activity.copyDiagnostics(false));
-        actionLink(version,L10n.tr("复制最近故障信息"),()->activity.copyDiagnostics(true));
+        activity.footer(content,"SkyRelay uses the open-source CrossDesk remote desktop engine.");
         if(catalog==null){unavailable(content);return;}
         LinearLayout links=activity.section(content,"");
         activity.link(links,L10n.tr("软件许可"),"",()->component(catalog.find("crossdesk"),this::show));ui.divider(links);

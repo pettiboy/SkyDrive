@@ -29,6 +29,7 @@ class VirtualMicrophone {
 #endif
 #if defined(_WIN32) || defined(__APPLE__)
   // The controller can still be waiting for permission after Open succeeds.
+  int Level() const { return level_.load(std::memory_order_relaxed); }
   bool IsReceiving() const { return receiving_.load(std::memory_order_relaxed); }
 #endif
   bool Open();
@@ -38,6 +39,7 @@ class VirtualMicrophone {
 
  private:
 #if defined(_WIN32) || defined(__APPLE__)
+  std::atomic<int> level_{0};
   std::atomic<bool> receiving_{false};
 #endif
   std::mutex mutex_;

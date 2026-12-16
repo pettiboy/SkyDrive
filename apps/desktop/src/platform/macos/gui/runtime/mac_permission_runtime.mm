@@ -95,8 +95,26 @@ bool GuiRuntime::CheckAccessibilityPermission() {
 
 void GuiRuntime::OpenMacMicrophoneInstaller() {
   NSURL* installer = BundledMicrophoneInstaller();
-  if (installer && ![NSWorkspace.sharedWorkspace openURL:installer])
-    LOG_WARN("Cannot open the bundled CrossDesk Microphone installer");
+  if (!installer || ![NSWorkspace.sharedWorkspace openURL:installer])
+    phone_notice_ = "Couldn’t open the bundled microphone installer.";
+  else phone_notice_ = "Approve the installer on this Mac. You can skip audio while it finishes.";
+}
+
+// Explicit recovery only. This is never invoked by detection or installation.
+void GuiRuntime::ConfirmAudioRestart() {
+  NSAlert* alert = [[NSAlert alloc] init];
+  alert.messageText = @"Restart all Mac audio?";
+  alert.informativeText = @"Calls and active voice sessions may disconnect. Finish your call first. macOS will ask for administrator approval.";
+  [alert addButtonWithTitle:@"Later"];
+  [alert addButtonWithTitle:@"Restart audio"];
+  if ([alert runModal] != NSAlertSecondButtonReturn) return;
+  NSString* source = @"do shell script \"/usr/bin/killall -TERM coreaudiod\" with administrator privileges";
+  // No interpolation of peer data, file names or user-supplied shell input.
+  NSDictionary* error = nil;
+  NSAppleScript* script = [[NSAppleScript alloc] initWithSource:source];
+  [script executeAndReturnError:&error];
+  phone_notice_ = error ? "Audio restart cancelled or unavailable." : "Waiting for the driver. Check again shortly.";
+  RefreshMacPermissionStatus(true);
 }
 
 // Local opt-in for this run only. The display can sleep and the screen can lock.
@@ -129,6 +147,7 @@ void GuiRuntime::OpenScreenRecordingPreferences() {
   if (@available(macOS 10.15, *)) {
     if (!mac_screen_recording_permission_requested_) {
       CGRequestScreenCaptureAccess();
+      phone_notice_ = "If macOS asks, quit and reopen SkyRelay to finish setup.";
     } else {
       OpenPrivacyPreferences("Privacy_ScreenCapture");
     }
@@ -211,4 +230,104 @@ bool GuiRuntime::EnsureMacAccessibilityPermission() {
   return false;
 }
 
+} // namespace crossdesk
+
+#include "skyrelay_qr.h"
+
+namespace crossdesk {
+namespace {
+NSURL* ChatGPTURL() {
+  for (NSString* identifier in @[@"com.openai.codex", @"com.openai.chat"]) {
+    NSURL* app = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:identifier];
+    if ([app.lastPathComponent isEqualToString:@"ChatGPT.app"]) return app;
+  }
+  return nil;
+}
+NSRunningApplication* RunningSkydive() {
+  for (NSRunningApplication* app in NSWorkspace.sharedWorkspace.runningApplications)
+    if ([app.localizedName isEqualToString:@"Skydive"]) return app;
+  return nil;
+}
+}
+
+bool GuiRuntime::ChatGPTInstalled() {
+  if (@available(macOS 26.0, *)) return ChatGPTURL() != nil;
+  return false;
+}
+bool GuiRuntime::SkydiveRunning() { return RunningSkydive() != nil; }
+bool GuiRuntime::AutoSkydive(bool toggle) {
+  NSUserDefaults* prefs = NSUserDefaults.standardUserDefaults;
+  NSString* key = @"SkyRelaySkipSkydive";
+  if (toggle) [prefs setBool:![prefs boolForKey:key] forKey:key];
+  return ![prefs boolForKey:key];
+}
+void GuiRuntime::RequestSkydive() {
+  if (NSRunningApplication* running = RunningSkydive()) {
+    [running activateWithOptions:0];
+    skydive_status_ = "Already running";
+    return;
+  }
+  if (!ChatGPTInstalled()) {
+    skydive_status_ = "Requires ChatGPT on macOS 26 or later";
+    return;
+  }
+  NSURL* url = ChatGPTURL();
+  NSString* identifier = [NSBundle bundleWithURL:url].bundleIdentifier;
+  if (!identifier) { skydive_status_ = "Open ChatGPT manually"; return; }
+  if (![NSRunningApplication runningApplicationsWithBundleIdentifier:identifier].count) {
+    NSWorkspaceOpenConfiguration* options = [NSWorkspaceOpenConfiguration configuration];
+    options.activates = YES;
+    [NSWorkspace.sharedWorkspace openApplicationAtURL:url configuration:options
+        completionHandler:nil];
+    skydive_status_ = "Starting ChatGPT…";
+    return;
+  }
+  if (!CheckAccessibilityPermission()) {
+    skydive_status_ = "Choose Skydive in ChatGPT";
+    return;
+  }
+  // Documented global shortcut. Never toggle listening, request access,
+  // or send a second shortcut when an existing session is detected.
+  CGEventRef down = CGEventCreateKeyboardEvent(nullptr, 49, true);
+  CGEventRef up = CGEventCreateKeyboardEvent(nullptr, 49, false);
+  if (down && up) {
+    CGEventSetFlags(down,kCGEventFlagMaskControl);
+    CGEventSetFlags(up,kCGEventFlagMaskControl);
+    CGEventPost(kCGHIDEventTap,down);
+    CGEventPost(kCGHIDEventTap,up);
+  }
+  if (down) CFRelease(down);
+  if (up) CFRelease(up);
+  skydive_status_ = "If hidden, choose Skydive in ChatGPT";
+}
+
+bool GuiRuntime::SwitchPhoneInput(bool restore) {
+  if (restore && !input_switched_) return true;
+  AudioDeviceID phone = PhoneMicrophone(), current = kAudioObjectUnknown;
+  AudioObjectPropertyAddress addr{kAudioHardwarePropertyDefaultInputDevice,
+      kAudioObjectPropertyScopeGlobal,kAudioObjectPropertyElementMain};
+  UInt32 size = sizeof(current);
+  if (AudioObjectGetPropertyData(kAudioObjectSystemObject,&addr,0,nullptr,&size,&current) != noErr)
+    return false;
+  if (restore && current != phone) {
+    // Another app or the user changed it. Do not override that choice.
+    input_switched_ = false;
+    return true;
+  }
+  if (!restore) {
+    if (current == kAudioObjectUnknown || phone == kAudioObjectUnknown ||
+        !virtual_microphone_.IsReceiving()) return false;
+    if (current == phone) return true;
+    previous_input_ = current;
+  }
+  AudioDeviceID target = restore ? previous_input_ : phone;
+  if (AudioObjectSetPropertyData(kAudioObjectSystemObject,&addr,0,nullptr,sizeof(target),&target) != noErr)
+    return false;
+  input_switched_ = !restore;
+  return true;
+}
+
+std::vector<uint8_t> GuiRuntime::MakePairingQR(const std::string& payload, unsigned& side) {
+  return skyrelay::MakePairingQR(payload,side);
+}
 } // namespace crossdesk

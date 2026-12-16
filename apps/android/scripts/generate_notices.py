@@ -118,6 +118,14 @@ def main():
         for document in component['documents']:
             parts.extend([document['title'], document['text']])
     additional = json.loads((ANDROID / 'licenses/additional-notices.json').read_text())
+    apache = next(d['text'] for c in catalog['components'] if c['id']=='glib'
+                  for d in c['documents'] if d['title']=='LICENSES/Apache-2.0.txt')
+    for name,version,project,attribution in (
+            ('ZXing Core','3.5.4','zxing/zxing','ZXing authors'),
+            ('ZXing Android Embedded','4.3.0','journeyapps/zxing-android-embedded','JourneyApps and contributors')):
+        additional.append(dict(id=project.split('/')[-1],name=name,version=version,
+            license='Apache-2.0',sourceURL='https://github.com/'+project,
+            documents=[dict(title='Apache License 2.0',text=attribution+'\n\n'+apache)]))
     for component in additional:
         parts.append(component['name']+' '+component['version'])
         for document in component['documents']:

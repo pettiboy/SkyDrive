@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <cstring>
+#include <cstdlib>
 #include "virtual_microphone.h"
 
 #ifndef __OHOS__
@@ -111,6 +114,13 @@ bool VirtualMicrophone::Push(const void* pcm, std::size_t bytes) {
   if (queued > kMaxQueueBytes - length) writable = SDL_ClearAudioStream(stream_);
   if (writable && SDL_PutAudioStreamData(stream_, pcm, length)) {
 #if defined(_WIN32) || defined(__APPLE__)
+    int peak = 0;
+    for (size_t offset=0; offset<bytes; offset+=2) {
+      int16_t sample;
+      std::memcpy(&sample, static_cast<const uint8_t*>(pcm)+offset, 2);
+      peak = std::max(peak,std::abs(static_cast<int>(sample)));
+    }
+    level_.store(std::max(Level()*4/5,std::min(100,peak/120)),std::memory_order_relaxed);
     receiving_.store(true, std::memory_order_relaxed);
 #endif
     return true;
@@ -130,6 +140,7 @@ bool VirtualMicrophone::DeviceRemoved(std::uint32_t device) {
 
 void VirtualMicrophone::CloseLocked() {
 #if defined(_WIN32) || defined(__APPLE__)
+  level_.store(0,std::memory_order_relaxed);
   receiving_.store(false, std::memory_order_relaxed);
 #endif
 #ifndef __OHOS__

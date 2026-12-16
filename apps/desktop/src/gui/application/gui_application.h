@@ -118,6 +118,11 @@ private:
   void ManageInvite(bool lan, const std::string& action, int minutes = 0,
                     int uses = TemporaryPassword::unlimited);
   void SyncTemporaryPassword();
+#ifdef __APPLE__
+  void RelayAction(const std::string&);
+  void SyncRelay();
+  std::chrono::steady_clock::time_point relay_probe_{}, retry_skydive_{};
+#endif
   bool invite_was_online_ = false;
   void ShowGalleryWindow();
   void CloseGalleryWindow();

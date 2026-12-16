@@ -168,7 +168,6 @@ struct RemoteSessionView: View {
     @State private var disconnectConfirmationVisible = false
     @State private var cursorPosition: CGPoint?
     @State private var statusMenuVisible = false
-    @State private var skyDriveCompact = false
     private var sessionStatusBackground: some View {
         RoundedRectangle(cornerRadius: 14).fill(.black.opacity(0.55))
     }
@@ -608,7 +607,7 @@ struct RemoteSessionView: View {
                     privacyBanner(in: proxy)
                 }
                 if session.isConnected && !session.privacyScreen.unlockNotice && !disconnectConfirmationVisible {
-                    skyDriveControls(narrow: proxy.size.width < 316)
+                    skyDriveControls()
                         .padding(.horizontal, 6).padding(.vertical, 4)
                         .background(.black.opacity(0.88), in: Capsule())
                         .reportPrivacyControlFrame()
@@ -636,42 +635,35 @@ struct RemoteSessionView: View {
         keyboardInputVisible.toggle()
     }
 
-    private func skyDriveControls(narrow: Bool) -> some View {
+    private func skyDriveControls() -> some View {
         let live = session.microphoneSharing
         let pending = session.microphoneRequest != 0
         let mode = session.preferences.mouseControlMode == .relative ? "Touch" : "Trackpad"
-        return HStack(spacing: 0) {
-            if !session.viewOnly && !skyDriveCompact {
-                if !narrow {
-                    Button(action: changePointerMode) { Text(mode).frame(width: 74, height: 46) }
-                        .accessibilityLabel("Switch to " + mode)
-                }
-                Button(action: toggleKeyboard) {
-                    Image(systemName: keyboardInputVisible ? "keyboard.chevron.compact.down" : "keyboard")
-                        .font(.title3).frame(width: 60, height: 46)
-                }.accessibilityLabel(keyboardInputVisible ? "Hide keyboard" : "Show keyboard")
-            }
-            if session.viewOnly && !skyDriveCompact && !narrow {
-                Text("View only").padding(.horizontal, 10)
-            }
+        return HStack(spacing: 4) {
             Button(action: session.toggleMicrophone) {
-                Text(live ? "Mic live" : pending ? "Cancel" : "Mic off").frame(width: 76, height: 46)
-                    .background(live ? Color.red : .clear, in: Capsule())
-            }.accessibilityLabel(live ? "Stop sharing microphone" : pending ? "Cancel microphone" : "Share microphone")
+                Label(live ? "Mute" : pending ? "Cancel" : "Unmute",
+                      systemImage: live ? "mic.fill" : pending ? "xmark" : "mic.slash.fill")
+                    .font(.headline)
+                    .frame(width: 142, height: 54)
+                    .background(live ? Color(red: 0.03, green: 0.46, blue: 0.38) :
+                                pending ? Color.gray : Color(red: 0.77, green: 0.19, blue: 0.26), in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .accessibilityLabel(live ? "Mute phone microphone" : pending ?
+                                "Connecting microphone. Cancel" : "Unmute phone microphone and use it on the Mac")
             Button { mouseInput.releaseAll(); statusMenuVisible = true } label: {
                 Image(systemName: "ellipsis").font(.title3).frame(width: 52, height: 46)
             }
             .accessibilityLabel("More")
             .confirmationDialog("SkyDrive", isPresented: $statusMenuVisible, titleVisibility: .visible) {
                 if pending {
-                    Button(live ? "Stop microphone" : "Cancel microphone", action: session.toggleMicrophone)
+                    Button(live ? "Mute phone microphone" : "Cancel microphone", action: session.toggleMicrophone)
                 }
                 if !session.viewOnly {
                     Button("Use " + mode, action: changePointerMode)
                     Button(keyboardInputVisible ? "Hide keyboard" : "Keyboard", action: toggleKeyboard)
                 }
                 Button(session.audioEnabled ? "Mute Mac audio" : "Play Mac audio", action: session.toggleAudio)
-                Button(skyDriveCompact ? "Show controls" : "Hide controls") { skyDriveCompact.toggle() }
                 Button("End session", role: .destructive) {
                     keyboardInputVisible = false
                     disconnectConfirmationVisible = true

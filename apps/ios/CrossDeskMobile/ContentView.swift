@@ -138,13 +138,13 @@ private struct RelayHome: View {
                         } else if needsMic {
                             symbol("mic.slash")
                             title("Set up your microphone",
-                                  "Allow microphone access now and finish the driver setup on your Mac. Audio stays off until you tap Mic in a session.")
+                                  "Allow microphone access now and finish the driver setup on your Mac. Start muted. Tap Unmute to use this phone as your Mac’s microphone.")
                             primary(mic == .denied ? "Open microphone settings" : "Allow microphone", action: requestMic)
                             Button("Skip for now") { skipped = true }.frame(minHeight: 44)
                         } else {
                             symbol(saved == nil ? "qrcode.viewfinder" : "desktopcomputer")
                             title(saved?.name ?? "Connect to your Mac",
-                                  saved == nil ? "Open SkyDrive on your Mac and show its pairing code. Scan it here with your camera." : "Keep SkyDrive open on your Mac. Your mic starts off each time.")
+                                  saved == nil ? "Open SkyDrive on your Mac and show its pairing code. Scan it here with your camera." : "Keep SkyDrive open on your Mac. Tap Unmute when connected to use your phone mic.")
                             if let saved {
                                 primary("Reconnect") { session.pairMac(saved) }
                                 Button("Scan another Mac", action: scan).frame(minHeight: 44)

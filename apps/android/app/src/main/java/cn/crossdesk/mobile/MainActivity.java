@@ -460,8 +460,8 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         heading.setGravity(Gravity.CENTER);
         body.addView(heading);
         ui.gap(body,12);
-        TextView detail=text(setup?"Allow microphone access now. You choose when to go live.":
-            micAllowed()?"Mic ready · Off":"Phone microphone off",15,false);
+        TextView detail=text(setup?"Start muted. Tap Unmute to use this phone as your Mac’s microphone during the session.":
+            micAllowed()?"Phone mic muted · Tap Unmute when connected":"Phone microphone off",15,false);
         detail.setGravity(Gravity.CENTER);
         detail.setTextColor(ui.secondary);
         body.addView(detail);
@@ -1253,14 +1253,14 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         if (session.microphonePending()) { session.stopMicrophone(); return; }
         if (!micAllowed()) {
             new AlertDialog.Builder(this).setTitle("Finish microphone setup?")
-                .setMessage("Allow access, then tap Mic to start sharing. Your desktop stays connected.")
+                .setMessage("Allow access, then tap Unmute to start sharing. Your desktop stays connected.")
                 .setPositiveButton("Set up microphone",(d,w)->requestMicAccess())
                 .setNegativeButton("Stay muted",null).show();
             return;
         }
         long request = session.beginMicrophone();
         if (request != 0) session.microphonePermission(request, true);
-        else toast("Check the microphone driver in SkyDrive on your Mac.");
+        else toast("Mic unavailable. Check the Mac driver and reconnect.");
     }
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
@@ -1271,7 +1271,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         if(!granted){permissionHelp(true);return;}
         preferences.edit().remove("skipPhoneMic").apply();
         if(session==null)home("");
-        else toast("Mic ready · Tap Mic to turn it on");
+        else toast("Mic ready · Tap Unmute to speak");
     }
     @Override public void microphoneChanged() {
         if (controls != null) controls.refreshSessionControls();

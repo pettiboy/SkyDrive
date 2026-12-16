@@ -226,6 +226,12 @@ final class MobileUi {
                     break;
                 case "sliders":
                     for(int y=6;y<=18;y+=6){c.drawLine(3,y,21,y,paint);c.drawCircle(y==12?15:8,y,2,paint);}break;
+                case "cancel-mic":path(c,6,6,18,18);path(c,18,6,6,18);break;
+                case "mic-muted":
+                    path(c,3,3,21,21);path(c,12,18,12,22);path(c,8,22,16,22);
+                    c.drawArc(5,4,19,18,52,128,false,paint);
+                    c.drawArc(9,2,15,8,190,170,false,paint);path(c,15,5,15,10);
+                    c.drawArc(9,8,15,14,62,118,false,paint);path(c,9,9,9,11);break;
                 case "microphone":c.drawRoundRect(9,2,15,14,3,3,paint);c.drawArc(5,4,19,18,0,180,false,paint);path(c,12,18,12,22);path(c,8,22,16,22);break;
                 case "audio":path(c,3,9,7,9,12,4,12,20,7,15,3,15,3,9);c.drawArc(10,5,21,19,-65,130,false,paint);break;
                 case "mouse":c.drawRoundRect(5,2,19,22,7,7,paint);path(c,12,3,12,10);break;

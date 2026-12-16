@@ -33,6 +33,7 @@ namespace crossdesk::unlock { struct HostExchange; }
 #include "network/lan/lan_session_manager.h"
 #include "privacy_controller.h"
 #include "runtime/gui_state.h"
+#include "runtime/phone_input_route.h"
 #include "runtime/disconnect_lock_policy.h"
 #include "runtime/display_resolution_restoration.h"
 #include "runtime/announcement_inbox.h"
@@ -373,7 +374,13 @@ class GuiRuntime : protected gui_detail::GuiState {
   bool mac_microphone_granted_ = false;
   bool mac_microphone_decided_ = false;
   bool mac_network_privacy_available_ = false;
-  bool mac_network_requested_ = false;
+  void ReviewLocalNetworkAccess();
+  enum class LocalPath { idle, checking, available, blocked, retry };
+  using LocalPathResult = std::atomic<LocalPath>;
+  std::shared_ptr<LocalPathResult> mac_local_path_ =
+      std::make_shared<LocalPathResult>(LocalPath::idle);
+  bool mac_network_review_ = false;
+  bool mac_network_left_app_ = false;
   void ConfirmAudioRestart();
   bool ToggleSkyDriveAwake();
   // UI-thread ownership except for controller_trust_ (guarded by its mutex).
@@ -381,6 +388,7 @@ class GuiRuntime : protected gui_detail::GuiState {
   std::string pairing_id_, pending_nonce_, active_nonce_, phone_notice_, skydive_status_;
   bool pairing_ = false, auto_skydive_ = true, input_switched_ = false;
   uint32_t previous_input_ = 0;
+  PhoneInputRoute phone_route_;
   bool SwitchPhoneInput(bool restore);
   bool ChatGPTInstalled();
   bool SkydiveRunning();

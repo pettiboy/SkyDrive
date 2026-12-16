@@ -6,6 +6,8 @@ void GuiApplication::RelayAction(const std::string& action) {
     RequestMacMicrophoneAccess();
   } else if (action == "local-network") {
     RequestLocalNetworkAccess();
+  } else if (action == "network-settings") {
+    ReviewLocalNetworkAccess();
   } else if (action == "restart-audio") {
     if (mac_microphone_state_ == MacMicrophoneState::restart_required && !virtual_microphone_.IsReceiving())
       ConfirmAudioRestart();
@@ -18,6 +20,7 @@ void GuiApplication::RelayAction(const std::string& action) {
   } else if (action == "open" && !active_nonce_.empty()) {
     RequestSkydive();
   } else if (action == "restore" || action == "switch") {
+    phone_route_.ManualChoice();
     if (!SwitchPhoneInput(action == "restore"))
       phone_notice_ = "Input switch failed. Check Sound settings.";
     RefreshMacPermissionStatus(true);
@@ -95,13 +98,16 @@ void GuiApplication::SyncRelay() {
     main->set_relay_installed(ChatGPTInstalled());
     if (!active_nonce_.empty() && SkydiveRunning()) skydive_status_ = "Running";
   }
-  std::string pending, active, name;
+  std::string pending, active, name, controller;
   {
     std::lock_guard lock(controller_trust_mutex_);
     for (const auto& [id,state] : controller_trust_) {
       if (state.invalid || state.closing || !state.verified) continue;
       if (state.pending && !state.scan_key.empty()) pending = state.nonce;
-      else if (state.approved && !state.pending) active = state.nonce;
+      else if (state.approved && !state.pending) {
+        active = state.nonce;
+        controller = id;
+      }
       else continue;
       name = state.verified->name + " · " +
           TrustedDevices::Fingerprint(state.verified->public_key).substr(0,8);
@@ -114,7 +120,8 @@ void GuiApplication::SyncRelay() {
   }
   pending_nonce_ = pending;
   if (active != active_nonce_) {
-    SwitchPhoneInput(true);
+    const bool restored = SwitchPhoneInput(true);
+    phone_route_.BeginSession();
     active_nonce_ = active;
     phone_notice_.clear();
     skydive_status_ = "Open when you need it";
@@ -127,14 +134,29 @@ void GuiApplication::SyncRelay() {
         if (skydive_status_ == "Starting ChatGPT…") retry_skydive_ = now + std::chrono::seconds(4);
       }
     } else phone_notice_ = "Session ended. Phone audio is off.";
+    if (!restored) phone_notice_ = "Choose your previous input in Sound settings.";
   }
   if (retry_skydive_ != Clock::time_point{} && now >= retry_skydive_) {
     retry_skydive_ = {};
     if (!active.empty() && auto_skydive_) RequestSkydive();
   }
-  if (input_switched_ && (!virtual_microphone_.IsReceiving() || active.empty() || !mac_phone_input_selected_)) {
-    if (!SwitchPhoneInput(true)) phone_notice_ = "Check Sound settings to restore your previous input.";
+  bool sharing = false, fresh = false;
+  if (!controller.empty()) {
+    std::lock_guard lock(incoming_microphone_mutex_);
+    sharing = incoming_microphone_controller_ == controller;
+    fresh = sharing && virtual_microphone_.HasRecentAudio();
   }
+  if (phone_route_.ShouldSelect(!active.empty(), fresh, mac_phone_input_selected_)) {
+    if (!SwitchPhoneInput(false)) phone_notice_ = "Couldn’t switch the Mac input. Choose Use phone to retry.";
+  }
+  if (input_switched_ && !mac_phone_input_selected_) {
+    // The user selected another device. Do not switch it back on the next packet.
+    input_switched_ = false;
+    phone_route_.ManualChoice();
+  }
+  main->set_phone_sharing(fresh);
+  main->set_relay_waiting_audio(sharing && !fresh);
+  main->set_relay_auto_input(phone_route_.Automatic());
   if (pairing_ && (!mac_screen_recording_permission_granted_ || !signal_connected_)) {
     pairing_ = false;
     phone_notice_ = "Sharing paused. Check screen access and your connection.";

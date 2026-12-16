@@ -35,8 +35,10 @@ final class SessionControls extends FrameLayout {
     private final Actions actions;
     private final FrameLayout orb, orbFace;
     private final LinearLayout phoneBar;
-    private final TextView phoneMic, fold;
-    private boolean macHost, compactBar;
+    private final LinearLayout phoneMic;
+    private final MobileUi.Icon micIcon;
+    private final TextView micLabel;
+    private boolean macHost;
     private final LinearLayout waiting;
     private View shield;
     private LinearLayout menu;
@@ -128,15 +130,34 @@ final class SessionControls extends FrameLayout {
         addView(privacyNotice, noticeLayout);
         phoneBar = ui.row();
         phoneBar.setGravity(Gravity.CENTER);
-        phoneBar.setBackground(ui.background(0xE6101728, 27));
+        phoneBar.setBackground(ui.background(0xF0101728, 32));
+        phoneBar.setPadding(ui.dp(5),ui.dp(5),ui.dp(5),ui.dp(5));
         phoneBar.setClickable(true);
         phoneBar.setVisibility(GONE);
-        addView(phoneBar, new LayoutParams(-2, ui.dp(54)));
-        phoneAction("Touch",66,"Switch touch and trackpad",actions::mouse);
-        phoneAction("Keyboard",78,"Show keyboard",this::toggleKeyboard);
-        phoneMic=phoneAction("Mic off",74,"Turn on microphone",actions::toggleMicrophone);
+        addView(phoneBar, new LayoutParams(-2, ui.dp(64)));
+        phoneMic = ui.row();
+        phoneMic.setFocusable(true);
+        phoneMic.setGravity(Gravity.CENTER);
         phoneMic.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
-        fold=phoneAction("More",56,"Session controls",()->openMenu("controls"));
+        phoneMic.setOnClickListener(v -> {
+            if (phoneActionsEnabled()) actions.toggleMicrophone();
+        });
+        micIcon = ui.icon("mic-muted",Color.WHITE);
+        phoneMic.addView(micIcon, ui.size(24,24));
+        micLabel = ui.text("Unmute",16,true);
+        micLabel.setTextColor(Color.WHITE);
+        micLabel.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        micLabel.setSingleLine(true);
+        micLabel.setAutoSizeTextTypeUniformWithConfiguration(11,16,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+        micLabel.setPadding(ui.dp(8),0,0,0);
+        phoneMic.addView(micLabel,ui.size(84,44));
+        phoneBar.addView(phoneMic,ui.size(140,54));
+        TextView more = ui.text("•••",18,true);
+        more.setTextColor(Color.WHITE);
+        more.setGravity(Gravity.CENTER);
+        more.setContentDescription("More controls, keyboard and disconnect");
+        more.setOnClickListener(v -> { if (phoneActionsEnabled()) openMenu("controls"); });
+        phoneBar.addView(more,ui.size(56,54));
         orb = new FrameLayout(context);
         orb.setContentDescription(L10n.tr("展开远程控制菜单"));
         orb.setFocusable(true);
@@ -163,29 +184,13 @@ final class SessionControls extends FrameLayout {
         });
     }
     void setRelative(boolean value){
-        ((TextView)phoneBar.getChildAt(0)).setText(value ? "Touch" : "Trackpad");
-        phoneBar.getChildAt(0).setContentDescription(value ? "Switch to touch" : "Switch to trackpad");
-        relative=value;if(menu!=null&&menuPage.equals("controls"))openMenu("controls");}
-    private TextView phoneAction(String label, int width, String description, Runnable action) {
-        TextView button = ui.text(label, 12, true);
-        button.setTextColor(Color.WHITE);
-        button.setGravity(Gravity.CENTER);
-        button.setSingleLine(true);
-        button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
-        button.setContentDescription(description);
-        button.setOnClickListener(v -> {
-            if (macHost && gameSession != null && !gameSession.isViewOnly() && !pictureInPicture
-                    && !gameSession.privacyScreen.unlockNotice && menu == null) action.run();
-        });
-        phoneBar.addView(button, new LinearLayout.LayoutParams(ui.dp(width), ui.dp(48)));
-        return button;
+        relative=value;
+        if(menu!=null && menuPage.equals("controls")) openMenu("controls");
     }
 
-    private void layoutPhoneActions(int width) {
-        boolean canControl = gameSession != null && gameSession.remoteControl;
-        phoneBar.getChildAt(0).setVisibility(canControl && !compactBar && width>=ui.dp(282)?VISIBLE:GONE);
-        phoneBar.getChildAt(1).setVisibility(canControl && !compactBar && width>=ui.dp(214)?VISIBLE:GONE);
-        fold.setVisibility(VISIBLE);
+    private boolean phoneActionsEnabled() {
+        return macHost && gameSession != null && !gameSession.isViewOnly() && !pictureInPicture
+                && !gameSession.privacyScreen.unlockNotice && menu == null;
     }
 
     private void updatePhoneBar() {
@@ -196,17 +201,13 @@ final class SessionControls extends FrameLayout {
         phoneBar.setVisibility(show ? VISIBLE : GONE);
         orb.setVisibility(show || menu != null ? INVISIBLE : VISIBLE);
         if (!show) return;
-        TextView keys = (TextView)phoneBar.getChildAt(1);
-        keys.setText(keyboard.isOpen() ? "Done" : "Keyboard");
-        keys.setContentDescription(keyboard.isOpen() ? "Hide keyboard" : "Show keyboard");
         boolean live = gameSession.microphoneSharing;
-        boolean pending = gameSession.microphonePending();
-        boolean available = live || pending || gameSession.supportsMicrophone;
-        phoneMic.setText(live ? "Mic live" : pending ? "Cancel" : available ? "Mic off" : "Mic help");
-        phoneMic.setEnabled(true);
-        phoneMic.setContentDescription(live ? "Stop sharing microphone" : pending ?
-                "Cancel microphone request" : available ? "Share microphone" : "Microphone unavailable");
-        phoneMic.setBackground(live ? ui.background(0xFFD8344C, 24) : null);
+        boolean pending = !live && gameSession.microphonePending();
+        micLabel.setText(live ? "Mute" : pending ? "Cancel" : "Unmute");
+        micIcon.setName(live ? "microphone" : pending ? "cancel-mic" : "mic-muted");
+        phoneMic.setContentDescription(live ? "Mute phone microphone" : pending ?
+                "Connecting microphone. Cancel" : "Unmute phone microphone and use it on the Mac");
+        phoneMic.setBackground(ui.background(live ? 0xFF087560 : pending ? 0xFF46546A : 0xFFC33143,27));
     }
 
     void setHostPlatform(String platform){
@@ -518,20 +519,15 @@ final class SessionControls extends FrameLayout {
         if(page.equals("controls")){
             menuColumns=controlColumns();
             if (gameSession!=null && gameSession.remoteControl) {
-                body.addView(ui.action("Keyboard",ui.blue,()->{ closeMenu();toggleKeyboard(); }),ui.size(-1,46));
+                body.addView(ui.action(keyboard.isOpen()?"Hide keyboard":"Keyboard",ui.blue,()->{ closeMenu();toggleKeyboard(); }),ui.size(-1,46));
                 body.addView(ui.action(relative?"Use touch":"Use trackpad",ui.blue,()->{closeMenu();actions.mouse();}),ui.size(-1,46));
             } else body.addView(ui.text("View only",14,true));
-            body.addView(ui.action(compactBar?"Show controls":"Hide controls",ui.blue,()->{
-                compactBar=!compactBar;
-                closeMenu();
-                requestLayout();
-            }),ui.size(-1,46));
             body.addView(ui.action(muted?"Play Mac audio":"Mute Mac audio",ui.blue,()->{
                 closeMenu();
                 actions.mute();
             }),ui.size(-1,46));
             if(gameSession!=null && gameSession.microphonePending())
-                body.addView(ui.action("Stop microphone",ui.red,()->{closeMenu();actions.toggleMicrophone();}),ui.size(-1,46));
+                body.addView(ui.action(gameSession.microphoneSharing?"Mute phone microphone":"Cancel microphone",ui.red,()->{closeMenu();actions.toggleMicrophone();}),ui.size(-1,46));
         }else if(page.equals("network")){
             networkPage(body);
         }else if(page.equals("video")){
@@ -842,7 +838,6 @@ final class SessionControls extends FrameLayout {
         positionMouse();
     }
     @Override protected void onMeasure(int widthSpec,int heightSpec){
-        if (phoneBar.getVisibility() == VISIBLE) layoutPhoneActions(MeasureSpec.getSize(widthSpec));
         super.onMeasure(widthSpec,heightSpec);
         boolean resized=false;
         if(menu!=null){

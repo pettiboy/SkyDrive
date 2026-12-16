@@ -30,6 +30,9 @@ class VirtualMicrophone {
 #endif
 #if defined(_WIN32) || defined(__APPLE__)
   // The controller can still be waiting for permission after Open succeeds.
+  bool HasRecentAudio() const {
+    return IsReceiving() && NowMs() - last_packet_ms_.load(std::memory_order_relaxed) < 1500;
+  }
   int Level() const {
     if (!IsReceiving()) return 0;
     if (NowMs() - last_packet_ms_.load(std::memory_order_relaxed) > 500) return 0;

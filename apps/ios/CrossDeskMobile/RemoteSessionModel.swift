@@ -1856,12 +1856,12 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
                 guard let self, self.microphoneRequest == request else { return }
                 if granted && !alreadyAllowed {
                     self.stopMicrophone()
-                    self.relayIssue = "Microphone ready. Tap Mic to start sharing."
+                    self.relayIssue = "Microphone ready. Tap Unmute to start sharing."
                 } else if granted {
                     self.bridge.setMicrophoneRequest(request, windows: self.remotePlatform == .windows)
                 } else {
                     self.stopMicrophone()
-                    self.relayIssue = "Allow Microphone in iOS Settings for SkyDrive, then tap Mic again."
+                    self.relayIssue = "Allow Microphone in iOS Settings for SkyDrive, then tap Unmute again."
                     self.controlStatus = NSLocalizedString("无法使用本机麦克风。请检查默认输入设备和麦克风权限。", comment: "")
                 }
             }

@@ -843,7 +843,7 @@ function setup_targets()
             add_files("apps/desktop/src/platform/macos/gui/window_drag_mac.mm",
                 "apps/desktop/src/platform/macos/gui/native_cursor_mac.mm")
             add_mxxflags("-fobjc-arc")
-            add_frameworks("Security", "UniformTypeIdentifiers", {public = true})
+            add_frameworks("Security", "UniformTypeIdentifiers", "Network", {public = true})
             add_includedirs("apps/desktop/src/platform/macos/gui",
                 "apps/desktop/src/platform/macos/gui/tray")
         elseif is_os("linux") then

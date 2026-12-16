@@ -13,6 +13,7 @@
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netinet/in.h>
+#import <Network/Network.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #import <Foundation/Foundation.h>
@@ -107,38 +108,93 @@ void GuiRuntime::RequestMacMicrophoneAccess() {
   }
 }
 
-void GuiRuntime::RequestLocalNetworkAccess() {
-  if (!mac_network_privacy_available_) return;
-  if (mac_network_requested_) {
-    OpenPrivacyPreferences("Privacy_LocalNetwork");
-    phone_notice_ = "Review SkyDrive under Privacy & Security → Local Network.";
-    return;
-  }
-  // Apple TN3179. Connecting a UDP socket without sending data can prompt
-  // on a local interface. Neither success nor failure tells us the decision.
+namespace {
+// Prefer a scoped link-local address as in Apple TN3179. On IPv4-only
+// networks select a different on-link host, excluding broadcast and network
+// addresses. The probe never sends a datagram or waits for a peer to reply.
+nw_endpoint_t LocalEndpoint() {
   ifaddrs* addresses = nullptr;
-  if (getifaddrs(&addresses) == 0) {
-    for (auto* it = addresses; it; it = it->ifa_next) {
-      if (!it->ifa_addr || it->ifa_addr->sa_family != AF_INET6 ||
-          !(it->ifa_flags & IFF_UP) || !(it->ifa_flags & IFF_BROADCAST) ||
-          (it->ifa_flags & IFF_LOOPBACK)) continue;
+  if (getifaddrs(&addresses) != 0) return nil;
+  nw_endpoint_t endpoint = nil;
+  for (auto* it = addresses; it; it = it->ifa_next) {
+    if (!it->ifa_addr || !(it->ifa_flags & IFF_UP) ||
+        !(it->ifa_flags & IFF_BROADCAST) || (it->ifa_flags & IFF_LOOPBACK)) continue;
+    if (it->ifa_addr->sa_family == AF_INET6) {
       auto peer = *reinterpret_cast<const sockaddr_in6*>(it->ifa_addr);
       if (!IN6_IS_ADDR_LINKLOCAL(&peer.sin6_addr)) continue;
       peer.sin6_scope_id = if_nametoindex(it->ifa_name);
       if (!peer.sin6_scope_id) continue;
       peer.sin6_port = htons(9);
       arc4random_buf(&peer.sin6_addr.s6_addr[8], 8);
-      const int fd = socket(AF_INET6, SOCK_DGRAM, 0);
-      if (fd < 0) continue;
-      (void)::connect(fd, reinterpret_cast<const sockaddr*>(&peer), sizeof(peer));
-      ::close(fd);
-      mac_network_requested_ = true;
+      endpoint = nw_endpoint_create_address(reinterpret_cast<const sockaddr*>(&peer));
+      break;
     }
-    freeifaddrs(addresses);
+    if (!endpoint && it->ifa_addr->sa_family == AF_INET && it->ifa_netmask) {
+      auto peer = *reinterpret_cast<const sockaddr_in*>(it->ifa_addr);
+      const auto mask = reinterpret_cast<const sockaddr_in*>(it->ifa_netmask)->sin_addr.s_addr;
+      if (ntohl(~mask) < 3 || !mask) continue;
+      const auto network = peer.sin_addr.s_addr & mask;
+      peer.sin_addr.s_addr = network | htonl(peer.sin_addr.s_addr == (network | htonl(1)) ? 2 : 1);
+      peer.sin_port = htons(9);
+      endpoint = nw_endpoint_create_address(reinterpret_cast<const sockaddr*>(&peer));
+    }
   }
-  phone_notice_ = mac_network_requested_
-      ? "No prompt? Choose Settings beside Local Network to review access."
-      : "Connect to Wi-Fi or Ethernet and try Local Network again.";
+  freeifaddrs(addresses);
+  return endpoint;
+}
+}  // namespace
+
+void GuiRuntime::RequestLocalNetworkAccess() {
+  if (!mac_network_privacy_available_ || mac_local_path_->load() == LocalPath::checking) return;
+  mac_network_review_ = false;
+  // A separate result per attempt keeps late callbacks from updating a newer
+  // check or referencing a destroyed GUI. All callbacks use the main queue.
+  auto result = std::make_shared<LocalPathResult>(LocalPath::checking);
+  mac_local_path_ = result;
+  auto endpoint = LocalEndpoint();
+  if (!endpoint) {
+    result->store(LocalPath::retry);
+    return;
+  }
+  auto parameters = nw_parameters_create_secure_udp(
+      NW_PARAMETERS_DISABLE_PROTOCOL, NW_PARAMETERS_DEFAULT_CONFIGURATION);
+  auto connection = nw_connection_create(endpoint, parameters);
+  if (!connection) {
+    result->store(LocalPath::retry);
+    return;
+  }
+  nw_connection_set_queue(connection, dispatch_get_main_queue());
+  __weak nw_connection_t weakConnection = connection;
+  nw_connection_set_state_changed_handler(connection, ^(nw_connection_state_t state, nw_error_t) {
+    auto current = weakConnection;
+    if (!current || result->load() != LocalPath::checking) return;
+    if (state == nw_connection_state_ready) {
+      result->store(LocalPath::available);
+    } else if (state == nw_connection_state_failed) {
+      auto path = nw_connection_copy_current_path(current);
+      result->store(path && nw_path_get_unsatisfied_reason(path) == nw_path_unsatisfied_reason_local_network_denied
+                        ? LocalPath::blocked : LocalPath::retry);
+    } else {
+      return;  // Waiting can also mean the system alert is still open.
+    }
+    nw_connection_cancel(current);
+  });
+  nw_connection_start(connection);
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 8 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+    if (result->load() != LocalPath::checking) return;
+    auto path = nw_connection_copy_current_path(connection);
+    result->store(path && nw_path_get_unsatisfied_reason(path) == nw_path_unsatisfied_reason_local_network_denied
+                      ? LocalPath::blocked : LocalPath::retry);
+    nw_connection_cancel(connection);
+  });
+}
+
+void GuiRuntime::ReviewLocalNetworkAccess() {
+  if (mac_local_path_->load() != LocalPath::blocked) return;
+  mac_network_review_ = true;
+  mac_network_left_app_ = false;
+  OpenPrivacyPreferences("Privacy_LocalNetwork");
+  phone_notice_ = "Privacy & Security → Local Network → SkyDrive. Pairing is still available.";
 }
 
 void GuiRuntime::OpenMacMicrophoneInstaller() {
@@ -230,6 +286,13 @@ void GuiRuntime::RefreshMacPermissionStatus(bool force) {
   mac_microphone_granted_ = mic == AVAuthorizationStatusAuthorized;
   mac_microphone_decided_ = mic != AVAuthorizationStatusNotDetermined;
   if (@available(macOS 15.0, *)) mac_network_privacy_available_ = true;
+  if (mac_network_review_) {
+    if (!NSApp.isActive) mac_network_left_app_ = true;
+    else if (mac_network_left_app_) {
+      phone_notice_.clear();
+      RequestLocalNetworkAccess();
+    }
+  }
   const AudioDeviceID phone = PhoneMicrophone();
   mac_phone_input_selected_ = IsDefaultInput(phone);
   // Installation can finish while Core Audio still has no device. Refresh
@@ -367,7 +430,7 @@ bool GuiRuntime::SwitchPhoneInput(bool restore) {
   }
   if (!restore) {
     if (current == kAudioObjectUnknown || phone == kAudioObjectUnknown ||
-        !virtual_microphone_.IsReceiving()) return false;
+        !virtual_microphone_.HasRecentAudio()) return false;
     if (current == phone) return true;
     previous_input_ = current;
   }
@@ -375,6 +438,7 @@ bool GuiRuntime::SwitchPhoneInput(bool restore) {
   if (AudioObjectSetPropertyData(kAudioObjectSystemObject,&addr,0,nullptr,sizeof(target),&target) != noErr)
     return false;
   input_switched_ = !restore;
+  mac_phone_input_selected_ = !restore;
   return true;
 }
 

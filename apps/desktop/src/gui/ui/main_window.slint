@@ -1026,6 +1026,8 @@ export component MainWindow inherits Window {
     callback relay-action(string);
     in property <bool> phone-input-selected;
     in property <bool> phone-sharing;
+    in property <bool> relay-waiting-audio;
+    in property <bool> relay-auto-input;
     private property <bool> keep-awake;
     private property <bool> power-error;
     callback toggle-skydrive-awake() -> bool;
@@ -1046,7 +1048,7 @@ export component MainWindow inherits Window {
     in property <bool> mac-mic-granted;
     in property <bool> mac-mic-decided;
     in property <bool> network-available;
-    in property <bool> network-requested;
+    in property <string> network-state;
     in-out property <bool> wayland-notice-open: false;
     in property <bool> portable-service-settings-visible: false;
     in property <bool> portable-service-dialog-open: false;
@@ -2645,10 +2647,11 @@ export component MainWindow inherits Window {
         screen: root.screen-recording-granted; control: root.accessibility-granted;
         screen-requested: root.screen-requested; control-requested: root.control-requested;
         mac-mic-granted: root.mac-mic-granted; mac-mic-decided: root.mac-mic-decided;
-        network-available: root.network-available; network-requested: root.network-requested;
+        network-available: root.network-available; network-state: root.network-state;
         installed: root.microphone-installed; reload: root.microphone-restart-required;
         driver: root.microphone-installer-available;
         receiving: root.phone-sharing; selected: root.phone-input-selected;
+        waiting-audio: root.relay-waiting-audio; auto-input: root.relay-auto-input;
         switched: root.relay-switched; chat: root.relay-installed;
         automatic: root.relay-auto; stage: root.relay-stage; device: root.relay-device;
         notice: root.relay-notice; skydive: root.relay-skydive; code: root.relay-code;

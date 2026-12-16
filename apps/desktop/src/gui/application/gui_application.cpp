@@ -5679,7 +5679,6 @@ void GuiApplication::SyncPlatformDialogs() {
   ui_->main->set_microphone_restart_required(mac_microphone_state_ == MacMicrophoneState::restart_required);
   ui_->main->set_mac_permission_settings_visible(true);
   ui_->main->set_phone_input_selected(mac_phone_input_selected_);
-  ui_->main->set_phone_sharing(virtual_microphone_.IsReceiving());
   ui_->wall->set_mac_permission_settings_visible(true);
   ui_->main->set_permission_migration_running(permissions_missing && mac_permission_migration_task_.valid());
   ui_->main->set_permission_migration_failed(permissions_missing && mac_permission_migration_failed_);
@@ -5692,7 +5691,10 @@ void GuiApplication::SyncPlatformDialogs() {
   ui_->main->set_mac_mic_granted(mac_microphone_granted_);
   ui_->main->set_mac_mic_decided(mac_microphone_decided_);
   ui_->main->set_network_available(mac_network_privacy_available_);
-  ui_->main->set_network_requested(mac_network_requested_);
+  const auto path = mac_local_path_->load();
+  ui_->main->set_network_state(path == LocalPath::available ? "available" :
+      path == LocalPath::checking ? "checking" : path == LocalPath::blocked ? "blocked" :
+      path == LocalPath::retry ? "retry" : "idle");
 #else
   ui_->main->set_permission_dialog_open(false);
 #endif

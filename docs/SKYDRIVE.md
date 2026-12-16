@@ -7,7 +7,8 @@ The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signe
 ## First connection
 
 1. Open SkyDrive on the Mac. Allow **Screen Recording** to share the display. If macOS asks you to quit and reopen, do that before pairing. **Accessibility** enables the pointer and keyboard. Choose **Continue with view only** to skip control.
-   - On macOS 15 or later, **Local Network → Request** can prompt for a direct connection on the same Wi-Fi. If no prompt appears, use **Settings** beside the row to review the saved decision. SkyDrive cannot read this decision directly.
+   - On macOS 15 or later, **Show pairing code** also checks whether SkyDrive can connect directly on the local network. Use **Check now** to test earlier. The check does not send data to another device. Pairing can continue over the internet.
+   - macOS normally prompts only on the first local connection attempt. If it reports a block, choose **Review** and check **System Settings → Privacy & Security → Local Network → SkyDrive**. Return to SkyDrive to check again. If the network is unavailable, reconnect to Wi-Fi or Ethernet and choose **Try again**. The app reports whether a local connection is available at the time of the check.
    - **Mac microphone** requests permission to use Mac input. It is optional and separate from receiving a phone microphone. The request itself does not capture audio.
    - To revisit these controls, open **Settings → Permissions and audio → Review**. A previous build may appear as SkyRelay in Privacy & Security. Both use `io.github.pettiboy.skyrelay`. Leave Skydive’s separate permissions alone.
 2. Review **Phone microphone**. If needed, choose **Install driver** to open the included CrossDesk Microphone installer. It needs Mac administrator approval. You can skip audio and keep sharing the desktop.
@@ -20,9 +21,10 @@ For a second connection, tap **Reconnect** on a trusted phone. An untrusted phon
 
 ## During a session
 
-- Switch between touch and trackpad, open the keyboard, or use **More** for audio and disconnect. A view-only session omits pointer and keyboard controls.
-- Tap **Mic off** to share your phone microphone. Tap **Mic live** to mute. Sharing also stops when you background the phone app or end the session. If you skipped or denied permission, set it up and tap Mic again.
-- Speak and watch the Mac level meter. It shows incoming audio. Confirm the listening app is using **CrossDesk Microphone** separately. Prefer the app’s own input picker. **Check input** provides an explicit option to switch the Mac default while sharing. This affects other apps. SkyDrive attempts to restore the previous input on mute or disconnect unless you selected another input yourself.
+- Tap **Unmute** on your phone to speak. Tap **Mute** to stop. Use **Cancel** if the mic is still connecting. Backgrounding the phone app stops sharing. If permission was skipped, allow it and tap **Unmute** again.
+- When the Mac receives the first audio frames, SkyDrive selects **CrossDesk Microphone** as the Mac default for all apps. Apps with a separate input menu may need you to choose it there. Check the level meter on the Mac for incoming sound.
+- Muting keeps the virtual input silent so the Mac’s built-in microphone does not take over. **Restore input** switches back early. Disconnecting restores your previous input unless you already changed it yourself.
+- Open **More** (•••) for the keyboard, touch and trackpad modes, Mac playback and disconnect. View-only sessions omit pointer and keyboard controls.
 - **Open Skydive on connect** uses the [documented ChatGPT shortcut](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) after approval. The Mac checks for ChatGPT and macOS 26 or later. Availability depends on your account and shortcut settings. If it does not appear, choose Skydive in ChatGPT. SkyDrive does not start listening in Skydive or confirm its input.
 
 ## Recovery and access
@@ -67,9 +69,9 @@ From the repository root, follow the [Mac prerequisites](BUILD_EN.md#macos) and 
 
 ```sh
 export MACOSX_DEPLOYMENT_TARGET=14.0
-xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.13 --USE_CUDA=false -y
+xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.14 --USE_CUDA=false -y
 xmake b crossdesk
-SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.13
+SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.14
 ```
 
 The app-only build creates a new `build/skydrive.XXXXXXXX/SkyDrive.app` each time with ad-hoc signing by default. The build leaves running copies alone. The bundled audio driver, executable and some settings retain CrossDesk names. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyDrive.

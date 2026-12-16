@@ -30,6 +30,7 @@
       <path d="m5 4 2.2 3.4M19 4l-2.2 3.4"/>
       <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M.7 17.5a11.3 11.3 0 0 1 22.6 0ZM6 13a1 1 0 0 0 2.1 0A1 1 0 0 0 6 13m10 0a1 1 0 0 0 2.1 0A1 1 0 0 0 16 13"/>
     </symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
     <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M3 12h18"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
@@ -156,8 +157,11 @@
 
     <section id="install" class="wrap downloads" aria-labelledby="downloads-title">
       <p class="eyebrow">Downloads · Preview 1.7.12</p>
-      <h2 id="downloads-title">Two downloads. <em>One scan.</em></h2>
-      <a class="jump-apk" href="#android-download">Skip to the Android APK ↓</a>
+      <h2 id="downloads-title">Get SkyDrive <em>on both devices.</em></h2>
+      <div class="mobile-links">
+        <a class="jump-apk" href="#android-download">Android APK ↓</a>
+        <a href="#ios-build">iPhone &amp; iPad ↓</a>
+      </div>
       <div class="two-apps">
         <article>
           <h3><span>1</span>On your Mac</h3>
@@ -170,7 +174,7 @@
           <p class="warning"><strong>Mac preview</strong> <br>This build is ad hoc signed and hasn’t been notarized by Apple. Its mic installer is unsigned. If macOS blocks either, <a href="#waitlist">join the waitlist</a> for the notarized app.</p>
         </article>
         <article id="android-download">
-          <h3><span>2</span>On your Android phone</h3>
+          <h3><span>2</span>On Android</h3>
           <p id="apk-note">Open the signed APK from Downloads on your phone and follow the installer.</p>
           <a class="get-app android" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk" aria-describedby="apk-note">
             <svg class="os" aria-hidden="true"><use href="#android"/></svg>
@@ -183,7 +187,19 @@
           </div>
         </article>
       </div>
-      <div class="pair-next"><a href="#setup"><svg><use href="#scan"/></svg>Pair your devices</a><a href="#waitlist">Using an iPhone or iPad? Join the waitlist</a></div>
+      <article class="ios-card" id="ios-build" aria-labelledby="ios-title">
+        <div>
+          <h3 id="ios-title"><svg aria-hidden="true"><use href="#phone"/></svg>On iPhone or iPad</h3>
+          <p id="ios-note">Build SkyDrive from source on your Mac. Open the project in Xcode, select your signing team and run it on your device.</p>
+          <p>Prefer a ready-to-install app? <a href="#waitlist">Join the waitlist</a>.</p>
+        </div>
+        <a class="get-app ios" href="https://github.com/pettiboy/SkyDrive/blob/dev/docs/SKYDRIVE.md#iphone-and-ipad" aria-describedby="ios-note">
+          <svg class="os" aria-hidden="true"><use href="#code"/></svg>
+          <span class="target"><strong>Build guide on GitHub</strong><small>iOS &amp; iPadOS 16+ · Xcode</small></span>
+          <svg aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </article>
+      <div class="pair-next"><a href="#setup"><svg><use href="#scan"/></svg>Pair your devices</a></div>
       <details class="release-info">
         <summary>Source, checksums &amp; developer builds</summary>
         <a href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SHA256SUMS">SHA-256 checksums</a>
@@ -262,7 +278,7 @@
       </div>
       <div class="install-box">
         <div class="install-head"><img src="assets/mark.svg" width="46" height="40" alt=""><strong>Install the web demo</strong></div>
-        <p>Save the simulation for offline use. For a real connection, <a href="#install">download both apps</a>.</p>
+        <p>Save the simulation for offline use. For a real connection, <a href="#install">get the Mac and mobile apps</a>.</p>
         <button id="install-now" class="primary" hidden><svg><use href="#save"/></svg>Install demo</button>
         <p id="install-result" role="status"></p>
         <div class="platform-choice" role="group" aria-label="Installation instructions">
@@ -280,7 +296,7 @@
       <div>
         <details id="compatibility">
           <summary>Which devices can I use?</summary>
-          <p>For a real session, pair an Apple Silicon Mac running macOS 14 or later with an ARM64 Android phone running Android 8 or later. The current Mac preview is ad hoc signed and may be blocked by macOS. Developers can also sign the iOS build for iPhone or iPad running version 16 or later. Anyone can try the web demo.</p>
+          <p>For a real session, pair an Apple Silicon Mac running macOS 14 or later with an ARM64 Android phone running Android 8 or later. The current Mac preview is ad hoc signed and may be blocked by macOS. For iOS and iPadOS 16 or later, <a href="#ios-build">build and sign the app with Xcode</a>. Anyone can try the web demo.</p>
         </details>
         <details>
           <summary>Do both devices need the same Wi-Fi?</summary>

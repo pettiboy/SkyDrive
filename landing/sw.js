@@ -1,5 +1,5 @@
 // Only the public demo shell. A waitlist submission never enters this cache.
-const cacheName = "skydrive-demo-v3";
+const cacheName = "skydrive-demo-v4";
 const assets = [
   "/", "/style.css", "/tour.css", "/site.js", "/tour.js", "/manifest.webmanifest",
   "/assets/mark.svg", "/assets/alpine.webp", "/assets/foothills.webp", "/assets/dock.svg",

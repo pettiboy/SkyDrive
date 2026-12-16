@@ -102,7 +102,7 @@
 .try svg { width: 16px; }
 
 /* Native downloads and the optional offline demo */
-.jump-apk { display: none; }
+.mobile-links { display: none; }
 .downloads { padding-block: clamp(55px,5vw,86px) 34px; }
 .downloads h2 { font-size: clamp(42px,4.6vw,66px); letter-spacing: -.055em; line-height: 1.1; margin: 15px 0 36px; }
 .downloads h2 em { white-space: nowrap; }
@@ -118,6 +118,17 @@
 .warning strong, .handoff strong { color: var(--ink); font-size: 15px; }
 .handoff img { border-radius: 13px; flex: none; }
 #copy-url { display: block; min-height: 36px; }
+.ios-card {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 32px; margin-top: 24px;
+  background: #f6f4ff; border: 1px solid #e5e0fa; border-radius: 26px; padding: clamp(24px,2.9vw,40px);
+}
+.ios-card h3 { display: flex; align-items: center; gap: 10px; font-size: clamp(21px,2vw,27px); letter-spacing: -.045em; }
+.ios-card h3 svg { color: #5541bf; width: 1.15em; }
+.ios-card p { color: var(--slate); max-width: 66ch; margin-top: 10px; }
+.ios-card p:last-child { font-size: 14px; }
+.get-app.ios { background: #5340b7; }
+.get-app.ios:hover { background: #402d9e; }
+.get-app.ios:hover > svg:last-child { transform: translate(2px,-2px); }
 .pair-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 15px; margin-block: 24px; }
 #install .pair-next a:first-child { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; }
 .pair-next svg { width: 24px; height: 24px; }
@@ -158,6 +169,7 @@
   .install-box { padding: 20px; }
   .nav-links { gap: 18px; font-size: 14px; }
   .two-apps { gap: 14px; }
+  .ios-card { margin-top: 14px; padding: 18px; }
   .two-apps article { padding: 18px; }
   .two-apps .get-app { gap: 10px; padding-inline: 12px; }
   .two-apps .get-app strong { font-size: 14px; }
@@ -202,7 +214,13 @@
   .try { height: 40px; }
   .downloads { padding-block: 36px 18px; }
   .downloads h2 { font-size: clamp(34px,8vw,45px); margin-bottom: 24px; }
-  .jump-apk { display: inline-block; margin-bottom: 20px; font-size: 14px; }
+  .mobile-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin: -10px 0 12px; font-size: 14px; }
+  .mobile-links a { padding-block: 12px; }
+  .ios-card { grid-template-columns: 1fr; padding: 18px; gap: 16px; }
+  .ios-card p { font-size: 15px; }
+  .ios-card .ios { min-width: 0; padding: 12px; gap: 10px; }
+  .ios-card .ios strong { font-size: 14px; }
+  .ios-card .ios small { font-size: 11px; }
   .two-apps { grid-template-columns: 1fr; }
   .two-apps article { grid-template-rows: auto; gap: 12px; }
   .two-apps p { font-size: 15px; }
@@ -222,7 +240,8 @@
   #playback,#restart { width: 32px; }
   .install-box { padding: 16px; }
   .platform-choice button { font-size: 12px; padding-inline: 5px; }
-  .two-apps article { padding: 15px; }
+  .two-apps article, .ios-card { padding: 15px; }
+  .ios-card .ios .os { width: 21px; }
   .two-apps .get-app { gap: 7px; padding-inline: 9px; }
   .two-apps .get-app .os { width: 21px; }
   .two-apps .get-app strong { font-size: 13px; }

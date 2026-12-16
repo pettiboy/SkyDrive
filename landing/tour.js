@@ -17,7 +17,7 @@ const copies = [mac, phone].map(screen => {
 });
 const labels = [
   "Skydive runs in ChatGPT on the Mac. SkyDrive streams the screen to your phone.",
-  "Tap Skydive’s mic on the Mac, then turn on your phone mic.",
+  "Tap Unmute on your phone, then start listening in Skydive.",
   "Skydive opens Notes and writes a packing list while you watch."
 ];
 const chapters = [...tour.querySelectorAll("[data-chapter]")];

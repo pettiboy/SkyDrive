@@ -1,8 +1,8 @@
 # SkyDrive on Mac, Android and iOS
 
-Use the [Mac 1.7.13 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.13) with the [1.7.12 mobile builds](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12). This Mac update changes permission setup and keeps the existing pairing protocol.
+Use the [SkyDrive 1.7.14 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.14) on your Mac and phone for one-tap microphone controls.
 
-The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.13/SkyDrive-1.7.13-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
+The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.14/SkyDrive-1.7.14-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
 
 ## First connection
 
@@ -48,7 +48,7 @@ Before a stable release, verify on dedicated hardware with an approved test acco
 
 ## Source for Mac and Android downloads
 
-For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [Mac 1.7.13 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.13), use `SkyDrive-1.7.13-source.tar.gz` with the unchanged [library sources](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip). For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
+For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [1.7.14 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.14), use `SkyDrive-1.7.14-source.tar.gz` with the unchanged [library sources](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip). For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
 
 Build from a clean, recorded commit and capture the exact dependency revisions. For this fork, prepare the following material for each release.
 

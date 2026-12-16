@@ -89,7 +89,7 @@ function setMicrophone(button, on) {
   if (button === demoMic) demoVoice.hidden = !on;
   button.setAttribute("aria-pressed", String(on));
   button.querySelector("use").setAttribute("href", on ? "#mic" : "#muted");
-  button.querySelector("span:last-child").textContent = on ? "Mic live" : "Mic off";
+  button.querySelector("span:last-child").textContent = on ? "Mute" : "Unmute";
   button.title = on ? "Mute simulated microphone" : "Unmute simulated microphone";
 }
 

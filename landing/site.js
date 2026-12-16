@@ -1,5 +1,12 @@
 "use strict";
 
+const header = document.querySelector("header");
+function updateHeader() {
+  header.classList.toggle("scrolled", window.scrollY > 4);
+}
+updateHeader();
+window.addEventListener("scroll", updateHeader, { passive: true });
+
 const menu = document.querySelector("#menu");
 const links = document.querySelector("#nav-links");
 
@@ -7,7 +14,14 @@ function setMenu(open) {
   links.classList.toggle("visible", open);
   menu.setAttribute("aria-expanded", String(open));
 }
-menu.addEventListener("click", () => setMenu(!links.classList.contains("visible")));
+menu.addEventListener("click", () => {
+  const open = !links.classList.contains("visible");
+  setMenu(open);
+  if (open) links.querySelector("a").focus({ preventScroll: true });
+});
+header.addEventListener("focusout", event => {
+  if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+});
 document.addEventListener("click", event => {
   if (!menu.contains(event.target)) setMenu(false);
 });
@@ -28,20 +42,22 @@ steps.forEach((step, index) => {
   });
 });
 
-const waveform = document.querySelector(".waveform");
+const waveforms = document.querySelectorAll(".waveform");
 const heights = [12, 28, 48, 31, 13, 38, 62, 91, 57, 44, 22, 35, 62, 100, 74, 38, 54, 24, 12, 35, 51, 73, 42, 27, 12, 18];
 heights.forEach((height, i) => {
   const bar = document.createElement("i");
   bar.style.setProperty("--height", height + "%");
   bar.style.setProperty("--delay", -((i * 133) % 1800) + "ms");
-  waveform.append(bar);
+  waveforms.forEach(waveform => waveform.append(bar.cloneNode()));
 });
 
 // Both microphones are illustrations. There is no media or network access.
 const heroMic = document.querySelector(".mic-pill");
 const demoMic = document.querySelector("#demo-mic");
+const demoVoice = document.querySelector(".demo-voice");
 const statusLine = document.querySelector("#status");
 function setMicrophone(button, on) {
+  if (button === demoMic) demoVoice.hidden = !on;
   button.setAttribute("aria-pressed", String(on));
   button.querySelector("use").setAttribute("href", on ? "#mic" : "#muted");
   button.querySelector("span:last-child").textContent = on ? "Mic live" : "Mic off";

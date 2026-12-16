@@ -15,9 +15,9 @@ const copies = [mac, phone].map(screen => {
   return { memo, line: memo.lastElementChild, ripple };
 });
 const labels = [
-  "Your Mac stays awake at home. Its screen streams to your phone over mobile data.",
-  "Tap Notes on the phone. It opens on the Mac, and you see it on both screens.",
-  "Turn on Mic and speak. Your voice reaches the Mac, where dictation types it into Notes."
+  "Your Mac streams its screen and sound to your phone, even on mobile data.",
+  "Tap to open Notes on your Mac. Use trackpad mode for precise control.",
+  "Speak into your phone. Mac dictation types your words into Notes."
 ];
 const chapters = [...tour.querySelectorAll("[data-chapter]")];
 const caption = tour.querySelector("#caption");

@@ -24,7 +24,7 @@ For a smoke test, use a unique address at `example.invalid`, check that the form
 
 ## Native downloads
 
-The [public release](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) hosts five files pinned in [downloads.sha256](downloads.sha256). The two numbered buttons link directly to the Mac preview and Android APK. Keep native packages out of the Firebase web root. Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
+The [public release](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) hosts five files pinned in [downloads.sha256](downloads.sha256). The two platform buttons link directly to the Mac preview and Android APK. Keep native packages out of the Firebase web root. Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
 
 Android version 1.7.12 (13) uses the release certificate with SHA-256 fingerprint `0924970d459a679033cc5da5a1b011d72887ba6b5849145c6334ce28bf9a6607`. Verify future APKs with Android SDK apksigner. Keep credentials outside the repository and staging folder. The iOS developer ZIP is unsigned. The Mac preview is ad hoc signed. Keep the signing warning visible until a notarized release replaces it.
 

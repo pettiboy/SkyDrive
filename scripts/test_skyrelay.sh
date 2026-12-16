@@ -17,3 +17,5 @@ clang++ -std=c++20 -I. -Iapps/desktop/src -Iapps/desktop/src/common -Iapps/deskt
 "$JAVA_HOME/bin/javac" -cp "$zxing" -d "$work" apps/android/test/PairingCodeTest.java \
   apps/android/app/src/main/java/cn/crossdesk/mobile/PairingCode.java
 "$JAVA_HOME/bin/java" -ea -cp "$work:$zxing" cn.crossdesk.mobile.PairingCodeTest "$work"
+xcrun swiftc apps/ios/CrossDeskMobile/SkyRelayPair.swift apps/ios/tests/SkyRelayPairTest.swift -o "$work/swift-test"
+"$work/swift-test" "$work/expected.txt"

@@ -277,7 +277,7 @@ private enum RecentConnectionStore {
 
 }
 
-private enum ConnectionCredentialStore {
+enum ConnectionCredentialStore {
     private static let service = "cn.crossdesk.mobile.saved-password"
 
     static func password(for account: String) throws -> String? {
@@ -455,7 +455,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     @Published private var privacyNotice = PrivacyNoticeState(
         hasNetworkConsent: PrivacyPreferences().hasNetworkConsent
     )
-    @Published private(set) var savesConnectionThumbnails = PrivacyPreferences().savesThumbnails
+    @Published private(set) var savesConnectionThumbnails = false
     @Published private(set) var thumbnailCleanupInProgress = false
     @Published private(set) var thumbnailCleanupError: String?
     private var thumbnailGeneration = UUID()
@@ -464,7 +464,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     @Published private(set) var proxyRemoteSession = UserDefaults.standard.bool(forKey: RemoteSessionModel.sessionProxyKey)
     private static let proxyKey = "crossdesk.mobile.signaling-proxy"
     @Published private(set) var signalingProxy = UserDefaults.standard.string(forKey: RemoteSessionModel.proxyKey) ?? ""
-    @Published private(set) var customServer = SignalServerConfiguration.loadCustom()
+    @Published private(set) var customServer: SignalServerConfiguration?
     @Published private(set) var preferences = MobileSessionPreferences.global
     private var activeProfileKey: String?
 
@@ -525,7 +525,53 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     @Published private(set) var privacyClock = ProcessInfo.processInfo.systemUptime
     private var privacyTimer: Timer?
     @Published var remoteID = ""
-    @Published var password = ""
+    private var password = ""
+    private var pair: SkyRelayPair?
+    private var admissionTimeout: Task<Void, Never>?
+    @Published private(set) var connectingName = ""
+    @Published var relayIssue = ""
+    static let pairedAccount = "skyrelay.mac.v1.official"
+
+    func pairMac(_ code: SkyRelayPair) {
+        guard canStartConnection, hasNetworkConsent else { return }
+        guard code.expiry > Int64(Date().timeIntervalSince1970) else {
+            connectionFailureMessage = "The code expired. Scan the current code on your Mac."
+            return
+        }
+        pair = code
+        connectingName = code.name
+        remoteID = code.id
+        relayIssue = ""
+        connect(password: code.login, rememberPassword: false, viewOnly: false,
+                saved: code.secret.isEmpty, replacement: code.key)
+        password = ""
+        guard isConnecting else {
+            pair = nil
+            connectionFailureMessage = "Check your connection and try again."
+            return
+        }
+        admissionTimeout?.cancel()
+        admissionTimeout = Task { @MainActor [weak self] in
+            do { try await Task.sleep(for: .seconds(75)) } catch { return }
+            guard let self, self.isConnecting else { return }
+            self.finishConnection(withError: "Approval expired. Make sure SkyRelay is open on the Mac and try again.")
+        }
+    }
+
+    func rtcBridge(_ bridge: CrossDeskRTCBridge, approvedWithControl control: Bool, credential: String) {
+        guard let pair, isConnecting, pair.id == activeRemoteID else { return }
+        admissionTimeout?.cancel()
+        viewOnly = !control
+        if !credential.isEmpty {
+            if let record = pair.savedRecord(credential),
+               ConnectionCredentialStore.save(password: record, for: Self.pairedAccount) {
+                usingSavedCredential = true
+            } else {
+                relayIssue = "Connected once. This iPhone could not save the Mac in Keychain."
+            }
+        }
+        self.pair = nil
+    }
     @Published private(set) var signalStatus = NSLocalizedString("等待隐私授权", comment: "")
     @Published private(set) var connectionStatus = NSLocalizedString("未连接", comment: "")
     @Published private(set) var localIdentity = ""
@@ -744,10 +790,8 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         verifySignalingIfReachable()
         AppOrientation.resume()
         pictureInPicture.didBecomeActive()
-        appUpdates.setEnabled(hasNetworkConsent)
         privacyNotice.didBecomeActive(hasNetworkConsent: hasNetworkConsent)
         refreshRecentConnectionPresenceAfterForeground()
-        refreshAnnouncements()
         resumeVideoAfterForeground()
         syncLocalClipboard()
     }
@@ -774,7 +818,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     func acceptNetworkConsent() {
         privacyPreferences.setNetworkConsent(true)
         hasNetworkConsent = true
-        appUpdates.setEnabled(appIsActive)
         privacyNotice.dismiss()
         configureBridge()
     }
@@ -907,7 +950,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     }
 
     func connect(password: String, rememberPassword: Bool, viewOnly: Bool, saved: Bool = false, replacement: String? = nil) {
-        guard canStartConnection else { return }
+        guard canStartConnection, pair != nil else { return }
         guard let target = connectionTarget(remoteID.trimmingCharacters(in: .whitespacesAndNewlines)) else { return }
         expectedHostKey = replacement ?? recentConnections.first(where: { $0.id == target })?.boundFingerprint ?? ""
         usingSavedCredential = saved
@@ -950,6 +993,8 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         let device = devicePreferences(for: key)
         activeProfileKey = device == nil ? nil : key
         preferences = device ?? .global
+        preferences.gameMode = false
+        preferences.virtualMouseVisible = false
         bridge.setVideoAdaptationPolicy(preferences.videoAdaptationPolicy.bridgeValue)
         resetVideoSettings()
         cancelPresenceProbe()
@@ -966,7 +1011,8 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         sessionVisible = false
         resetRemoteCursorState()
         connectionStatus = NSLocalizedString("正在准备连接…", comment: "")
-        bridge.connect(toRemoteID: identifier, password: password, expectedKey: expectedHostKey, saved: usingSavedCredential,
+        bridge.connect(toRemoteID: identifier, password: password, expectedKey: expectedHostKey,
+                       scanSecret: pair?.secret ?? "", saved: usingSavedCredential,
                        windowsUnlock: pendingRememberPassword && !viewOnly, forceRelay: forceRelay,
                        displayResolutions: RemoteDisplayResolutionStore.message(key: resolutionPreferenceKey))
     }
@@ -1078,6 +1124,10 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     }
 
     private func resetConnection() {
+        admissionTimeout?.cancel()
+        pair = nil
+        password = ""
+        connectingName = ""
         cancelWindowsUnlock()
         windowsUnlockNotice = nil
         pictureInPicture.endSession()
@@ -1109,7 +1159,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         connectionStatus = NSLocalizedString("未连接", comment: "")
         audioPlayer.endSession()
         AppOrientation.endSession()
-        appUpdates.checkIfNeeded()
     }
 
     func retry() {
@@ -1238,7 +1287,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
             windowsTarget = target
             windowsAllowsBlank = allowBlank
             scheduleWindowsTimeout(seconds: 120)
-            presentWindowsUnlockIfReady()
             return
         }
         guard target == windowsTarget else { return }
@@ -1793,7 +1841,11 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
 
     func toggleMicrophone() {
         if microphoneRequest != 0 { stopMicrophone(); return }
-        guard appIsActive, hasNetworkConsent, isConnected, !viewOnly, supportsMicrophone else { return }
+        guard appIsActive, hasNetworkConsent, isConnected else { return }
+        guard supportsMicrophone else {
+            relayIssue = "Finish phone microphone setup on your Mac, then reconnect."
+            return
+        }
         nextMicrophoneRequest = nextMicrophoneRequest == .max ? 1 : nextMicrophoneRequest + 1
         let request = nextMicrophoneRequest
         microphoneRequest = request
@@ -1805,6 +1857,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
                     self.bridge.setMicrophoneRequest(request, windows: self.remotePlatform == .windows)
                 } else {
                     self.stopMicrophone()
+                    self.relayIssue = "Allow Microphone in iOS Settings for SkyRelay, then tap Mic again."
                     self.controlStatus = NSLocalizedString("无法使用本机麦克风。请检查默认输入设备和麦克风权限。", comment: "")
                 }
             }
@@ -1816,7 +1869,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         guard request == microphoneRequest else { return }
         microphoneSharing = sharing
         if !sharing { microphoneRequest = 0 }
-        if !error.isEmpty { controlStatus = NSLocalizedString(error, comment: "") }
+        if !error.isEmpty { controlStatus = NSLocalizedString(error, comment: ""); relayIssue = controlStatus }
     }
 
     func toggleAudio() {
@@ -2088,6 +2141,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
               remoteID.isEmpty || remoteID == activeRemoteID else {
             return
         }
+        if isConnected && [0,1,2].contains(state.rawValue) { return }
         isConnected = state.rawValue == 1
         if !isConnected {
             cancelVideoRecovery()
@@ -2103,55 +2157,15 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
             if !hasVideoFrame { scheduleVideoRecovery() }
             pictureInPicture.beginSession()
             if videoSettings.requestID == 0 { updateVideoSettings() }
-            checkRemoteVersionIfNeeded()
-            recordSuccessfulConnectionIfNeeded()
-            presentWindowsUnlockIfReady()
             updateAudioPlayback()
             AppOrientation.setSessionOrientation(preferences.orientation)
         case 2: connectionStatus = NSLocalizedString("正在收集 ICE 候选", comment: "")
-        case 3: finishConnection(withError: NSLocalizedString("网络连接已中断，请重新连接。", comment: ""))
-        case 4:
-            if detail.hasPrefix("HostKeyChanged:") {
-                let key = String(detail.dropFirst(15))
-                let change = HostKeyChange(target: activeRemoteID, expected: expectedHostKey, observed: key)
-                finishConnection(withError: NSLocalizedString("设备身份已变化。核对以下公钥指纹后，重新输入密码。", comment: "") + "\n" + expectedHostKey + "\n↓\n" + key)
-                hostKeyChange = change
-                return
-            }
-            if !detail.isEmpty {
-                let lines = detail.components(separatedBy: "\n").map { NSLocalizedString($0, comment: "") }
-                finishConnection(withError: lines.joined(separator: "\n"))
-                return
-            }
-            let message = activeRemoteID.contains(":") ? NSLocalizedString("IP 直连失败，请检查电脑的直连地址和网络。", comment: "") :
-                NSLocalizedString("P2P/TURN 建链失败，请检查网络后重试。", comment: "")
-            finishConnection(withError: message)
-        case 9:
-            finishConnection(withError: NSLocalizedString("无法通过代理取得中继地址", comment: ""))
-        case 5:
-            finishConnection(withError: NSLocalizedString("远程连接已结束。", comment: ""))
+        case 3, 4, 5:
+            finishConnection(withError: "Session ended. Check the Mac and reconnect, or scan a new code.")
         case 6:
-            let target = activeRemoteID
-            let retry = ConnectionPasswordPrompt(target: target, expectedKey: expectedHostKey)
-            if usingSavedCredential, activeHistory == history,
-               let index = recentConnections.firstIndex(where: { $0.id == target }) {
-                recentConnections[index].savedPasswordRejected = true
-                history.save(recentConnections)
-            }
-            finishConnection(withError: NSLocalizedString("访问密码错误，请重新输入。", comment: ""))
-            rejectedPasswordPrompt = retry
-        case 7:
-            if !remoteID.isEmpty {
-                recentConnectionPresence[remoteID] = false
-                presenceUpdatedAt.removeValue(forKey: remoteID)
-            }
-            finishConnection(withError: NSLocalizedString("远程设备 ID 不存在，请检查设备 ID。", comment: ""))
-        case 8:
-            if !remoteID.isEmpty {
-                recentConnectionPresence[remoteID] = false
-                presenceUpdatedAt.removeValue(forKey: remoteID)
-            }
-            finishConnection(withError: NSLocalizedString("远程设备当前不可用，请稍后重试。", comment: ""))
+            finishConnection(withError: "Access expired or was removed. Scan a new SkyRelay code on your Mac.")
+        case 7, 8, 9:
+            finishConnection(withError: "Mac unavailable. Check that it is awake and SkyRelay is online.")
         default: connectionStatus = NSLocalizedString("未知连接状态", comment: "")
         }
     }
@@ -2159,10 +2173,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     func rtcBridge(_ bridge: CrossDeskRTCBridge, didProvisionIdentity identity: String) {
         guard hasNetworkConsent else { return }
         localIdentity = identity.split(separator: "@").first.map(String.init) ?? identity
-        if let configuration = bridgeConfiguration {
-            announcements.configure(host: configuration.host, port: configuration.signalPort,
-                                    deviceID: localIdentity)
-        }
         refreshRecentConnectionPresence()
         if let pendingPresenceRemoteID {
             requestPresenceProbe(pendingPresenceRemoteID)
@@ -2280,8 +2290,6 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         updateAudioPlayback()
         remoteAppVersion = appVersion
         remotePlatform = RemoteHostPlatform(rawValue: platform) ?? .unknown
-        checkRemoteVersionIfNeeded()
-        updateActiveConnectionHostInfo(hostName)
         let names = remoteDisplayNames.enumerated().map { index, displayName in
             let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
             return name.isEmpty ? String(format: NSLocalizedString("显示器 %1$@", comment: ""), String(describing: index + 1)) : name

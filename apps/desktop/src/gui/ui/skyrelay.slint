@@ -64,7 +64,7 @@ export component SkyRelay inherits Rectangle {
             Hint { y: 30px; text: "Allow screen sharing. Choose whether to add control and phone audio."; }
             Row { y: 74px; title: "Skydive"; detail: root.chat ? "Check availability in the ChatGPT sidebar" : "Needs ChatGPT for Mac and macOS 26 or later"; action: root.chat ? "ChatGPT found" : "Check again"; done: root.chat; select => { root.act("check"); } }
             Row { y: 128px; title: "Screen Recording"; detail: "Shows this screen on your phone."; action: root.screen ? "Allowed" : "Allow"; done: root.screen; select => { root.act("screen"); } }
-            Row { y: 182px; title: "Accessibility"; detail: "Tap and type from Android. Optional."; action: root.control ? "Allowed" : "Allow"; done: root.control; select => { root.act("control"); } }
+            Row { y: 182px; title: "Accessibility"; detail: "Tap and type from your phone. Optional."; action: root.control ? "Allowed" : "Allow"; done: root.control; select => { root.act("control"); } }
             Row { y: 236px; title: "Phone microphone"; detail: root.reload ? "Installed. Mac audio hasn’t loaded the driver." : root.installed ? "CrossDesk Microphone is ready. The mic starts off." : "Includes the audio driver. Optional."; action: root.reload ? "Review" : root.installed ? "Ready" : "Set up"; done: root.installed && !root.reload; select => { root.sheet = root.reload ? "reload" : "driver"; } }
             WorkbenchButton {
                 y: 309px; height: 40px; width: parent.width; primary: true;
@@ -82,7 +82,7 @@ export component SkyRelay inherits Rectangle {
         }
         if !root.settings && root.stage == "pair": Rectangle {
             Heading { y: 0px; text: "Connect your phone"; }
-            Hint { y: 30px; text: "In SkyRelay on Android, choose Scan Mac QR."; }
+            Hint { y: 30px; text: "In SkyRelay on your phone, choose Scan Mac QR."; }
             if root.remaining > 0: Image { y: 70px; width: 232px; height: 232px; x: (parent.width - self.width) / 2; source: root.code; image-rendering: pixelated; }
             if root.remaining <= 0: Hint { y: 150px; text: root.notice == "" ? "Preparing a one-use code…" : root.notice; }
             Hint { y: 297px; text: root.remaining > 0 ? "One use   ·   New code in " + root.remaining + "s" : ""; }
@@ -105,7 +105,7 @@ export component SkyRelay inherits Rectangle {
             Heading { y: 0px; text: "Connected to " + root.device; }
             Row { y: 57px; title: "Screen shared"; detail: root.control ? "Touch and keyboard enabled" : "View only"; action: "Live"; done: true; }
             Row { y: 111px; title: "Skydive"; detail: root.skydive; action: "Open"; select => { root.act("open"); } }
-            Row { y: 165px; title: "Phone microphone"; detail: root.receiving ? "Receiving audio" : root.reload ? "Waiting for Mac audio" : !root.installed ? "Set up the included driver" : "Off · Turn on Mic from Android"; done: root.installed && !root.reload; action: root.receiving ? "" : !root.installed ? "Set up" : root.reload ? "Review" : "Ready"; select => { root.sheet = root.reload ? "reload" : "driver"; } }
+            Row { y: 165px; title: "Phone microphone"; detail: root.receiving ? "Receiving audio" : root.reload ? "Waiting for Mac audio" : !root.installed ? "Set up the included driver" : "Off · Turn on Mic from your phone"; done: root.installed && !root.reload; action: root.receiving ? "" : !root.installed ? "Set up" : root.reload ? "Review" : "Ready"; select => { root.sheet = root.reload ? "reload" : "driver"; } }
             if root.receiving: Rectangle { x: parent.width - 118px; y: 190px; width: 118px; height: 7px; border-radius: 4px; background: WorkbenchStyle.separator;
                 Rectangle { x: 0px; width: parent.width * root.level / 100; height: 7px; border-radius: 4px; background: WorkbenchStyle.success; }
             }

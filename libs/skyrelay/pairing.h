@@ -6,6 +6,7 @@
 #include <openssl/hmac.h>
 #include <openssl/rand.h>
 #include <algorithm>
+#include <climits>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -36,14 +37,16 @@ inline std::string Bytes(std::string_view hex, size_t length) {
   return out;
 }
 inline std::string Random(size_t length = 32) {
+  Require(length <= INT_MAX);
   std::string value(length, 0);
-  Require(RAND_bytes(reinterpret_cast<unsigned char*>(value.data()), length) == 1);
+  Require(RAND_bytes(reinterpret_cast<unsigned char*>(value.data()), static_cast<int>(length)) == 1);
   return Hex(value);
 }
 inline std::string Mac(std::string_view key, const std::string& message) {
+  Require(key.size() <= INT_MAX);
   unsigned char out[32];
   unsigned int length = 0;
-  Require(HMAC(EVP_sha256(), key.data(), key.size(),
+  Require(HMAC(EVP_sha256(), key.data(), static_cast<int>(key.size()),
           reinterpret_cast<const unsigned char*>(message.data()), message.size(),
           out, &length) && length == 32);
   return Hex({reinterpret_cast<char*>(out), length});

@@ -68,9 +68,9 @@ Android 与鸿蒙移动端默认信令连接同样进行 TLS 证书校验。
 
 **撤回同意。** 您可以在“设置 → 隐私 → 隐私与授权”中查看隐私政策、授权状态或撤回授权。客户端将停止远程会话、信令连接和版本检查，关闭并清除本地画面预览。再次使用连接功能前需重新同意；重新同意不会自动开启画面预览保存。撤回不影响撤回前已经发生的信息处理，也不等同于删除服务端数据。
 
-**系统权限与会话功能。** iOS 客户端作为控制端接收远程电脑的画面与音频，不采集本机屏幕或摄像头。局域网访问权限用于连接本地网络中的设备，您可在系统设置中管理。发送文件通过系统文件选择器选择，不要求开放整个文件库。
+**系统权限与会话功能。** iOS 客户端作为控制端接收远程电脑的画面与音频，不采集本机屏幕。局域网访问权限用于连接本地网络中的设备，您可在系统设置中管理。发送文件通过系统文件选择器选择，不要求开放整个文件库。
 
-SkyRelay Android 仅在扫码配对时使用相机，在设备上处理二维码，不保存或上传相机画面。初始化时可跳过麦克风授权，允许权限不会开启麦克风。只有在会话中主动开启后才传输声音。仅在 Mac 上确认信任时，Android 才会通过 Keystore 加密保存重连凭证。可在 Mac 上移除信任，或在手机上忘记该 Mac。
+SkyRelay Android 和 iOS 仅在扫码配对时使用相机，在设备上处理二维码，不保存或上传相机画面。初始化时可跳过麦克风授权，允许权限不会开启麦克风。只有在会话中主动开启后才传输声音。仅在 Mac 上确认信任时，手机才会通过 Android Keystore 或 iOS 钥匙串安全保存重连凭证。可在 Mac 上移除信任，或在手机上忘记该 Mac。
 
 **iOS、iPadOS 和 Android 文本剪贴板。** 默认使用手动传输。您可以在会话中粘贴并发送本机文本，或将收到的远端文本复制到本机。您也可以为本次会话开启双向自动同步。开启后，CrossDesk 在前台将新复制的本机文本发送至远端，并用收到的新文本覆盖本机系统剪贴板。在其他应用复制的文本可能包含敏感信息，返回 CrossDesk 时也会发送。后台和画中画期间暂停自动读写本机剪贴板。您可随时关闭同步，切换至仅观看或断开连接也会关闭同步。会话结束时清除应用内缓存的远端文本，系统剪贴板中的内容由操作系统管理。
 
@@ -162,11 +162,11 @@ HarmonyOS mobile uses the system Asset Store to encrypt device identities and sa
 
 **Withdrawal.** You can review the privacy policy and your authorization status or withdraw consent in Settings → Privacy → Privacy and Authorization. The client stops remote sessions, signaling and version checks, disables preview saving and clears local previews. Consent is required again before reconnecting. Agreeing again does not automatically enable preview saving. Withdrawal does not undo processing that already occurred or delete server data.
 
-**System permissions and session features.** The iOS client receives remote computer screens and audio as a controller; it does not capture the local screen or camera. Local network access supports connections to devices on your network and can be managed in system settings. File sending uses the system document picker without requiring access to the entire file library.
+**System permissions and session features.** The iOS client receives remote computer screens and audio as a controller; it does not capture the local screen. Local network access supports connections to devices on your network and can be managed in system settings. File sending uses the system document picker without requiring access to the entire file library.
 
-SkyRelay for Android uses the camera only for QR pairing. Camera frames are processed locally and are neither saved nor uploaded. The phone displays the remote screen. It does not capture its own screen. You can skip microphone permission in setup. Granting permission leaves the mic off until you turn it on during a session. Leaving the foreground stops sharing.
+SkyRelay for Android and iOS uses the camera only for QR pairing. Camera frames are processed locally and are neither saved nor uploaded. The phone displays the remote screen. It does not capture its own screen. You can skip microphone permission in setup. Granting permission leaves the mic off until you turn it on during a session. Leaving the foreground stops sharing.
 
-The QR code contains the Mac name, device ID, expiring invitation, signing key (public) and one-time pairing secret. Keep the code private. The Mac receives the phone model and a signed device identity. Choosing Trust on the Mac authorizes future connections and lets Android store the Mac’s connection credential encrypted with Android Keystore. Remove the phone on the Mac to revoke authorization. Forget the Mac on the phone to delete its saved connection. Opening Skydive is optional and subject to your separate ChatGPT permissions. SkyRelay for Android omits clipboard and file transfer controls.
+The QR code contains the Mac name, device ID, expiring invitation, signing key (public) and one-time pairing secret. Keep the code private. The Mac receives the phone model and a signed device identity. Choosing Trust on the Mac authorizes future connections and lets the phone store the Mac’s connection credential using Android Keystore or iOS Keychain. Remove the phone on the Mac to revoke authorization. Forget the Mac on the phone to delete its saved connection. Opening Skydive is optional and subject to your separate ChatGPT permissions. SkyRelay for Android and iOS omits clipboard and file transfer controls.
 
 **Clipboard text on iOS, iPadOS and Android.** Manual transfer is the default. You can paste and send local text or copy received text to your device. You can also enable automatic two-way sync for the current session. While CrossDesk is in the foreground, it sends newly copied text to the remote computer and replaces your system clipboard with newly received text. Text copied in another app may contain sensitive information and is sent when you return to CrossDesk. Automatic clipboard access pauses in the background and in picture-in-picture. You can turn sync off at any time. Switching to view-only mode or disconnecting also turns it off. When the session ends, CrossDesk clears the remote text cached in the app. The operating system manages the contents of the system clipboard.
 

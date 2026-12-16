@@ -28,7 +28,7 @@
 #include "../../../../libs/controller/include/mobile_game_input.h"
 #include "../../../../libs/controller/include/mobile_game_layout.h"
 #include "../../../../libs/controller/include/mobile_cursor_presentation.h"
-#include "../../../../libs/controller/include/mobile_device_trust.h"
+#include "../../../../libs/skyrelay/mobile_pairing.h"
 #include "../../../../libs/controller/include/mobile_windows_unlock.h"
 #include "../../../../libs/controller/include/mobile_direct_connection.h"
 #include "../../../../libs/controller/include/history_server_endpoint.h"
@@ -124,7 +124,7 @@ struct RTCState {
   std::string pending_remote_id;
   std::vector<crossdesk::DisplayResolutionPreference> preferred_display_resolutions;
   uint64_t pending_controller_generation = 0;
-  std::string pending_password, expected_host_key;
+  std::string pending_password, expected_host_key, scan_secret, attempt;
   bool using_saved_password = false;
   std::string transmission_id;
   std::string log_path;
@@ -589,6 +589,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   std::atomic<uint64_t> _receivedVideoFrames;
   std::atomic<uint64_t> _controllerGenerationCounter;
   std::atomic<uint64_t> _activeControllerGeneration;
+  std::atomic<uint64_t> _admittedGeneration;
   std::atomic<uint64_t> _identityGeneration;
   std::atomic<uint64_t> _signalGeneration;
   std::atomic<uint64_t> _presenceGeneration;
@@ -686,6 +687,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
     _selectedDisplay.store(0);
     _receivedVideoFrames.store(0);
     _controllerGenerationCounter.store(0);
+    _admittedGeneration.store(0);
     _activeControllerGeneration.store(0);
     _identityGeneration.store(0);
     _signalGeneration.store(0);
@@ -766,6 +768,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
     self->_state->identity_base.clear();
 
     try {
+      // Native signaling logs can contain login strings.
+      skyrelay::Require(MiniRtcConfigureLogging(MiniRtcLogOff, nullptr, nullptr) == 0);
       self->_state->trust = LoadDeviceTrustIdentity();
     } catch (const std::exception&) {
       [self reportIdentityStorageStatus:errSecDecode];
@@ -991,6 +995,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
 - (void)connectToRemoteID:(NSString *)remoteID
                  password:(NSString *)password
               expectedKey:(NSString *)expectedKey
+               scanSecret:(NSString *)scanSecret
                     saved:(BOOL)saved
             windowsUnlock:(BOOL)windowsUnlock
                forceRelay:(BOOL)forceRelay
@@ -1025,6 +1030,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
     self->_state->pending_controller_generation = generation;
     self->_state->pending_password = password_value;
     self->_state->expected_host_key = expectedKey.UTF8String ?: "";
+    self->_state->scan_secret = scanSecret.UTF8String ?: "";
     self->_state->using_saved_password = saved;
     self->_state->windows_unlock.Start(windowsUnlock, self->_state->signal_host,
                                        self->_state->signal_port, identifier);
@@ -1057,7 +1063,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   _activeControllerGeneration.store(0);
   dispatch_async(_rtcQueue, ^{
     self->_state->pending_remote_id.clear();
-    self->_state->pending_password.clear();
+    DeviceTrustIdentity::ClearSecret(self->_state->pending_password);
+    DeviceTrustIdentity::ClearSecret(self->_state->scan_secret);
     [self destroyControllerPeer];
   });
 }
@@ -1080,7 +1087,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   _presenceGeneration.fetch_add(1);
   dispatch_async(_rtcQueue, ^{
     self->_state->pending_remote_id.clear();
-    self->_state->pending_password.clear();
+    DeviceTrustIdentity::ClearSecret(self->_state->pending_password);
+    DeviceTrustIdentity::ClearSecret(self->_state->scan_secret);
     [self destroyControllerPeer];
     [self destroyIdentityPeer];
     self->_state->signal_host.clear();
@@ -1277,6 +1285,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   dispatch_async(_rtcQueue, ^{
     if (![self isControllerGenerationActive:generation]) return;
     if (!request) { self->_state->microphone.Stop(); return; }
+    if (self->_admittedGeneration.load() != generation) return;
     const auto& remote = self->_state->pending_remote_id;
     const auto target = remote.find(':') == std::string::npos ? remote : self->_state->direct.RemotePeerId();
     __weak CrossDeskRTCBridge *owner = self;
@@ -1526,6 +1535,16 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   _state->cursor = {};
   _state->rendered_cursor.reset();
   _state->cursor_image = nil;
+  _admittedGeneration.store(0);
+  try {
+    skyrelay::Bytes(_state->expected_host_key,32);
+    if (!_state->scan_secret.empty()) skyrelay::Bytes(_state->scan_secret,32);
+    _state->attempt = skyrelay::Random();
+  } catch (...) {
+    [self handleConnectionState:CrossDeskConnectionStateFailed
+                        remoteID:_state->pending_remote_id generation:generation];
+    return;
+  }
   _state->controller_context.generation = generation;
   _activeControllerGeneration.store(generation);
   _state->controller_login = "C-" + _state->identity_base;
@@ -1552,10 +1571,6 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   MiniRtcAddDataStream(_state->controller_peer, crossdesk::kCursorImageStream, true);
   MiniRtcAddDataStream(_state->controller_peer, kKeyboardStream, true);
   MiniRtcAddDataStream(_state->controller_peer, kControlStream, true);
-  [self configureFilesForGeneration:generation];
-  MiniRtcAddDataStream(_state->controller_peer, kFileStream, true);
-  MiniRtcAddDataStream(_state->controller_peer, kFileFeedbackStream, true);
-  MiniRtcAddDataStream(_state->controller_peer, kClipboardStream, true);
 
   if (direct) {
     __weak CrossDeskRTCBridge *owner = self;
@@ -1591,6 +1606,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
   const std::string join_id = _state->pending_remote_id + "@" +
                               _state->pending_password;
   MiniRtcJoinConnection(_state->controller_peer, join_id.c_str());
+  DeviceTrustIdentity::ClearSecret(_state->pending_password);
 
   // Joining authenticates with "remote-id@password", while leaving is routed
   // by the remote peer ID alone (the same contract used by the desktop app).
@@ -1855,6 +1871,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
       ![self isControllerGenerationActive:generation]) return;
   const std::string remote_copy = remoteID;
   if (state == CrossDeskConnectionStateConnected) {
+    // Transport readiness alone never enables the desktop, input or audio.
+    if (_admittedGeneration.load() != generation) return;
     dispatch_async(_rtcQueue, ^{
       if (![self isControllerGenerationActive:generation] ||
           !self->_state->controller_peer) {
@@ -1923,6 +1941,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
                 sourceID:(const char *)sourceID
             sourceIDSize:(size_t)sourceIDSize
     controllerGeneration:(uint64_t)controllerGeneration {
+  if (_admittedGeneration.load() != controllerGeneration) return;
   if (!frame || frame->width == 0 || frame->height == 0) return;
   uint64_t generation;
   int display;
@@ -2145,6 +2164,7 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
 }
 
 - (void)handleAudio:(const char *)data size:(size_t)size generation:(uint64_t)generation {
+  if (_admittedGeneration.load() != generation) return;
   if (!data || size < sizeof(int16_t) || size % sizeof(int16_t) != 0) return;
   const NSTimeInterval receivedAt = NSProcessInfo.processInfo.systemUptime;
   NSData *pcm = [NSData dataWithBytes:data length:size];
@@ -2189,38 +2209,43 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
         generation:(uint64_t)generation {
   if (!data || size == 0 || !sourceID) return;
   const std::string source(sourceID, sourceIDSize);
-  if (source == kControlStream) {
-    if (crossdesk::mobile_controller::MobileFileBrowser::MayHandle(std::string_view(data, size))) {
-      const std::string packet(data, size);
-      dispatch_async(_rtcQueue, ^{
-        if (![self isControllerGenerationActive:generation] || !self->_state->browser) return;
-        if (self.viewOnly) self->_state->browser->Pause();
-        self->_state->browser->Handle(packet);
-      });
-      return;
-    }
-    if (crossdesk::mobile_controller::WindowsUnlock::MayHandle(std::string_view(data, size))) {
-      const std::string challenge(data, size);
-      dispatch_async(_rtcQueue, ^{
-        if (![self isControllerGenerationActive:generation] || !self->_state->controller_peer ||
-            !self->_state->trust) return;
-        auto& state = *self->_state;
-        auto response = state.windows_unlock.Handle(challenge, *state.trust,
-            state.identity_base, "CrossDesk iOS", state.direct);
-        if (!response.reply.empty())
-          MiniRtcSendReliableDataFrame(state.controller_peer, response.reply.data(), response.reply.size(), kControlStream);
-        if (response.event.empty()) return;
-        NSString *event = [NSString stringWithUTF8String:response.event.c_str()];
-        NSString *target = [NSString stringWithUTF8String:response.target.c_str()];
-        const BOOL blank = response.allow_blank;
+  if (_admittedGeneration.load() != generation) {
+    if (source != kControlStream || size > 4096) return;
+    const std::string packet(data, size);
+    dispatch_async(_rtcQueue, ^{
+      auto& state = *self->_state;
+      if (![self isControllerGenerationActive:generation] || !state.trust ||
+          !state.controller_peer || self->_admittedGeneration.load() == generation) return;
+      try {
+        const auto message = nlohmann::json::parse(packet, nullptr, false);
+        if (!message.is_object()) return;
+        const auto type = message.value("type", "");
+        if (type == "device_trust_challenge") {
+          const auto proof = skyrelay::PhoneProof(*state.trust, packet, state.identity_base,
+              UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? "iPad" : "iPhone",
+              state.attempt, state.scan_secret);
+          MiniRtcSendReliableDataFrame(state.controller_peer, proof.data(), proof.size(), kControlStream);
+          return;
+        }
+        if (type != "skyrelay_admit") return;
+        auto admission = skyrelay::VerifyAdmission(message, state.expected_host_key,
+                                                   state.attempt, state.scan_secret);
+        NSString *credential = [NSString stringWithUTF8String:admission.credential.c_str()];
+        if (!credential) return;
+        DeviceTrustIdentity::ClearSecret(state.scan_secret);
+        const BOOL control = admission.control;
+        self->_admittedGeneration.store(generation);
         DispatchMain(^{
           if (![self isControllerGenerationActive:generation]) return;
-          id<CrossDeskRTCBridgeDelegate> delegate = self.delegate;
-          if ([delegate respondsToSelector:@selector(rtcBridge:windowsUnlock:target:allowBlank:)])
-            [delegate rtcBridge:self windowsUnlock:event target:target allowBlank:blank];
+          [self.delegate rtcBridge:self approvedWithControl:control credential:credential];
+          [self handleConnectionState:CrossDeskConnectionStateConnected
+                              remoteID:std::string{} generation:generation];
         });
-      });
-    }
+      } catch (...) { /* Invalid frames never admit a session. */ }
+    });
+    return;
+  }
+  if (source == kControlStream) {
     RemoteAction action{};
     if (!action.from_json(std::string(data, size))) return;
     if (action.type == ControlType::microphone_status) {
@@ -2373,35 +2398,8 @@ MiniRtcParams MakeParams(const RTCState &state, const std::string &user_id,
     return;
   }
 
-  if (source == kClipboardStream) {
-    if (size > kMaxClipboardBytes || std::memchr(data, '\0', size)) return;
-    NSString *text = [[NSString alloc] initWithBytes:data
-                                              length:size
-                                            encoding:NSUTF8StringEncoding];
-    if (!text) return;
-    DispatchMain(^{
-      if (![self isControllerGenerationActive:generation]) return;
-      id<CrossDeskRTCBridgeDelegate> delegate = self.delegate;
-      if ([delegate respondsToSelector:
-              @selector(rtcBridge:didReceiveClipboardText:)]) {
-        [delegate rtcBridge:self didReceiveClipboardText:text];
-      }
-    });
-    return;
-  }
+  // SkyRelay has no clipboard or file-transfer channels.
 
-  const bool feedback = source == kFileFeedbackStream;
-  if (!feedback && source != kFileStream) return;
-  const size_t limit = feedback ? sizeof(crossdesk::FileTransferAck)
-      : sizeof(crossdesk::FileChunkHeader) + UINT16_MAX + crossdesk::kFileChunkSize;
-  if (size > limit) return;
-  NSData *packet = [NSData dataWithBytes:data length:size];
-  dispatch_async(_rtcQueue, ^{
-    if (![self isControllerGenerationActive:generation] || !self->_state->files) return;
-    const char *bytes = static_cast<const char *>(packet.bytes);
-    if (feedback) self->_state->files->Ack(bytes, packet.length);
-    else self->_state->files->Receive(bytes, packet.length);
-  });
 }
 
 - (void)handleStats:(const MiniRtcNetTrafficStats *)stats

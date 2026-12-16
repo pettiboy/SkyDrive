@@ -270,11 +270,31 @@ for link_name in "${REQUIRED_LINKS[@]}"; do
     print -u2 "Unable to resolve static dependency lib${link_name}.a from Xmake."
     exit 66
   fi
+  if [[ "$link_name" == crypto ]]; then crypto_include="${archive_path:h:h}/include"; fi
   DEPENDENCY_ARCHIVES+=("${archive_path}")
   # OpenSSL is linked separately as a static framework with its SDK privacy
   # resources. Keep both archives in the input manifest for source validation.
   if [[ "${link_name}" != "ssl" && "${link_name}" != "crypto" ]]; then
     MERGE_ARCHIVES+=("${archive_path}")
+  fi
+done
+
+# Expose just the two header trees used by SkyRelay's phone handshake.
+# Match them to the resolved platform-specific libraries, including simulators.
+INCLUDE_DIRS=("${(@f)$(print -r -- "${CLEAN_INFO}" | sed -nE 's|.*-> (/.*)/include -> package.*|\1/include|p' | sort -u)}")
+mkdir -p "${OUTPUT_DIR}/include"
+for header in nlohmann/json.hpp openssl/crypto.h; do
+  found=false
+  for include_dir in "${crypto_include}" "${INCLUDE_DIRS[@]}"; do
+    if [[ -f "${include_dir}/${header}" ]]; then
+      ln -sfn "${include_dir}/${header:h}" "${OUTPUT_DIR}/include/${header:h}"
+      found=true
+      break
+    fi
+  done
+  if [[ "$found" != true ]]; then
+    print -u2 "Missing iOS pairing header: $header"
+    exit 66
   fi
 done
 

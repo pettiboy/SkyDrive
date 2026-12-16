@@ -74,6 +74,9 @@ typedef struct {
 @protocol CrossDeskRTCBridgeDelegate <NSObject>
 @optional
 - (void)rtcBridge:(CrossDeskRTCBridge *)bridge
+    approvedWithControl:(BOOL)control credential:(NSString *)credential
+    NS_SWIFT_NAME(rtcBridge(_:approvedWithControl:credential:));
+- (void)rtcBridge:(CrossDeskRTCBridge *)bridge
     didChangeSignalState:(CrossDeskSignalState)state;
 - (void)rtcBridge:(CrossDeskRTCBridge *)bridge
     didChangeIdentityStorageError:(BOOL)hasError;
@@ -222,6 +225,7 @@ typedef struct {
 - (void)connectToRemoteID:(NSString *)remoteID
                  password:(NSString *)password
               expectedKey:(NSString *)expectedKey
+               scanSecret:(NSString *)scanSecret
                     saved:(BOOL)saved
             windowsUnlock:(BOOL)windowsUnlock
                forceRelay:(BOOL)forceRelay

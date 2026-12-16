@@ -51,10 +51,10 @@
       <div class="nav-links" id="nav-links">
         <a href="#tour">How it works</a>
         <a href="#setup">Pairing</a>
-        <a href="#install">Install</a>
+        <a href="#install-demo">Web demo</a>
         <a href="#faq">FAQ</a>
       </div>
-      <a class="platforms" href="#install-demo"><svg><use href="#save"/></svg>Install demo</a>
+      <a class="platforms" href="#install"><svg><use href="#save"/></svg>Downloads</a>
       <button type="button" id="menu" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation"><span></span><span></span></button>
     </nav>
   </header>
@@ -64,10 +64,19 @@
       <div class="wrap intro">
         <h1 id="headline">Your Mac, <em>anywhere.</em></h1>
         <p class="lead">Your Mac can be at home while you’re across the world. Control its screen and use your phone as its microphone.</p>
-        <div class="actions">
-          <button class="primary" data-open="demo"><svg><use href="#play"/></svg>Try the controls</button>
-          <a class="secondary" href="#install">Get SkyDrive<svg><use href="#arrow"/></svg></a>
+        <div class="actions" aria-label="App downloads" role="group">
+          <a class="get-app mac" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip" aria-describedby="mac-warning">
+            <span class="number">1</span>
+            <span class="target"><strong>Download for Mac</strong><small>Apple silicon · ZIP · 24 MB</small></span>
+            <svg aria-hidden="true"><use href="#save"/></svg>
+          </a>
+          <a class="get-app android" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk" aria-describedby="apk-note">
+            <span class="number">2</span>
+            <span class="target"><strong>Download Android APK</strong><small>ARM64 · Android 8+ · 29 MB</small></span>
+            <svg aria-hidden="true"><use href="#save"/></svg>
+          </a>
         </div>
+        <p id="mac-warning">The Mac preview is ad hoc signed. macOS may block it. <a href="#install">Installation guide</a></p>
       </div>
       <div id="tour" class="wrap" role="group" aria-label="Animated example of a remote session" data-step="0">
         <div class="landscape">
@@ -129,18 +138,58 @@
             <button id="restart" aria-label="Replay walkthrough"><svg><use href="#replay"/></svg></button>
           </div>
           <p id="caption">Your Mac stays awake at home. Its screen streams to your phone over mobile data.</p>
+          <button class="try" data-open="demo"><svg><use href="#play"/></svg>Try the controls</button>
         </div>
       </div>
     </section>
 
-    <section id="install" class="wrap section">
-      <div>
-        <p class="eyebrow">Early access · 1.7.12</p>
-        <h2>Get <em>SkyDrive.</em></h2>
-        <p>Save the interactive web demo to your phone or computer. On another device, scan the QR code to open this page.</p>
-        <p class="native-info">For a real connection you’ll need SkyDrive on your Mac and phone. <a href="#waitlist">Join the waitlist</a> for the native preview.</p>
+    <section id="install" class="wrap downloads" aria-labelledby="downloads-title">
+      <p class="eyebrow">SkyDrive 1.7.12 · Early access</p>
+      <h2 id="downloads-title">Two downloads. <em>One scan.</em></h2>
+      <div class="two-apps">
+        <article>
+          <h3><svg aria-hidden="true"><use href="#apple"/></svg>1. On your Mac</h3>
+          <p>Download and unzip SkyDrive. Drag SkyDrive.app to Applications, then open it. Requires an Apple silicon Mac with macOS 14 or later.</p>
+          <a class="get-app mac" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip" aria-describedby="mac-warning">
+            <span class="number">1</span>
+            <span class="target"><strong>Download for Mac</strong><small>Apple silicon · ZIP · 24 MB</small></span>
+            <svg aria-hidden="true"><use href="#save"/></svg>
+          </a>
+          <p><strong>Preview build.</strong> This app is ad hoc signed and hasn’t been notarized by Apple. Its microphone installer is unsigned. If macOS blocks it, <a href="#waitlist">join the waitlist</a> for the signed installer.</p>
+        </article>
+        <article>
+          <h3><svg aria-hidden="true"><use href="#android"/></svg>2. On your phone</h3>
+          <p id="apk-note">Download the signed APK on your Android phone. Open the file in Downloads and follow the Android installer.</p>
+          <a class="get-app android" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk" aria-describedby="apk-note">
+            <span class="number">2</span>
+            <span class="target"><strong>Download Android APK</strong><small>ARM64 · Android 8+ · 29 MB</small></span>
+            <svg aria-hidden="true"><use href="#save"/></svg>
+          </a>
+          <div class="handoff">
+            <img src="assets/get-demo.png" width="104" height="104" alt="Scan to open the download page on your phone">
+            <div><strong>On your computer?</strong><br>Scan to open <a href="https://skydrive.somehow.dev/#install">this page</a> on your phone.<button id="copy-url">Copy link</button></div>
+          </div>
+        </article>
       </div>
-      <div id="install-demo" class="install-box">
+      <div class="pair-next"><svg><use href="#scan"/></svg><span>Ready? Choose <strong>Show pairing code</strong> on the Mac, then <strong>Scan Mac QR</strong> on Android. <a href="#setup">Pairing guide</a></span></div>
+      <details class="release-info">
+        <summary>Source, checksums &amp; developer builds</summary>
+        <a href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SHA256SUMS">SHA-256 checksums</a>
+        <a href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-source.tar.gz">Matching app source, build scripts &amp; notices</a>
+        <a href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip">Library sources &amp; dependencies</a>
+        <a href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-ios-unsigned.zip">iOS developer ZIP · unsigned · requires signing and provisioning</a>
+        <p>Start with BUILD.md in the source archive. SkyDrive is based on CrossDesk under GPLv3. The libraries include their own license notices.</p>
+      </details>
+    </section>
+
+    <section class="wrap section" id="install-demo">
+      <div>
+        <p class="eyebrow">Interactive preview</p>
+        <h2>Try it <em>first.</em></h2>
+        <p>Move the pointer, type a note and try the microphone switch without connecting to a real Mac.</p>
+        <button class="primary" data-open="demo"><svg><use href="#play"/></svg>Try the controls</button>
+      </div>
+      <div class="install-box">
         <div class="install-head"><img src="assets/mark.svg" width="46" height="40" alt=""><strong>SkyDrive Demo</strong></div>
         <p>Try the controls offline on any supported device. The web demo simulates a session without connecting to a Mac or recording audio.</p>
         <button id="install-now" class="primary" hidden><svg><use href="#save"/></svg>Install demo</button>
@@ -149,10 +198,6 @@
           <button data-os="ios">iPhone &amp; iPad</button><button data-os="android">Android</button><button data-os="desktop">Computer</button>
         </div>
         <p id="how-install" aria-live="polite">Open in Safari, choose Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.</p>
-        <div class="handoff">
-          <img src="assets/get-demo.png" width="104" height="104" alt="QR code to open this demo on your phone">
-          <div><strong>Open on another device</strong><br><a href="https://skydrive.somehow.dev/#install">skydrive.somehow.dev</a><button id="copy-url">Copy link</button></div>
-        </div>
       </div>
     </section>
 
@@ -237,7 +282,7 @@
       <div>
         <details id="compatibility">
           <summary>Which devices can I use?</summary>
-          <p>For a real session, pair an Apple Silicon Mac running macOS 14 or later with an ARM64 Android phone running Android 8 or later. The Mac host currently requires a local build. Developers can also sign the iOS build for iPhone or iPad running version 16 or later. Anyone can try the web demo.</p>
+          <p>For a real session, pair an Apple Silicon Mac running macOS 14 or later with an ARM64 Android phone running Android 8 or later. The current Mac preview is ad hoc signed and may be blocked by macOS. Developers can also sign the iOS build for iPhone or iPad running version 16 or later. Anyone can try the web demo.</p>
         </details>
         <details>
           <summary>Do both devices need the same Wi-Fi?</summary>
@@ -270,7 +315,7 @@
       <div>
         <p class="eyebrow"><svg aria-hidden="true"><use href="#wave"/></svg>Mac &amp; iOS</p>
         <h2 id="waitlist-title">Join the <em>waitlist.</em></h2>
-        <p>Register your interest in a ready-to-install Mac host or the iPhone and iPad app.</p>
+        <p>Register your interest in the notarized Mac app or the iPhone and iPad app.</p>
       </div>
       <div class="signup">
         <form id="signup" method="post" aria-label="SkyDrive waitlist">

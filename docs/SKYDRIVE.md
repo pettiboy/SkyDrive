@@ -1,6 +1,8 @@
 # SkyDrive on Mac, Android and iOS
 
-Use a matching private build on the Mac and phone. The new approval exchange requires both ends. Public CrossDesk clients and earlier SkyDrive builds cannot pair with this Mac build.
+Use the Mac and Android builds from the [same SkyDrive release](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12). Both devices must support the pairing approval step. Public CrossDesk clients and earlier SkyDrive builds cannot pair with this Mac build.
+
+The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Keep your security settings in place if that happens. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
 
 ## First connection
 
@@ -37,11 +39,11 @@ python3 -B -m unittest discover -s apps/ios/tests -p '*_test.py'
 python3 apps/android/test/run_native.py
 ```
 
-Before distribution, verify on dedicated hardware with an approved test account. Test camera scanning, permission denial and recovery, one-time approval, trusted return over cellular, revocation, view-only control blocking, live audio and input restoration, sleep and reconnect, and Skydive launch and voice input. Exercise driver installation and restart only during an approved maintenance window. Sign both mobile releases and sign and notarize the Mac distribution with the appropriate identities. Review the inherited license and source delivery requirements before distributing.
+Before a stable release, verify on dedicated hardware with an approved test account. Test camera scanning, permission denial and recovery, one-time approval, trusted return over cellular, revocation, view-only control blocking, live audio and input restoration, sleep and reconnect, and Skydive launch and voice input. Exercise driver installation and restart only during an approved maintenance window. Sign both mobile releases and sign and notarize the Mac distribution with the appropriate identities. Review the inherited license and source delivery requirements before distributing.
 
 ## Source for Mac and Android downloads
 
-For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. A separate source archive linked beside the binaries can keep the development repository private. A private link that recipients cannot open, or an unmodified upstream checkout, cannot serve that purpose.
+For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
 
 Build from a clean, recorded commit and capture the exact dependency revisions. For this fork, prepare the following material for each release.
 

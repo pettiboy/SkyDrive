@@ -4,11 +4,11 @@
 
 Leave a document open on your Mac. Pick up your phone, put the cursor where you left off, and dictate the next paragraph into the same app. SkyDrive streams the desktop and its sound to your phone. When you turn on the mic, your voice travels back.
 
-[Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive.somehow.dev/) · [Join the waitlist](https://skydrive.somehow.dev/#waitlist) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
+[Download both apps](https://skydrive.somehow.dev/#install) · [Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive.somehow.dev/) · [Join the waitlist](https://skydrive.somehow.dev/#waitlist) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
 
 [![The SkyDrive demo shows dictation from a phone in London reaching a Mac in Bengaluru](landing/preview.jpg)](https://skydrive.somehow.dev/)
 
-> **Early access.** The [web demo](https://skydrive.somehow.dev/#install-demo) is available now. A signed Android APK, unsigned iOS developer archive, matching source and checksums have been prepared locally. A real session needs the matching Mac host. Build it locally until a signed installer is available. Testing on physical devices is still pending.
+> **Early access.** [Download for Mac](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip) and [download the signed Android APK](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk). The Apple silicon preview is ad hoc signed and unnotarized. Its microphone installer is unsigned. macOS may block either one. [Release notes, source and checksums](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) include an unsigned iOS developer build. End-to-end verification of this release on physical devices is pending.
 
 ## See the connection
 
@@ -45,11 +45,11 @@ The first driver installation may require an audio restart. You can postpone it 
 | Pairing | [Shared verification code](libs/skydrive) · [Offline tests](scripts/test_skydrive.sh) |
 | Landing page | [Static site](landing/index.html) · [Preview instructions](landing/README.md) |
 
-The [private verification guide](docs/SKYDRIVE.md#private-verification) covers build checks and the device tests needed before distribution. The app identifiers, stored pairing keys, and protocol labels remain stable across the rename so existing installations can retain their settings.
+The [verification guide](docs/SKYDRIVE.md#private-verification) covers build checks and the device tests needed before a stable release. The app identifiers, stored pairing keys, and protocol labels remain stable across the rename so existing installations can retain their settings.
 
 ## Credits and license
 
-SkyDrive is a private fork of [CrossDesk](https://github.com/kunkundi/crossdesk). Its remote desktop engine and virtual microphone come from that project. The driver keeps the name **CrossDesk Microphone** in macOS.
+SkyDrive is a fork of [CrossDesk](https://github.com/kunkundi/crossdesk). Its remote desktop engine and virtual microphone come from that project. The driver keeps the name **CrossDesk Microphone** in macOS.
 
 [Upstream documentation and acknowledgements](README_CROSSDESK.md) · [GPL-3.0-only](LICENSE) · [Artwork and fonts](landing/README.md#assets)
 

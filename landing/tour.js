@@ -131,7 +131,6 @@ const standalone = matchMedia("(display-mode: standalone)").matches || navigator
 function installed() {
   installNow.hidden = true;
   installResult.textContent = "SkyDrive Demo is installed on this device.";
-  document.querySelector(".platforms").textContent = "Share demo";
 }
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();

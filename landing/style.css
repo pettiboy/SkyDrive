@@ -192,6 +192,10 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
   .primary { height: 53px; padding-inline: 20px; font-size: 15px; }
   .section { grid-template-columns: 47% 48%; gap: 5%; }
 }
+@media (max-width: 1024px) {
+  .test-drive, .platforms { padding-inline: 10px; }
+  .nav-links { gap: 18px; }
+}
 @media (max-width: 940px) {
   .primary { height: 50px; padding: 0 16px; gap: 8px; font-size: 14px; }
 
@@ -200,7 +204,7 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
   .section h2 { font-size: clamp(34px,4.7vw,40px); }
   .section p:not(.eyebrow) { font-size: 15px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   nav { height: 64px; gap: 12px; }
   .brand { font-size: 22px; gap: 7px; }
   .nav-actions { margin-left: auto; }
@@ -212,6 +216,8 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
   #menu span { height: 2px; width: 22px; background: currentColor; transition: transform .18s; }
   #menu[aria-expanded=true] span:first-child { transform: translateY(4px) rotate(45deg); }
   #menu[aria-expanded=true] span:last-child { transform: translateY(-4px) rotate(-45deg); }
+}
+@media (max-width: 760px) {
   .primary { padding: 0 20px; font-size: 15px; height: 53px; }
 
 

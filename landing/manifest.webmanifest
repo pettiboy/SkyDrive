@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "SkyDrive · Interactive demo",
+  "short_name": "SkyDrive Demo",
+  "description": "Explore a simulated Mac, try remote controls and see how your voice travels back.",
+  "start_url": "/?demo=1",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#fcfaf3",
+  "background_color": "#fcfaf3",
+  "icons": [
+    {"src": "/assets/sky-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/assets/sky-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/assets/sky-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,10 +1,14 @@
 # SkyDrive landing page
 
-[Open the live demo](https://skydrive0.web.app/) or open [index.html](index.html) locally. The page loads its artwork, fonts and scripts from the same directory and needs no backend.
+[Open the live demo](https://skydrive.somehow.dev/) or serve this folder over localhost. A local file preview supports the walkthrough. Use HTTPS or localhost for installation and offline testing.
 
-[![SkyDrive showing the Mac desktop with the phone microphone off](preview.jpg)](https://skydrive0.web.app/)
+[![Simulated voice returning from London to a Mac in Bengaluru](preview.jpg)](https://skydrive.somehow.dev/)
 
 ## Try the remote
+
+The autoplay tour runs through screen streaming, touch control and dictation. Choosing a chapter jumps to it. Reduced motion starts paused. The timeline stops when the tour goes off screen, the tab is hidden or the controls dialog is open.
+
+The web app caches only the demo shell, local fonts and artwork. Downloads and the signup form submission require a connection. Update the cache version in `sw.js` and review its asset list when changing the demo. The QR code opens the public download section. It never contains a Mac pairing credential.
 
 Tap the desktop to place the pointer. Switch from **Touch** to **Trackpad** and drag for smaller movements. **Keyboard** opens a scratch note. **More** lets you toggle Mac audio or end the simulated session. Try **Reconnect** to see the microphone start muted.
 
@@ -12,11 +16,17 @@ The demo never contacts a Mac, records audio or requests device access. Closing,
 
 ## Waitlist
 
-[Join the waitlist](https://skydrive0.web.app/#waitlist) records an email and a Firestore server timestamp in the default database’s `skyDriveWaitlist` collection. Each signup uses a random UUID. Addresses never appear in document paths. Repeated signups can create separate entries. The form sends no messages and has no public lookup feature.
+[Join the waitlist](https://skydrive.somehow.dev/#waitlist) records an email and a Firestore server timestamp in the default database’s `skyDriveWaitlist` collection. Each signup uses a random UUID. Addresses never appear in document paths. Repeated signups can create separate entries. The form sends no messages and has no public lookup feature.
 
 [waitlist.rules](waitlist.rules) is a fragment for the existing shared Firestore rules. Keep it inside the database documents block. Never deploy this fragment as a complete replacement. Review the latest live rules for overlapping grants before merging any change. Hosting deployments exclude the rules and never update Firestore.
 
 For a smoke test, use a unique address at `example.invalid`, check that the form reports success, and verify the two fields with administrator access. Anonymous get, list, update and delete requests must return 403. Reject malformed addresses and extra fields. Delete only the test entry and confirm it is gone.
+
+## Native downloads
+
+The Firebase Hosting target serves the web demo only. Keep release files separate. The four reviewed artifacts are pinned in [downloads.sha256](downloads.sha256). Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
+
+Android version 1.7.12 (13) uses the release certificate with SHA-256 fingerprint `0924970d459a679033cc5da5a1b011d72887ba6b5849145c6334ce28bf9a6607`. Verify future APKs with Android SDK apksigner. Keep credentials outside the repository and staging folder. The iOS developer ZIP is unsigned. The Mac host awaits distribution signing and notarization.
 
 ## Publish the site
 

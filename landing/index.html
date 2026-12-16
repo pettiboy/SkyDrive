@@ -5,16 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfaf3">
   <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex,nofollow">
-  <link rel="canonical" href="https://skydrive0.web.app/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/sky-180.png">
+  <link rel="canonical" href="https://skydrive.somehow.dev/">
   <meta property="og:title" content="SkyDrive — Your Mac, anywhere">
   <meta property="og:description" content="Control your Mac from your phone and use your phone as its microphone. Try the interactive demo.">
-  <meta property="og:image" content="https://skydrive0.web.app/preview.jpg">
+  <meta property="og:image" content="https://skydrive.somehow.dev/preview.jpg">
   <meta name="description" content="SkyDrive brings your Mac’s screen to your iPhone or Android phone and sends your voice back to Mac apps.">
   <title>SkyDrive — Your Mac, anywhere</title>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tour.css">
   <script defer src="site.js"></script>
+  <script defer src="tour.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,56 +39,119 @@
     <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="M10 8v8l6-4z"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="phone" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2.7"/><path d="M11 19h2"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="resume" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
   </svg>
   <header id="top">
     <nav class="wrap" aria-label="Main">
       <a href="#top" class="brand"><img src="assets/mark.svg" width="42" height="32" alt="">SkyDrive</a>
       <div class="nav-links" id="nav-links">
-        <a href="#features">Features</a>
-        <a href="#setup">How it works</a>
+        <a href="#tour">How it works</a>
+        <a href="#setup">Pairing</a>
+        <a href="#install">Install</a>
         <a href="#faq">FAQ</a>
       </div>
-      <a class="platforms" href="#compatibility"><svg aria-hidden="true"><use href="#apple"/></svg><svg aria-hidden="true"><use href="#android"/></svg>Private preview</a>
+      <a class="platforms" href="#install-demo"><svg><use href="#save"/></svg>Install demo</a>
       <button type="button" id="menu" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation"><span></span><span></span></button>
     </nav>
   </header>
 
   <main>
     <section class="hero" aria-labelledby="headline">
-      <div class="wrap hero-inner">
-        <div class="intro">
-          <p class="eyebrow"><svg><use href="#wave"/></svg> Remote desktop for Mac</p>
-          <h1 id="headline">Your Mac,<br><em>anywhere.</em></h1>
-          <p class="lead">Control your Mac from your iPhone or Android phone. See your desktop, type, and use your phone as a microphone.</p>
-          <div class="actions">
-            <a class="primary" href="#waitlist">Join the waitlist<svg><use href="#arrow"/></svg></a>
-            <button class="secondary" data-open="demo"><svg><use href="#play"/></svg>Try the demo</button>
-          </div>
+      <div class="wrap intro">
+        <h1 id="headline">Your Mac, <em>anywhere.</em></h1>
+        <p class="lead">Your Mac can be at home while you’re across the world. Control its screen and use your phone as its microphone.</p>
+        <div class="actions">
+          <button class="primary" data-open="demo"><svg><use href="#play"/></svg>Try the controls</button>
+          <a class="secondary" href="#install">Get SkyDrive<svg><use href="#arrow"/></svg></a>
         </div>
-        <div class="scene">
-          <div class="device">
-            <div class="buttons"></div>
-            <div class="glass">
-              <div class="desktop" aria-hidden="true">
-                <div class="menubar">
-                  <svg><use href="#apple"/></svg><b>Finder</b> File <span>Edit</span> View <span>Go</span> Window <span>Help</span>
-                  <svg class="battery" viewBox="0 0 24 12"><rect x="1" y="1" width="19" height="10" rx="2"/><path stroke-width="6" d="M6 6h9"/><path d="M23 5v2"/></svg>
-                  <svg viewBox="0 0 24 24"><path stroke-width="2.6" d="M2 8Q12-.5 22 8M6 12q6-5 12 0m-8 4q2-2 4 0m-2 3v.5"/></svg>
-                  <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-                  <span>Tue Dec 15</span> 9:41 AM
+      </div>
+      <div id="tour" class="wrap" role="group" aria-label="Animated example of a remote session" data-step="0">
+        <div class="landscape">
+          <div class="home">
+            <div class="place"><svg><use href="#pin"/></svg>Mac in Bengaluru <span>Wi-Fi</span></div>
+            <div class="laptop" aria-hidden="true"><div class="lid"></div><div class="base"></div></div>
+          </div>
+          <div class="signals" aria-hidden="true">
+            <div class="stream"><span>Screen</span><i></i></div>
+            <div class="return"><i></i><span>Voice</span></div>
+          </div>
+          <div class="away">
+            <div class="place"><svg><use href="#pin"/></svg>Phone in London <span>5G</span></div>
+            <div class="scene">
+              <div class="device">
+                <div class="buttons"></div>
+                <div class="glass">
+                  <div class="desktop" aria-hidden="true">
+                    <div class="menubar">
+                      <svg><use href="#apple"/></svg><b>Finder</b> File <span>Edit</span> View <span>Go</span> Window <span>Help</span>
+                      <svg class="battery" viewBox="0 0 24 12"><rect x="1" y="1" width="19" height="10" rx="2"/><path stroke-width="6" d="M6 6h9"/><path d="M23 5v2"/></svg>
+                      <svg viewBox="0 0 24 24"><path stroke-width="2.6" d="M2 8Q12-.5 22 8M6 12q6-5 12 0m-8 4q2-2 4 0m-2 3v.5"/></svg>
+                      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                      <span>Tue Dec 15</span> 9:41 AM
+                    </div>
+                    <svg class="pointer" viewBox="0 0 32 36"><path fill="#111522" stroke="white" stroke-width="2" d="M3 2 26 19 16 20 21 30 15 33 10 22 3 29Z"/></svg>
+                    <div class="dock"><img src="assets/dock.svg" alt="" width="478" height="36"></div>
+                  </div>
+                  <span class="island"></span>
+                  <button class="launch" data-open="demo" aria-label="Explore the simulated Mac desktop on the phone"></button>
                 </div>
-                <svg class="pointer" viewBox="0 0 32 36"><path fill="#111522" stroke="white" stroke-width="2" d="M3 2 26 19 16 20 21 30 15 33 10 22 3 29Z"/></svg>
-                <div class="dock"><img src="assets/dock.svg" alt="" width="478" height="36"></div>
               </div>
-              <span class="island"></span>
-              <button class="launch" data-open="demo" aria-label="Explore the simulated Mac desktop on the phone"></button>
+              <button type="button" class="mic-pill" aria-pressed="false" title="Show how your voice reaches your Mac">
+                <span class="mic-icon"><svg><use href="#muted"/></svg></span>
+                <span class="waveform" aria-hidden="true"></span>
+                <span class="mic-label">Mic off</span>
+              </button>
+            </div>
+            <div class="speech" aria-hidden="true">
+              <svg class="speaker" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="24" fill="#ffdfaa"/>
+                <path fill="#cc632c" d="M8 43Q13 31 23 30L30 32Q37 34 40 42Q24 54 8 43Z"/>
+                <path fill="#b65f38" d="M19 22V34Q24 40 29 33L28 23Z"/>
+                <path fill="#e99559" d="M32 17Q31 8 21 10Q11 12 15 25Q18 33 25 31Q31 30 31 26L34 24Z"/>
+                <path fill="#18253d" d="M19 25Q11 26 10 17Q6 13 12 10Q14 4 20 7Q29 3 33 10Q39 16 27 16L22 14L20 21Q15 18 16 22Z"/>
+                <circle cx="27" cy="20" r="1.3" fill="#18253d"/><ellipse class="mouth" cx="29" cy="26" rx="1.8" ry="1.5" fill="#602d33"/>
+                <path d="M37 20q3 3 0 6m3-9q6 6 0 12" stroke="#244fee" stroke-width="2"/>
+              </svg>
+              <span>“<span class="words"></span>”</span>
             </div>
           </div>
-          <button type="button" class="mic-pill" aria-pressed="false" title="Unmute simulated microphone">
-            <span class="mic-icon"><svg><use href="#muted"/></svg></span>
-            <span class="waveform" aria-hidden="true"></span>
-            <span class="mic-label">Mic off</span>
-          </button>
+        </div>
+        <div class="player">
+          <div class="chapters">
+            <button id="playback" aria-label="Pause walkthrough"><svg><use href="#pause"/></svg></button>
+            <button data-chapter="0" aria-pressed="true"><svg><use href="#monitor"/></svg>Screen</button>
+            <button data-chapter="1" aria-pressed="false"><svg><use href="#cursor"/></svg>Control</button>
+            <button data-chapter="2" aria-pressed="false"><svg><use href="#mic"/></svg>Voice</button>
+            <button id="restart" aria-label="Replay walkthrough"><svg><use href="#replay"/></svg></button>
+          </div>
+          <p id="caption">Your Mac stays awake at home. Its screen streams to your phone over mobile data.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="wrap section">
+      <div>
+        <p class="eyebrow">Early access · 1.7.12</p>
+        <h2>Get <em>SkyDrive.</em></h2>
+        <p>Save the interactive web demo to your phone or computer. On another device, scan the QR code to open this page.</p>
+        <p class="native-info">For a real connection you’ll need SkyDrive on your Mac and phone. <a href="#waitlist">Join the waitlist</a> for the native preview.</p>
+      </div>
+      <div id="install-demo" class="install-box">
+        <div class="install-head"><img src="assets/mark.svg" width="46" height="40" alt=""><strong>SkyDrive Demo</strong></div>
+        <p>Try the controls offline on any supported device. The web demo simulates a session without connecting to a Mac or recording audio.</p>
+        <button id="install-now" class="primary" hidden><svg><use href="#save"/></svg>Install demo</button>
+        <p id="install-result" role="status"></p>
+        <div class="platform-choice" role="group" aria-label="Installation instructions">
+          <button data-os="ios">iPhone &amp; iPad</button><button data-os="android">Android</button><button data-os="desktop">Computer</button>
+        </div>
+        <p id="how-install" aria-live="polite">Open in Safari, choose Share, then Add to Home Screen. Enable Open as Web App if shown and tap Add.</p>
+        <div class="handoff">
+          <img src="assets/get-demo.png" width="104" height="104" alt="QR code to open this demo on your phone">
+          <div><strong>Open on another device</strong><br><a href="https://skydrive.somehow.dev/#install">skydrive.somehow.dev</a><button id="copy-url">Copy link</button></div>
         </div>
       </div>
     </section>
@@ -107,7 +173,7 @@
 
     <section id="setup" class="wrap section">
       <div class="setup-copy">
-        <p class="eyebrow">How it works</p>
+        <p class="eyebrow">First connection</p>
         <h2>Pair with <em>one scan.</em></h2>
         <div id="steps">
           <details name="setup" open>
@@ -171,11 +237,11 @@
       <div>
         <details id="compatibility">
           <summary>Which devices can I use?</summary>
-          <p>SkyDrive is in private preview. You’ll need matching builds for a Mac running macOS 14 or later and a phone or tablet running iOS or iPadOS 16 or later, or Android 8 or later on ARM64. The browser demo works without installing anything.</p>
+          <p>For a real session, pair an Apple Silicon Mac running macOS 14 or later with an ARM64 Android phone running Android 8 or later. The Mac host currently requires a local build. Developers can also sign the iOS build for iPhone or iPad running version 16 or later. Anyone can try the web demo.</p>
         </details>
         <details>
-          <summary>Can I connect away from home?</summary>
-          <p>Yes. Pair and trust your phone before you leave. Keep your Mac awake, online and running SkyDrive. Try Reconnect over mobile data while you’re still nearby.</p>
+          <summary>Do both devices need the same Wi-Fi?</summary>
+          <p>No. Each device needs an internet connection. Pair and trust your phone before you leave. Keep your Mac awake, online and running SkyDrive. Try Reconnect over mobile data while you’re still nearby.</p>
         </details>
         <details>
           <summary>Can I talk to Skydive on my Mac?</summary>
@@ -202,9 +268,9 @@
 
     <section id="waitlist" class="wrap section" aria-labelledby="waitlist-title">
       <div>
-        <p class="eyebrow"><svg aria-hidden="true"><use href="#wave"/></svg>Private preview</p>
+        <p class="eyebrow"><svg aria-hidden="true"><use href="#wave"/></svg>Mac &amp; iOS</p>
         <h2 id="waitlist-title">Join the <em>waitlist.</em></h2>
-        <p>SkyDrive is in testing for Mac, Android, iPhone and iPad. Sign up to register your interest in early access.</p>
+        <p>Register your interest in a ready-to-install Mac host or the iPhone and iPad app.</p>
       </div>
       <div class="signup">
         <form id="signup" method="post" aria-label="SkyDrive waitlist">

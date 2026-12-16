@@ -63,11 +63,6 @@ const ended = demo.querySelector("#ended");
 const reconnect = demo.querySelector("#reconnect");
 const pressed = button => button.getAttribute("aria-pressed") === "true";
 
-document.querySelector(".platforms").addEventListener("click", () => {
-  document.querySelector("#compatibility").open = true;
-});
-
-heroMic.addEventListener("click", () => setMicrophone(heroMic, !pressed(heroMic)));
 demoMic.addEventListener("click", () => {
   setMicrophone(demoMic, !pressed(demoMic));
   statusLine.textContent = pressed(demoMic) ? "Simulated mic live · Tap again to mute" : "Connected · Mic off";

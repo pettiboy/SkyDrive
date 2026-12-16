@@ -4,11 +4,15 @@
 
 Leave a document open on your Mac. Pick up your phone, put the cursor where you left off, and dictate the next paragraph into the same app. SkyDrive streams the desktop and its sound to your phone. When you turn on the mic, your voice travels back.
 
-[Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive0.web.app/) · [Join the waitlist](https://skydrive0.web.app/#waitlist) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
+[Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive.somehow.dev/) · [Join the waitlist](https://skydrive.somehow.dev/#waitlist) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
 
-[![SkyDrive showing a Mac desktop on a phone, with the microphone off](landing/preview.jpg)](https://skydrive0.web.app/)
+[![The SkyDrive demo shows dictation from a phone in London reaching a Mac in Bengaluru](landing/preview.jpg)](https://skydrive.somehow.dev/)
 
-> **Private preview.** Use matching SkyDrive builds on both devices. Public CrossDesk downloads use a different pairing flow. Release signing and end-to-end testing on physical devices are still pending.
+> **Early access.** The [web demo](https://skydrive.somehow.dev/#install-demo) is available now. A signed Android APK, unsigned iOS developer archive, matching source and checksums have been prepared locally. A real session needs the matching Mac host. Build it locally until a signed installer is available. Testing on physical devices is still pending.
+
+## See the connection
+
+[Watch the demo](https://skydrive.somehow.dev/#tour) follow a desktop from Bengaluru to London. Tap **Control** to open Notes on both screens. Choose **Voice** to see a spoken sentence travel back to the Mac. Pause at any step or use **Try the controls** to explore a simulated session. [Install the web demo](https://skydrive.somehow.dev/#install-demo) for offline use.
 
 ## Pair your phone with one scan
 

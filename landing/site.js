@@ -44,87 +44,136 @@ const statusLine = document.querySelector("#status");
 function setMicrophone(button, on) {
   button.setAttribute("aria-pressed", String(on));
   button.querySelector("use").setAttribute("href", on ? "#mic" : "#muted");
-  button.querySelector("span:last-child").textContent = on ? "Mic on" : "Mic off";
+  button.querySelector("span:last-child").textContent = on ? "Mic live" : "Mic off";
   button.title = on ? "Mute simulated microphone" : "Unmute simulated microphone";
-  if (button === demoMic) {
-    renderSession();
-  }
 }
-[heroMic, demoMic].forEach(button => button.addEventListener("click", () => {
-  setMicrophone(button, button.getAttribute("aria-pressed") !== "true");
-}));
 
 const demo = document.querySelector("#demo");
-const screenArea = demo.querySelector(".demo-screen");
 const desktop = document.querySelector(".device .desktop").cloneNode(true);
 const pointer = desktop.querySelector(".pointer");
-screenArea.prepend(desktop);
-desktop.addEventListener("click", event => {
-  const rect = desktop.getBoundingClientRect();
-  pointer.style.left = Math.min(97, 100 * (event.clientX - rect.left) / rect.width) + "%";
-  pointer.style.top = Math.min(93, 100 * (event.clientY - rect.top) / rect.height) + "%";
-});
-
-const skydive = demo.querySelector("#demo-skydive");
-const voice = demo.querySelector("#demo-voice");
-const escapeTwice = demo.querySelector("#demo-esc");
-const banner = demo.querySelector("#demo-session");
+demo.querySelector(".demo-screen").prepend(desktop);
+const toolbar = demo.querySelector(".demo-bar");
+const keyboard = demo.querySelector("#keyboard");
+const note = demo.querySelector("#note");
+const more = demo.querySelector("#more");
+const options = demo.querySelector("#options");
+const sound = demo.querySelector("#sound");
+const mode = demo.querySelector("#mode");
+const ended = demo.querySelector("#ended");
+const reconnect = demo.querySelector("#reconnect");
 const pressed = button => button.getAttribute("aria-pressed") === "true";
 
-function renderSession() {
-  const open = pressed(skydive);
-  const sharing = pressed(demoMic);
-  voice.disabled = escapeTwice.disabled = banner.hidden = !open;
-  if (!open) voice.setAttribute("aria-pressed", "false");
-  banner.textContent = !pressed(voice) ? "Skydive · Text" :
-    sharing ? "Skydive · Voice ready" : "Skydive · Mic off";
-  statusLine.textContent = !sharing ? "Simulated microphone is off." :
-    pressed(voice) ? "Simulated voice input from your phone." :
-    "Mic on · Simulated input to CrossDesk Microphone.";
-}
-for (const button of [skydive, voice, escapeTwice]) {
-  button.addEventListener("click", () => {
-    const target = button === escapeTwice ? skydive : button;
-    target.setAttribute("aria-pressed", String(button !== escapeTwice && !pressed(target)));
-    renderSession();
-  });
+document.querySelector(".platforms").addEventListener("click", () => {
+  document.querySelector("#compatibility").open = true;
+});
+
+heroMic.addEventListener("click", () => setMicrophone(heroMic, !pressed(heroMic)));
+demoMic.addEventListener("click", () => {
+  setMicrophone(demoMic, !pressed(demoMic));
+  statusLine.textContent = pressed(demoMic) ? "Simulated mic live · Tap again to mute" : "Connected · Mic off";
+});
+
+function showKeyboard(open) {
+  note.parentElement.hidden = !open;
+  keyboard.setAttribute("aria-expanded", String(open));
+  if (open) note.focus();
 }
 
-const note = demo.querySelector(".note");
-const noteText = demo.querySelector("#note");
-const notesButton = demo.querySelector("#notes");
-function setNote(open) {
-  note.hidden = !open;
-  notesButton.setAttribute("aria-expanded", String(open));
-  notesButton.textContent = open ? "Close Notes" : "Open Notes";
-  if (open) noteText.focus();
+function showOptions(open) {
+  options.hidden = !open;
+  more.setAttribute("aria-expanded", String(open));
 }
-notesButton.addEventListener("click", () => setNote(note.hidden));
+
+function setSound(on) {
+  sound.setAttribute("aria-pressed", String(on));
+  sound.textContent = on ? "Mac audio on" : "Mac audio off";
+}
+
+keyboard.addEventListener("click", () => {
+  showOptions(false);
+  showKeyboard(note.parentElement.hidden);
+});
 demo.querySelector(".note-close").addEventListener("click", () => {
-  setNote(false);
-  notesButton.focus();
+  showKeyboard(false);
+  keyboard.focus();
 });
-function resetDemo() {
-  noteText.value = "";
-  setNote(false);
-  skydive.setAttribute("aria-pressed", "false");
-  setMicrophone(demoMic, false);
-  pointer.style.removeProperty("left");
-  pointer.style.removeProperty("top");
-}
-demo.addEventListener("close", resetDemo);
-demo.querySelector("#reset").addEventListener("click", resetDemo);
+more.addEventListener("click", () => {
+  showKeyboard(false);
+  showOptions(options.hidden);
+});
+sound.addEventListener("click", () => {
+  setSound(!pressed(sound));
+  statusLine.textContent = "Simulated " + sound.textContent;
+});
 
-document.querySelectorAll("[data-open]").forEach(trigger => {
-  const dialog = document.getElementById(trigger.dataset.open);
-  trigger.setAttribute("aria-haspopup", "dialog");
-  trigger.addEventListener("click", () => dialog.showModal());
+function setTrackpad(on) {
+  mode.setAttribute("aria-pressed", String(on));
+  mode.textContent = on ? "Trackpad" : "Touch";
+  mode.title = on ? "Switch to touch" : "Switch to trackpad";
+}
+
+mode.addEventListener("click", () => {
+  setTrackpad(!pressed(mode));
+  statusLine.textContent = pressed(mode) ? "Drag across the desktop to steer the pointer." : "Tap anywhere on the desktop.";
 });
-document.querySelectorAll("dialog").forEach(dialog => {
-  dialog.addEventListener("click", event => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+
+let drag;
+function movePointer(event) {
+  if (!drag || drag.id !== event.pointerId) return;
+  const rect = desktop.getBoundingClientRect();
+  const x = (event.clientX - rect.left + drag.dx) / rect.width;
+  const y = (event.clientY - rect.top + drag.dy) / rect.height;
+  pointer.style.left = Math.max(0, Math.min(97, 100 * x)) + "%";
+  pointer.style.top = Math.max(0, Math.min(93, 100 * y)) + "%";
+}
+desktop.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  showOptions(false);
+  desktop.setPointerCapture(event.pointerId);
+  const rect = pointer.getBoundingClientRect();
+  drag = {
+    id: event.pointerId,
+    dx: pressed(mode) ? rect.left - event.clientX : 0,
+    dy: pressed(mode) ? rect.top - event.clientY : 0
+  };
+  movePointer(event);
+});
+desktop.addEventListener("pointermove", movePointer);
+desktop.addEventListener("lostpointercapture", () => { drag = null; });
+desktop.addEventListener("dragstart", event => event.preventDefault());
+
+function resetSession(connected = true) {
+  setMicrophone(demoMic, false);
+  showOptions(false);
+  showKeyboard(false);
+  setTrackpad(false);
+  setSound(true);
+  note.value = "";
+  pointer.removeAttribute("style");
+  ended.hidden = connected;
+  toolbar.hidden = !connected;
+  statusLine.textContent = connected ? "Connected · Mic off" : "Disconnected · Mic off";
+}
+
+demo.querySelector("#disconnect").addEventListener("click", () => {
+  resetSession(false);
+  reconnect.focus();
+});
+reconnect.addEventListener("click", () => {
+  resetSession();
+  demoMic.focus();
+});
+demo.querySelector("#reset").addEventListener("click", () => resetSession());
+document.querySelectorAll('[data-open="demo"]').forEach(button => {
+  button.addEventListener("click", () => {
+    resetSession();
+    demo.showModal();
   });
+});
+demo.addEventListener("close", () => resetSession());
+demo.addEventListener("click", event => {
+  if (event.target !== demo) return;
+  const rect = demo.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right ||
+      event.clientY < rect.top || event.clientY > rect.bottom) demo.close();
 });

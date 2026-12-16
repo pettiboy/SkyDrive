@@ -1,14 +1,26 @@
-# SkyDrive for Mac and mobile
+# SkyDrive landing page
 
-![SkyDrive landing page with the Mac desktop on a phone](preview.jpg)
+[Open the live demo](https://skydrive0.web.app/) or open [index.html](index.html) locally. The page loads its artwork, fonts and scripts from the same directory and needs no backend.
 
-Open [index.html](index.html) locally in a browser. The page runs directly from disk without a build, a backend, or a public deployment. To preview it through a local HTTP server, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory landing` from the repository root.
+[![SkyDrive showing the Mac desktop with the phone microphone off](preview.jpg)](https://skydrive0.web.app/)
 
-## What the demo does
+## Try the remote
 
-Tap Mic, Skydive and Voice in order to simulate voice input. Esc ×2 closes the simulated Skydive session and leaves the mic toggle independent. You can also move the pointer and type in Notes. Reset or close the dialog to discard the note. The page never requests microphone permissions or connects to a real Mac. It loads all fonts, scripts and images locally.
+Tap the desktop to place the pointer. Switch from **Touch** to **Trackpad** and drag for smaller movements. **Keyboard** opens a scratch note. **More** lets you toggle Mac audio or end the simulated session. Try **Reconnect** to see the microphone start muted.
 
-The download dialog links to the original [CrossDesk releases](https://github.com/kunkundi/crossdesk/releases) and [iOS app](https://apps.apple.com/app/id6828859211). The Mac and Android links pin v1.7.12. Check the filenames, release tag and displayed version together when updating them. For actual sessions, follow the [microphone guide](../docs/USER_GUIDE_EN.md#microphone-forwarding). Skydive compatibility needs a live device test.
+The demo never contacts a Mac, records audio or requests device access. Closing, resetting or ending the session clears the note. For the real apps, follow the [private setup guide](../docs/SKYDRIVE.md).
+
+## Publish the site
+
+The Firebase project named **personal-projects** has the ID `personal-projects-e8a07`. The Hosting target in this directory maps only to `skydrive0`. From the repository root, run the following commands when a release is approved.
+
+```sh
+cd landing
+./prepare.sh
+firebase deploy --project personal-projects-e8a07 --only hosting:skydrive0 --non-interactive
+```
+
+The preparation script rebuilds `landing/dist` from an explicit list of public files. Check the desktop and mobile layout, exercise the demo and refresh `preview.jpg` after visual changes. The same image appears in the project README and link previews.
 
 ## Assets
 

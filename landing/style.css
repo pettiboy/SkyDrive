@@ -35,13 +35,13 @@ svg { width: 1.35em; height: 1.35em; display: block; flex: none; fill: none; str
 .wrap { width: min(88%,1240px); margin-inline: auto; }
 header, .hero { background: var(--paper); }
 header { position: relative; z-index: 2; }
-nav, .nav-links, .github, .brand, .actions, .primary, .secondary, .eyebrow, .mic-pill, .demo-controls, footer .wrap, footer a { display: flex; align-items: center; }
+nav, .nav-links, .platforms, .brand, .actions, .primary, .secondary, .eyebrow, .mic-pill, .demo-controls, footer .wrap, footer a { display: flex; align-items: center; }
 nav { height: clamp(84px,7vw,108px); justify-content: space-between; font-size: 15px; font-weight: 700; }
 .brand { font-size: 26px; font-weight: 800; letter-spacing: -.058em; line-height: 1; gap: 10px; }
 .brand img { width: 1.52em; height: auto; }
 .nav-links { gap: clamp(28px,3.1vw,56px); transform: translateX(-8%); }
-.github { border-radius: 99px; gap: 9px; padding: 10px 18px; border: 1px solid #bfc3c5; }
-.github svg:last-child, footer a:not(.brand) svg { width: 16px; height: 16px; }
+.platforms { border-radius: 99px; gap: 9px; padding: 10px 18px; border: 1px solid #bfc3c5; }
+.platforms svg:last-child, footer a:not(.brand) svg { width: 16px; height: 16px; }
 #menu { display: none; }
 
 /* The landscape fills the lower edge without stretching the device. */
@@ -117,9 +117,8 @@ h1 em { display: inline-block; margin-left: .03em; }
 .waveform { height: 5.8cqw; display: flex; align-items: center; gap: .36cqw; }
 .waveform i { width: .46cqw; height: var(--height); background: currentColor; border-radius: 2cqw; animation: listen .9s ease-in-out infinite alternate; animation-delay: var(--delay); }
 .mic-label { font-size: 2.47cqw; letter-spacing: -.04em; font-weight: 800; color: var(--ink); }
-.mic-pill[aria-pressed=false] { color: #69768b; }
-.mic-pill[aria-pressed=false] .mic-icon { background: #4f5d73; }
-.mic-pill[aria-pressed=false] i { animation: none; height: .48cqw; }
+.mic-pill[aria-pressed=false] { color: var(--blue); }
+.mic-pill[aria-pressed=false] i { animation: none; transform: scaleY(.65); opacity: .65; }
 @keyframes listen { from { transform: scaleY(.48); } to { transform: scaleY(1); } }
 
 /* Features and setup */
@@ -174,27 +173,26 @@ dialog[open] { animation: enter .25s ease both; }
 dialog::backdrop { background: #0a16276b; backdrop-filter: blur(8px); }
 .close { background: #eef1f6; color: var(--ink); width: 36px; height: 36px; position: absolute; right: 22px; top: 22px; }
 dialog h2 { font-size: 42px; padding-right: 28px; }
-dialog h3 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--blue); margin: 25px 0 8px; }
 dialog p { margin: 14px 0 0; font-size: 15px; }
-.download, .version { display: flex; align-items: center; gap: 12px; }
-.download { padding: 15px 0; border-bottom: 1px solid var(--line); font-weight: 750; }
-.download small,.version { font-size: 13px; font-weight: 600; color: var(--slate); }
-.download small { margin-left: auto; }
-.download svg:last-child { width: 17px; }
-.version { margin-top: 25px; justify-content: space-between; flex-wrap: wrap; }
 #demo { width: min(94%,740px); }
 .demo-screen { container-type: inline-size; position: relative; margin: 22px 0; aspect-ratio: 1.92; cursor: crosshair; user-select: none; }
 .demo-screen .desktop { border-radius: 2.4cqw; }
-.demo-screen .pointer { transition: top .24s,left .24s; }
+.demo-screen .desktop { touch-action: none; }
+.demo-screen .pointer { pointer-events: none; }
+#ended:not([hidden]) { position: absolute; inset: 0; border-radius: 2.4cqw; display: grid; place-content: center; justify-items: center; gap: 15px; color: white; background: #101728cc; backdrop-filter: blur(8px); cursor: auto; }
+#options:not([hidden]) { display: flex; justify-content: center; gap: 18px; }
+#options button { padding: 12px 4px; font-size: 14px; font-weight: 750; color: var(--blue); }
+#disconnect { color: #b82032 !important; }
+#status { margin: 0; }
+#compatibility { scroll-margin-top: 22px; }
 .demo-screen .menubar { padding-inline: 2.7cqw; }
 .demo-controls { gap: 12px; }
 .demo-controls button { min-height: 46px; height: auto; font-size: 15px; }
 #reset { margin-left: auto; padding: 4px; font-weight: 700; }
-#demo-session { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 24px; font-size: clamp(12px, 3cqw, 16px); pointer-events: none; color: white; background: #101728; white-space: nowrap; }
 .demo-bar { display: flex; margin: 0 auto 16px; padding: 4px; max-width: 420px; background: #101728; border-radius: 30px; }
 .demo-bar button { flex: 1; min-height: 44px; padding: 0; color: white; font-size: clamp(12px, 3.5vw, 15px); font-weight: 700; border-radius: 24px; }
-.demo-bar button:disabled { color: #acb7cc; cursor: default; }
-.demo-bar button[aria-pressed=true] { background: #204fe0; }
+.demo-bar[hidden] { display: none; }
+.demo-bar button[aria-expanded=true], .demo-bar button[aria-pressed=true] { background: #204fe0; }
 .demo-bar button:focus-visible { outline: 2px solid white; outline-offset: -2px; }
 #demo-mic { flex: 1.35; display: flex; align-items: center; gap: 4px; justify-content: center; }
 #demo-mic svg { width: 16px; height: 16px; }
@@ -205,9 +203,9 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
 .note textarea { display: block; resize: none; padding: 10px 16px; width: 100%; height: calc(100% - 34px); border: 0; line-height: 1.5; }
 .note textarea:focus-visible { outline-offset: -3px; }
 @media (hover:hover) {
-  .nav-links a:hover, .download:hover, summary:hover, #reset:hover, footer a:hover { color: var(--blue); }
+  .nav-links a:hover, summary:hover, #reset:hover, footer a:hover { color: var(--blue); }
   .primary:hover { transform: translateY(-2px); background: #123dd9; box-shadow: 0 7px 14px #193bb636; }
-  .github:hover, .secondary:hover { background: #fff; box-shadow: 0 4px 12px #00153912; transform: translateY(-2px); }
+  .platforms:hover, .secondary:hover { background: #fff; box-shadow: 0 4px 12px #00153912; transform: translateY(-2px); }
   .mic-pill:hover { transform: translateY(-4px); }
   .close:hover { background: #dfe6f0; }
 }
@@ -239,7 +237,7 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
 @media (max-width: 760px) {
   nav { height: 76px; gap: 15px; }
   .brand { font-size: 22px; gap: 7px; }
-  .github { margin-left: auto; font-size: 13px; padding: 7px 13px; gap: 6px; }
+  .platforms { margin-left: auto; font-size: 13px; padding: 7px 13px; gap: 6px; }
   .nav-links { display: none; position: absolute; inset: 100% 0 auto; box-shadow: 0 15px 20px #233c5910; background: var(--paper); padding: 0 5% 14px; }
   .nav-links.visible { display: block; }
   .nav-links a { display: block; padding: 16px 0; border-top: 1px solid #1826431a; }
@@ -283,14 +281,11 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
   .hero-inner { padding-top: 28px; }
   .actions { gap: 9px; }
   .primary, .secondary { padding-inline: 15px; font-size: 14px; }
-  .github { padding: 8px 10px; }
+  .platforms { padding: 8px 10px; }
   nav { gap: 7px; }
   .lead { font-size: 16px; }
   .mic-pill { min-height: 35.2px; }
   .scene { margin-top: 52px; }
-  .version { row-gap: 4px; }
-  .download { gap: 8px; font-size: 14px; }
-  .download small { font-size: 12px; }
   .demo-controls button { padding-inline: 10px; font-size: 13px; }
   .demo-controls button svg { width: 16px; }
   .pane { width: 90%; }
@@ -302,8 +297,12 @@ dialog p { margin: 14px 0 0; font-size: 15px; }
   *,*::before,*::after { animation: none !important; transition: none !important; }
 }
 @media (max-width: 370px) {
+  .primary, .secondary { gap: 6px; font-size: 13px; padding-inline: 12px; }
+  .platforms { padding: 6px; font-size: 12px; }
+  .platforms svg { display: none; }
+  .demo-bar button { font-size: 11px; }
+  #demo-mic svg { display: none; }
   .demo-controls { gap: 6px; }
   .demo-controls button { padding-inline: 9px; gap: 5px; white-space: nowrap; }
   .demo-controls #reset { padding-inline: 2px; }
-  .github svg:last-of-type { display: none; }
 }

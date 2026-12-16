@@ -8,7 +8,7 @@ Leave a document open on your Mac. Pick up your phone, put the cursor where you 
 
 [![SkyDrive shows Skydive making a packing list on a Mac in Bengaluru at the request of a phone user in London](landing/preview.jpg)](https://skydrive.somehow.dev/)
 
-> **Early access.** [Download for Mac](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip) and [download the signed Android APK](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk). The Apple silicon preview is ad hoc signed and unnotarized. Its microphone installer is unsigned. macOS may block either one. [Release notes, source and checksums](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) include an unsigned iOS developer build. End-to-end verification of this release on physical devices is pending.
+> **Early access.** [Download the Mac DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.dmg) and [download the signed Android APK](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk). Open the DMG and drag SkyDrive to Applications. The [ZIP](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip) contains the same app. The Apple silicon preview is ad hoc signed and unnotarized. Its microphone installer is unsigned. macOS may block either one. [Release notes, source and checksums](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) include an unsigned iOS developer build. End-to-end verification of this release on physical devices is pending.
 
 ## See the connection
 

@@ -24,9 +24,19 @@ For a smoke test, use a unique address at `example.invalid`, check that the form
 
 ## Native downloads
 
-The [public release](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) hosts five files pinned in [downloads.sha256](downloads.sha256). The two platform buttons link directly to the Mac preview and Android APK. Keep native packages out of the Firebase web root. Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
+The [public release](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) hosts six files pinned in [downloads.sha256](downloads.sha256). The two platform buttons link directly to the Mac preview and Android APK. Keep native packages out of the Firebase web root. Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
 
 Android version 1.7.12 (13) uses the release certificate with SHA-256 fingerprint `0924970d459a679033cc5da5a1b011d72887ba6b5849145c6334ce28bf9a6607`. Verify future APKs with Android SDK apksigner. Keep credentials outside the repository and staging folder. The iOS developer ZIP is unsigned. The Mac preview is ad hoc signed. Keep the signing warning visible until a notarized release replaces it.
+
+### Build the Mac disk image
+
+On macOS with Xcode command line tools and Python 3.10+, run this from the repository root. Supply the verified Mac ZIP from the release. The output goes next to the ZIP. The script refuses to replace an existing DMG.
+
+```sh
+python3 scripts/build_skydrive_dmg.py /path/to/SkyDrive-1.7.12-mac-arm64-adhoc.zip
+```
+
+The builder verifies the ZIP against `landing/downloads.sha256`, loads two hash-pinned Python wheels in a temporary directory, and draws a Retina Finder background using the site's artwork. It creates a compressed, read-only HFS+ image, checks the Applications link and icon locations, compares every app file to the ZIP and verifies the existing app signature. No Finder automation, signing keys or paid services are needed. Each build has fresh volume metadata and a new digest. Publish the verified image and update both checksum lists together. Keep the ZIP as a fallback.
 
 ## Publish the site
 

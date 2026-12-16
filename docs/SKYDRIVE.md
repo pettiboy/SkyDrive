@@ -2,7 +2,7 @@
 
 Use the Mac and Android builds from the [same SkyDrive release](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12). Both devices must support the pairing approval step. Public CrossDesk clients and earlier SkyDrive builds cannot pair with this Mac build.
 
-The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Keep your security settings in place if that happens. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
+The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
 
 ## First connection
 

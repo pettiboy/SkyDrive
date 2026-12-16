@@ -77,9 +77,9 @@
         <h1 id="headline">Your Mac, <em>anywhere.</em></h1>
         <p class="lead">Talk to <a href="#skydive">Skydive on your Mac</a> from your phone. Watch it open apps, click and type, or take control yourself.</p>
         <div class="actions" aria-label="App downloads" role="group">
-          <a class="get-app mac" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip" aria-describedby="mac-warning">
+          <a class="get-app mac" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.dmg" aria-describedby="mac-warning">
             <svg class="os" aria-hidden="true"><use href="#apple"/></svg>
-            <span class="target"><strong>Download for Mac</strong><small>Apple silicon · macOS 14+ · 24 MB</small></span>
+            <span class="target"><strong>Download for Mac</strong><small>Apple silicon · DMG · 27 MB</small></span>
             <svg aria-hidden="true"><use href="#save"/></svg>
           </a>
           <a class="get-app android" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk" aria-describedby="apk-note">
@@ -88,7 +88,7 @@
             <svg aria-hidden="true"><use href="#save"/></svg>
           </a>
         </div>
-        <p id="mac-warning">The Mac preview is ad hoc signed. macOS may block it. <a href="#install">Installation guide</a></p>
+        <p id="mac-warning">The Mac preview is ad hoc signed. macOS may block it. <a class="mac-help" href="#mac-download">Installation guide</a></p>
       </div>
       <div id="tour" class="wrap" role="group" aria-label="Simulated session with Skydive running on the Mac" data-step="0">
         <div class="landscape">
@@ -166,15 +166,17 @@
         <a href="#ios-build">iPhone &amp; iPad ↓</a>
       </div>
       <div class="two-apps">
-        <article>
+        <article id="mac-download">
           <h3><span>1</span>On your Mac</h3>
-          <p>Open the ZIP, drag SkyDrive.app to Applications, then open SkyDrive.</p>
-          <a class="get-app mac" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip" aria-describedby="mac-warning">
+          <p>Open the DMG and drag SkyDrive into Applications. Launch it from there. Requires macOS 14 or later.</p>
+          <a class="get-app mac" href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.dmg" aria-describedby="mac-warning">
             <svg class="os" aria-hidden="true"><use href="#apple"/></svg>
-            <span class="target"><strong>Download for Mac</strong><small>Apple silicon · macOS 14+ · 24 MB</small></span>
+            <span class="target"><strong>Download for Mac</strong><small>Apple silicon · DMG · 27 MB</small></span>
             <svg aria-hidden="true"><use href="#save"/></svg>
           </a>
-          <p class="warning"><strong>Mac preview</strong> <br>This build is ad hoc signed and hasn’t been notarized by Apple. Its mic installer is unsigned. If macOS blocks either, <a href="#waitlist">join the waitlist</a> for the notarized app.</p>
+          <p class="warning"><strong>First time opening SkyDrive?</strong><br>The preview is ad hoc signed and hasn’t been notarized by Apple. The optional mic installer is unsigned. macOS may block either one.<br>
+            <a class="mac-help" href="https://support.apple.com/en-us/102445">First-launch guide</a> · <a href="https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip">Download ZIP instead</a>
+          </p>
         </article>
         <article id="android-download">
           <h3><span>2</span>On Android</h3>
@@ -360,6 +362,33 @@
       <a href="#top">Back to top<svg class="up"><use href="#arrow"/></svg></a>
     </div>
   </footer>
+
+  <dialog id="mac-guide" aria-labelledby="mac-title">
+    <form method="dialog"><button class="close" aria-label="Close installation guide"><svg><use href="#close"/></svg></button></form>
+    <p class="eyebrow">Apple silicon · macOS 14+</p>
+    <h2 id="mac-title">Install <em>SkyDrive.</em></h2>
+    <div class="drop-guide" aria-hidden="true">
+      <div><img src="assets/sky-192.png" width="64" height="64" alt="">SkyDrive</div>
+      <svg viewBox="0 0 64 24"><path d="M3 12h56M49 2l11 10-11 10"/></svg>
+      <div><svg viewBox="0 0 72 64" stroke="none">
+        <path fill="#2477cd" d="M1 13Q1 6 8 6h19l8 8h29q7 0 7 7v31q0 6-7 6H8q-7 0-7-6Z"/>
+        <rect fill="#6ec8fc" x="1" y="18" width="70" height="43" rx="6"/>
+        <path d="M27 49l13-22m-7 0 13 22m-21-7h22" stroke="#125d99" stroke-width="3.5"/>
+      </svg>Applications</div>
+    </div>
+    <p>Open the <strong>DMG</strong>, drag <strong>SkyDrive</strong> into <strong>Applications</strong>, then open the app from Applications. You can eject the disk image after copying.</p>
+    <div class="mac-trust">
+      <h3>Seeing “SkyDrive Not Opened”?</h3>
+      <p>This preview is ad hoc signed. Apple hasn’t notarized it. The optional mic installer is unsigned.</p>
+      <ol>
+        <li>If Apple says it couldn’t verify SkyDrive, click <strong>Done</strong>.</li>
+        <li>Go to <strong>System Settings → Privacy &amp; Security</strong> and scroll to Security.</li>
+        <li>Only if you trust this copy, choose <strong>Open Anyway</strong> for SkyDrive and confirm.</li>
+      </ol>
+      <a class="primary" id="mac-settings" hidden href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension">Open Privacy &amp; Security<svg><use href="#arrow"/></svg></a>
+      <p class="mac-safety">If macOS reports malware or a damaged app, stop. <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener noreferrer">Read Apple’s guidance</a>.</p>
+    </div>
+  </dialog>
 
   <dialog id="demo" aria-labelledby="demo-title">
     <form method="dialog"><button class="close" aria-label="Close demo"><svg><use href="#close"/></svg></button></form>

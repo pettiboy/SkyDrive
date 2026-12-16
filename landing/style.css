@@ -316,3 +316,26 @@ main { overflow: clip; }
   .demo-screen .note { inset: 23% 8% 5%; }
   .note textarea { padding: 4px 10px; font-size: 16px; }
 }
+
+/* First launch of the Mac preview */
+#mac-guide { width: min(94%,550px); max-height: 92dvh; padding: clamp(20px,4vw,32px); }
+#mac-guide .eyebrow { margin: 0 34px 8px 0; font-size: 12px; }
+#mac-guide h2 { font-size: clamp(30px,6vw,40px); }
+.drop-guide {
+  display: flex; justify-content: center; align-items: center; gap: clamp(12px,5vw,38px);
+  margin-top: 20px; padding: 18px 0 14px; border-radius: 18px;
+  background: linear-gradient(#edf5ffbf,#ffffff8c),url(assets/foothills.webp) center bottom/cover;
+}
+.drop-guide div { display: grid; justify-items: center; gap: 5px; font-size: 13px; font-weight: 800; }
+.drop-guide img { border-radius: 16px; box-shadow: 0 3px 8px #14294d26; }
+.drop-guide > svg { width: clamp(36px,10vw,64px); height: 28px; color: var(--blue); stroke-width: 4; margin-bottom: 22px; }
+.drop-guide div svg { width: 72px; height: 64px; }
+.mac-trust { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+.mac-trust h3 { font-size: 18px; letter-spacing: -.03em; }
+#mac-guide p { font-size: 15px; line-height: 1.5; margin-top: 12px; }
+.mac-trust ol { padding-left: 22px; margin: 12px 0; font-size: 15px; }
+.mac-trust li { margin-bottom: 6px; padding-left: 4px; }
+.mac-trust li::marker { color: var(--blue); font-weight: 800; }
+#mac-guide .mac-trust p { font-size: 14px; margin-top: 6px; }
+#mac-guide .mac-safety a { color: #173eb6; text-decoration: underline; }
+#mac-settings { height: auto; min-height: 46px; padding: 10px; margin: 14px 0; text-align: center; }

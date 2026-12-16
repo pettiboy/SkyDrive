@@ -82,7 +82,7 @@ function advance(now) {
 function syncPlayback() {
   cancelAnimationFrame(frame);
   previousTime = 0;
-  const play = running && inView && !document.hidden && !demo.open;
+  const play = running && inView && !document.hidden && !demo.open && !macGuide.open;
   tour.classList.toggle("still", !play);
   playback.setAttribute("aria-label", running ? "Pause walkthrough" : "Play walkthrough");
   playback.querySelector("use").setAttribute("href", running ? "#pause" : "#resume");
@@ -108,7 +108,10 @@ motion.addEventListener("change", () => {
   syncPlayback();
 });
 document.addEventListener("visibilitychange", syncPlayback);
-new MutationObserver(syncPlayback).observe(demo, { attributes: true, attributeFilter: ["open"] });
+const dialogObserver = new MutationObserver(syncPlayback);
+for (const dialog of [demo, macGuide]) {
+  dialogObserver.observe(dialog, { attributes: true, attributeFilter: ["open"] });
+}
 new IntersectionObserver(entries => {
   inView = entries[0].isIntersecting;
   syncPlayback();

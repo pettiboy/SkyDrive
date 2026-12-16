@@ -32,6 +32,20 @@ document.addEventListener("keydown", event => {
   }
 });
 
+// Keep the actual download a direct link. The guide never opens Settings on its own.
+const macGuide = document.querySelector("#mac-guide");
+const isMac = /Mac/.test(navigator.platform) && navigator.maxTouchPoints <= 1;
+document.querySelector("#mac-settings").hidden = !isMac;
+document.querySelectorAll(".get-app.mac, .mac-help").forEach(link => {
+  link.addEventListener("click", event => {
+    if (!macGuide.showModal || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || event.defaultPrevented) return;
+    if (link.classList.contains("mac-help")) event.preventDefault();
+    macGuide.showModal();
+    macGuide.scrollTop = 0;
+  });
+});
+
 const steps = document.querySelectorAll("#steps details");
 const slides = document.querySelectorAll(".slide");
 steps.forEach((step, index) => {
@@ -220,12 +234,14 @@ document.querySelectorAll('[data-open="demo"]').forEach(button => {
   });
 });
 demo.addEventListener("close", () => resetSession());
-demo.addEventListener("click", event => {
-  if (event.target !== demo) return;
-  const rect = demo.getBoundingClientRect();
-  if (event.clientX < rect.left || event.clientX > rect.right ||
-      event.clientY < rect.top || event.clientY > rect.bottom) demo.close();
-});
+for (const dialog of [demo, macGuide]) {
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+}
 
 // Firestore accepts creates only. No email addresses in document IDs or URLs.
 const signup = document.querySelector("#signup");

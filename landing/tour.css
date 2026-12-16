@@ -15,6 +15,8 @@
 .intro h1 { font-size: clamp(70px,7.75vw,122px); margin: 0 auto 22px; }
 .intro h1 em { font-size: 1.12em; }
 .lead { margin: auto; max-width: 53ch; font-size: clamp(17px,1.4vw,21px); line-height: 1.5; letter-spacing: -.02em; color: #384964; text-wrap: balance; }
+.lead a { font-weight: 800; color: #193eb5; text-decoration: underline; text-decoration-color: #9ab6ff; text-underline-offset: .16em; }
+.lead a:hover { text-decoration-color: currentColor; }
 .actions { justify-content: center; gap: 14px; margin-top: 25px; }
 .get-app {
   display: flex; gap: 14px; padding: 13px 20px; align-items: center;
@@ -66,12 +68,26 @@
 #tour[data-step="2"] .return { color: #a33123; }
 #tour .pointer { left: var(--px); top: var(--py); transition: left 1s ease-in-out,top 1s ease-in-out; z-index: 2; }
 #tour .pointer.pulse { filter: drop-shadow(0 0 .65cqw #fff); }
-.ripple { position: absolute; top: var(--py); left: var(--px); width: 3cqw; height: 3cqw; border-radius: 50%; border: .45cqw solid #fff; background: #244fee90; animation: tap 1s infinite; }
+.ripple { position: absolute; translate: -50% -50%; top: var(--py); left: var(--px); width: 3cqw; height: 3cqw; border-radius: 50%; border: .45cqw solid #fff; background: #244fee90; animation: tap 1s infinite; }
 @keyframes tap { to { transform: scale(3);opacity: 0; } }
-.memo { position: absolute; inset: 17% 16% 23%; background: #fffffff7; font: 500 3.6cqw/1.32 Manrope,sans-serif; border-radius: 1.8cqw; overflow: hidden; box-shadow: 0 2cqw 5cqw #0f214977; animation: enter .35s ease both; }
-.memo b { display: flex; align-items: center; padding: 1.1cqw 3cqw; gap: 2cqw; background: #fff2c0; font-size: 2.5cqw; }
+/* The status and task are illustrations shared by the Mac and its mirrored screen. */
+.skydive-bar {
+  position: absolute; top: 10%; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  display: flex; gap: 1.4cqw; align-items: center; padding: 1cqw 1.6cqw;
+  background: #101a30f7; color: white; border-radius: 6cqw; box-shadow: 0 .8cqw 2cqw #09153050;
+  font: 700 3.25cqw/1.15 Manrope, sans-serif;
+}
+.skydive-bar span { font-size: .86em; color: #c3d7ff; min-width: 5.5em; }
+.skydive-bar svg:first-child { color: #98bdff; width: 1.15em; }
+.skydive-bar svg:last-child { background: #344d7d; padding: .26em; border-radius: 50%; width: 1.55em; height: 1.55em; }
+#tour[data-step="2"] .skydive-bar svg:last-child { background: #c4392c; }
+#tour[data-step="2"] .pointer { color: var(--blue); transition-duration: .7s; }
+#tour[data-step="2"] .pointer path { fill: currentColor; }
+.memo { position: absolute; inset: 31% 16% 19%; background: #fffffff7; font: 500 3.3cqw/1.24 Manrope,sans-serif; border-radius: 1.8cqw; overflow: hidden; box-shadow: 0 2cqw 5cqw #0f214977; animation: enter .35s ease both; }
+.memo b { display: flex; align-items: center; padding: .7cqw 3cqw; gap: 2cqw; background: #fff2c0; font-size: 2.5cqw; }
 .memo b::before { content: ""; width: 1.45cqw; height: 1.45cqw; background: #f7645e; box-shadow: 2.2cqw 0 #edb634,4.4cqw 0 #4ac364; margin-right: 4.6cqw; border-radius: 50%; }
-.memo div { padding: 2cqw 3cqw; }
+.memo div { white-space: pre-line; padding: 1.1cqw 3cqw; }
+#caption::before { content: "Demo · "; color: #193eb5; font-weight: 800; }
 .memo div::after { content: ""; border-right: .4cqw solid var(--blue); }
 .speech { position: absolute; display: none; top: 14%; right: 0; margin-right: 1%; background: white; padding: .48em 1em .48em .5em; border-radius: 2.5em 2.5em .3em 2.5em; align-items: center; box-shadow: 0 8px 24px #11275128; gap: .6em; font-size: clamp(12px,1.44cqw,18px); font-weight: 750; line-height: 1.22; }
 .speaker { width: 2.5em; height: 2.5em; stroke: none; }
@@ -210,7 +226,7 @@
   .chapters button { font-size: 13px; padding: 0 12px; }
   #playback,#restart { width: 38px; }
   .chapters [data-chapter] svg { display: none; }
-  #caption { width: min(96%,43ch); font-size: 14px; min-height: 4.5em; display: grid; align-items: center; }
+  #caption { width: min(96%,43ch); font-size: 14px; min-height: 4.5em; align-content: center; }
   .try { height: 40px; }
   .downloads { padding-block: 36px 18px; }
   .downloads h2 { font-size: clamp(34px,8vw,45px); margin-bottom: 24px; }

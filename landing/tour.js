@@ -12,20 +12,21 @@ const copies = [mac, phone].map(screen => {
   const ripple = document.createElement("div");
   ripple.className = "ripple";
   screen.append(memo, ripple);
-  return { memo, line: memo.lastElementChild, ripple };
+  return { memo, line: memo.lastElementChild, ripple, status: screen.querySelector(".skydive-bar span"),
+    app: screen.querySelector(".menubar b") };
 });
 const labels = [
-  "Your Mac streams its screen and sound to your phone, even on mobile data.",
-  "Tap to open Notes on your Mac. Use trackpad mode for precise control.",
-  "Speak into your phone. Mac dictation types your words into Notes."
+  "Skydive runs in ChatGPT on the Mac. SkyDrive streams the screen to your phone.",
+  "Tap Skydive’s mic on the Mac, then turn on your phone mic.",
+  "Skydive opens Notes and writes a packing list while you watch."
 ];
 const chapters = [...tour.querySelectorAll("[data-chapter]")];
 const caption = tour.querySelector("#caption");
 const speech = tour.querySelector(".words");
 const playback = tour.querySelector("#playback");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
-const phrase = "Meet me at the station at six.";
-const starts = [0, 4800, 9400, 16900];
+const phrase = "Make a packing list in Notes.";
+const starts = [0, 3500, 6700, 14500];
 let elapsed = 0;
 let running = !motion.matches;
 let inView = true;
@@ -36,31 +37,36 @@ let lastPaint = 0;
 function renderTour() {
   const step = elapsed < starts[1] ? 0 : elapsed < starts[2] ? 1 : 2;
   const time = elapsed - starts[step];
-  const typing = step === 2;
+  const voice = step === 2;
   if (step !== previousStep) {
     tour.dataset.step = String(step);
     caption.textContent = labels[step];
     tour.querySelector(".return span").textContent = step === 1 ? "Tap" : "Voice";
     chapters.forEach((chapter, index) => chapter.setAttribute("aria-pressed", String(step === index)));
-    setMicrophone(heroMic, typing);
-    heroMic.setAttribute("aria-label", typing ? "Mic live in simulation. Mute example." : "Mic off in simulation. Show voice example.");
-    heroMic.title = typing ? "Return to screen streaming" : "Show the voice example";
+    setMicrophone(heroMic, voice);
+    heroMic.setAttribute("aria-label", voice ? "Mic live in simulation. Mute example." : "Mic off in simulation. Show voice example.");
+    heroMic.title = voice ? "Return to screen streaming" : "Show the voice example";
     previousStep = step;
   }
-  const tap = step === 1 && time < 1750;
-  const open = typing || (step === 1 && !tap);
-  const position = step === 0 ? (time < 1500 ? [27,38] : time < 3000 ? [68,42] : [52,62]) :
-    tap ? [57,91] : [76,65];
+  const tap = step === 1 && time >= 1050 && time < 1850;
+  const opening = voice && time >= 2450;
+  const open = voice && time >= 3600;
+  const position = step === 0 ? (time < 1600 ? [27,48] : [54,59]) :
+    open ? [75,64] : opening ? [57,91] : [70,21];
   tour.style.setProperty("--px", position[0] + "%");
   tour.style.setProperty("--py", position[1] + "%");
   tour.style.setProperty("--progress", (100 * time / (starts[step + 1] - starts[step])) + "%");
-  const count = Math.max(0, Math.floor((time - 400) / 135));
-  const spoken = typing ? phrase.slice(0, Math.max(4, count)) : "";
+  const spoken = voice ? phrase.slice(0, Math.max(4, Math.floor(time / 80))) : "";
+  const text = open ? packingList.slice(0, Math.max(0, Math.floor((time - 3750) / 74))) : "";
+  const status = open ? (text === packingList ? "Done" : "Typing…") : opening ? "Opening…" :
+    voice || (step === 1 && time >= 1300) ? "Listening" : "Running";
   if (speech.textContent !== spoken) speech.textContent = spoken;
   for (const copy of copies) {
     copy.memo.hidden = !open;
-    copy.ripple.hidden = !(tap && time >= 850);
-    const text = typing ? phrase.slice(0, Math.max(0, count - 3)) : "";
+    copy.ripple.hidden = !(tap || (opening && !open && time > 3300));
+    if (copy.status.textContent !== status) copy.status.textContent = status;
+    const app = open ? "Notes" : "Finder";
+    if (copy.app.textContent !== app) copy.app.textContent = app;
     if (copy.line.textContent !== text) copy.line.textContent = text;
   }
 }
@@ -84,7 +90,7 @@ function syncPlayback() {
   if (play) frame = requestAnimationFrame(advance);
 }
 function selectChapter(index) {
-  elapsed = starts[index] + (running ? 0 : [0,2400,6000][index]);
+  elapsed = starts[index] + (running ? 0 : [0,2200,6700][index]);
   syncPlayback();
 }
 chapters.forEach((button, index) => button.addEventListener("click", () => selectChapter(index)));

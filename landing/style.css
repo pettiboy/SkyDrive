@@ -302,3 +302,17 @@ main { overflow: clip; }
 .demo-voice .waveform { height: 1.5em; gap: 1px; }
 .demo-voice .waveform i { width: 2px; }
 #demo-mic[aria-pressed=true] { background: #b32d25; }
+
+#ask-skydive {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px auto;
+  background: #eaf0ff; color: #173eb6; font-size: 14px; font-weight: 750;
+  border-radius: 24px; padding: 10px 16px; min-height: 44px;
+}
+#ask-skydive:hover { background: #dbe5ff; }
+.demo-screen .note { top: 26%; bottom: 10%; }
+.demo-screen:has(.note:not([hidden])) .demo-voice { display: none; }
+@media (max-width: 540px) {
+  #ask-skydive { font-size: 13px; padding-inline: 12px; }
+  .demo-screen .note { inset: 23% 8% 5%; }
+  .note textarea { padding: 4px 10px; font-size: 16px; }
+}

@@ -6,7 +6,7 @@
 
 ## Try the remote
 
-The autoplay tour runs through screen streaming, touch control and dictation. Choosing a chapter jumps to it. Reduced motion starts paused. The timeline stops when the tour goes off screen, the tab is hidden or the controls dialog is open.
+The autoplay tour runs through screen streaming, touch control and a simulated Skydive request. The phone asks for a packing list and Skydive opens Notes on the Mac. Choosing a chapter jumps to it. Reduced motion starts paused. The timeline stops when the tour goes off screen, the tab is hidden or the controls dialog is open.
 
 The web app caches only the demo shell, local fonts and artwork. Downloads and the signup form submission require a connection. Update the cache version in `sw.js` and review its asset list when changing the demo. The QR code opens the public download section. It never contains a Mac pairing credential.
 

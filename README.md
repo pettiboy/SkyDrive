@@ -6,13 +6,13 @@ Leave a document open on your Mac. Pick up your phone, put the cursor where you 
 
 [Download both apps](https://skydrive.somehow.dev/#install) · [Pair your devices](docs/SKYDRIVE.md#first-connection) · [Try the live demo](https://skydrive.somehow.dev/) · [Join the waitlist](https://skydrive.somehow.dev/#waitlist) · [Build from source](docs/SKYDRIVE.md#build-privately) · [Privacy](PRIVACY.md#english)
 
-[![The SkyDrive demo shows dictation from a phone in London reaching a Mac in Bengaluru](landing/preview.jpg)](https://skydrive.somehow.dev/)
+[![SkyDrive shows Skydive making a packing list on a Mac in Bengaluru at the request of a phone user in London](landing/preview.jpg)](https://skydrive.somehow.dev/)
 
 > **Early access.** [Download for Mac](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-mac-arm64-adhoc.zip) and [download the signed Android APK](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-android-arm64.apk). The Apple silicon preview is ad hoc signed and unnotarized. Its microphone installer is unsigned. macOS may block either one. [Release notes, source and checksums](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12) include an unsigned iOS developer build. End-to-end verification of this release on physical devices is pending.
 
 ## See the connection
 
-[Watch the demo](https://skydrive.somehow.dev/#tour) follow a desktop from Bengaluru to London. Tap **Control** to open Notes on both screens. Choose **Voice** to see a spoken sentence travel back to the Mac. Pause at any step or use **Try the controls** to explore a simulated session. [Install the web demo](https://skydrive.somehow.dev/#install-demo) for offline use.
+[Watch the demo](https://skydrive.somehow.dev/#tour) follow a desktop from Bengaluru to London. Choose **Control** to see a tap reach Skydive on the Mac. Choose **Skydive** to watch a simulated voice request open Notes and create a packing list. Pause at any step or use **Try the controls** to explore a simulated session. [Install the web demo](https://skydrive.somehow.dev/#install-demo) for offline use.
 
 ## Pair your phone with one scan
 

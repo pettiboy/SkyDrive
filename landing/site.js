@@ -42,6 +42,21 @@ steps.forEach((step, index) => {
   });
 });
 
+// A link to the Skydive step should also reveal its instructions and illustration.
+function revealSkydive() {
+  if (location.hash !== "#skydive") return;
+  const step = document.querySelector("#skydive");
+  step.open = true;
+  step.scrollIntoView({ block: "start" });
+}
+window.addEventListener("hashchange", revealSkydive);
+document.querySelectorAll('a[href="#skydive"]').forEach(link => {
+  link.addEventListener("click", () => {
+    if (location.hash === link.hash) revealSkydive();
+  });
+});
+revealSkydive();
+
 const waveforms = document.querySelectorAll(".waveform");
 const heights = [12, 28, 48, 31, 13, 38, 62, 91, 57, 44, 22, 35, 62, 100, 74, 38, 54, 24, 12, 35, 51, 73, 42, 27, 12, 18];
 heights.forEach((height, i) => {
@@ -77,6 +92,9 @@ const sound = demo.querySelector("#sound");
 const mode = demo.querySelector("#mode");
 const ended = demo.querySelector("#ended");
 const reconnect = demo.querySelector("#reconnect");
+const askSkydive = demo.querySelector("#ask-skydive");
+const assistantStatus = desktop.querySelector(".skydive-bar span");
+const packingList = "Packing list\n• Passport\n• Charger";
 const pressed = button => button.getAttribute("aria-pressed") === "true";
 
 demoMic.addEventListener("click", () => {
@@ -89,6 +107,24 @@ function showKeyboard(open) {
   keyboard.setAttribute("aria-expanded", String(open));
   if (open) note.focus();
 }
+
+// A local example. Keep the visitor’s scratch note intact.
+askSkydive.addEventListener("click", () => {
+  showOptions(false);
+  if (!note.value.includes(packingList)) {
+    const updated = note.value ? note.value + "\n" + packingList : packingList;
+    if (updated.length > note.maxLength) {
+      statusLine.textContent = "Free up some space in Notes to add the packing list.";
+      return;
+    }
+    note.value = updated;
+  }
+  note.parentElement.hidden = false;
+  keyboard.setAttribute("aria-expanded", "true");
+  note.scrollTop = note.scrollHeight;
+  assistantStatus.textContent = "Done";
+  statusLine.textContent = "Skydive opened Notes and made a packing list in the demo.";
+});
 
 function showOptions(open) {
   options.hidden = !open;
@@ -162,6 +198,8 @@ function resetSession(connected = true) {
   note.value = "";
   pointer.removeAttribute("style");
   ended.hidden = connected;
+  askSkydive.hidden = !connected;
+  assistantStatus.textContent = "Running";
   toolbar.hidden = !connected;
   statusLine.textContent = connected ? "Connected · Mic off" : "Disconnected · Mic off";
 }

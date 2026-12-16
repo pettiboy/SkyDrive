@@ -108,6 +108,7 @@ component DeviceRow inherits FlatSurface {
 }
 
 export component TrustedDevicesDialog inherits Rectangle {
+    in property <bool> phones;
     in property <[TrustedDeviceEntry]> devices;
     in property <[TrustedDeviceEntry]> candidates;
     in property <string> local-fingerprint;
@@ -136,7 +137,7 @@ export component TrustedDevicesDialog inherits Rectangle {
         height: min(400px, parent.height - 32px);
         min-width: 0px; max-width: parent.width - 32px;
         min-height: 0px; max-height: parent.height - 32px;
-        title: TrustStrings.title; close-label: TrustStrings.close;
+        title: root.phones ? "Trusted phones" : TrustStrings.title; close-label: TrustStrings.close;
         close => { root.close(); }
         ScrollView {
             x: 24px; y: 64px;
@@ -151,7 +152,12 @@ export component TrustedDevicesDialog inherits Rectangle {
                 x: 0px; y: 0px;
                 width: max(0px, parent.visible-width - dialog.scrollbar-gutter); height: self.preferred-height;
                 spacing: 16px; padding: 0px; alignment: start;
-                FlatSurface {
+                if root.phones: Text {
+                    text: root.error != "" ? root.error : "Remove a phone to end its session and require a new scan.";
+                    color: root.error != "" ? UiTheme.error-text(#b33c39) : WorkbenchStyle.muted;
+                    font-size: 13px; wrap: word-wrap;
+                }
+                if !root.phones: FlatSurface {
                     background: UiTheme.accent-fill(#f1f6ff); outline-color: UiTheme.pick(#d7e3f7, #414348); border-radius: UiRadius.surface;
                     height: add-content.preferred-height;
                     add-content := VerticalLayout {
@@ -214,7 +220,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                         action => { root.action("remove", device.remote-id, device.public-key); }
                     }
                 }
-                if root.candidates.length > 0: VerticalLayout {
+                if !root.phones && root.candidates.length > 0: VerticalLayout {
                     spacing: 8px;
                     Text { text: TrustStrings.candidates; font-size: 13px; font-weight: 600; color: WorkbenchStyle.text; wrap: word-wrap; }
                     for device in root.candidates: DeviceRow {
@@ -222,7 +228,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                         action => { root.action("add", device.remote-id, device.public-key); }
                     }
                 }
-                FlatSurface {
+                if !root.phones: FlatSurface {
                     height: sharing-content.preferred-height; background: UiTheme.surface;
                     outline-color: UiSurface.edge; border-radius: UiRadius.control;
                     sharing-content := VerticalLayout {

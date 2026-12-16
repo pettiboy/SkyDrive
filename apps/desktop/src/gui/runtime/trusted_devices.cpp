@@ -86,14 +86,16 @@ TrustedDevices::TrustedDevices(const std::filesystem::path& directory,
 
   device_identity_store::Update(directory, [&](nlohmann::json& identity, bool identity_exists) {
     bool legacy_identity_exists = false;
-    if (!identity_exists) {
+    // The private phone store has no legacy cache. Never acquire its
+    // non-recursive identity lock a second time during first launch.
+    if (!identity_exists && cache != directory) {
       // The persistent copy is authoritative once migration has completed.
       // Leave the old cache copy intact so an interrupted migration is retryable.
       if (auto previous = device_identity_store::Read(cache)) {
         identity = std::move(*previous);
         legacy_identity_exists = true;
       }
-    } else {
+    } else if (identity_exists) {
       Require(identity.contains("trust_private_key"),
               "Persistent device signing key is missing; restore the original identity");
     }

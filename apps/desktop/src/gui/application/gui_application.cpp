@@ -7200,6 +7200,10 @@ void GuiApplication::BindTrustedDeviceCallbacks(bool gallery_window) {
       set_error("无法读取设备身份或可信列表，请修复后再启用。");
       return;
     }
+#ifdef __APPLE__
+    // Only the signed, single-use approval flow can enroll a new phone.
+    if (action != "remove") return;
+#endif
     if (action == "edit") return;
     try {
       if (copying) {

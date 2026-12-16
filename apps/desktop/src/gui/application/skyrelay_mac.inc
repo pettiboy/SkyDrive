@@ -46,7 +46,12 @@ void GuiApplication::RelayAction(const std::string& action) {
     pairing_ = true;
     ManageInvite(false,"issue",10,1);
   } else if (action == "end") {
-    for (const auto& id : ConnectedControllers()) CloseServerController(id);
+    // End local authorization immediately, even if signaling is offline.
+    {
+      std::lock_guard lock(controller_trust_mutex_);
+      for (auto& [id,state] : controller_trust_) state.invalid = true;
+    }
+    TickControllerTrust();
     SwitchPhoneInput(true);
   } else if (action == "trust" || action == "once" || action == "decline") {
     std::lock_guard lock(controller_trust_mutex_);

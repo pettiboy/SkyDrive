@@ -4255,6 +4255,7 @@ export component MainWindow inherits Window {
     }
 
     if root.trusted-devices-open: TrustedDevicesDialog {
+        phones: root.phone-mode;
         z: 51;
         devices: root.trusted-devices;
         candidates: root.trust-candidates;

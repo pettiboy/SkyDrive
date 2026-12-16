@@ -179,18 +179,16 @@ void GuiRuntime::RefreshMacPermissionStatus(bool force) {
 
   const AudioDeviceID phone = PhoneMicrophone();
   mac_phone_input_selected_ = IsDefaultInput(phone);
-  if (!mac_permission_status_initialized_ || show_request_permission_window_ ||
-      mac_permission_dialog_requested_ ||
-      (phone != kAudioObjectUnknown) != (mac_microphone_state_ == MacMicrophoneState::ready)) {
-    mac_microphone_installer_available_ = BundledMicrophoneInstaller() != nil;
-    if (phone != kAudioObjectUnknown) {
-      mac_microphone_state_ = MacMicrophoneState::ready;
-    } else {
-      NSString* binary = @"/Library/Audio/Plug-Ins/HAL/CrossDeskMicrophone.driver/Contents/MacOS/CrossDeskMicrophone";
-      mac_microphone_state_ = [NSFileManager.defaultManager isExecutableFileAtPath:binary]
-                                  ? MacMicrophoneState::restart_required
-                                  : MacMicrophoneState::missing;
-    }
+  // Installation can finish while Core Audio still has no device. Refresh
+  // the driver state on the same throttled schedule as the other checks.
+  mac_microphone_installer_available_ = BundledMicrophoneInstaller() != nil;
+  if (phone != kAudioObjectUnknown) {
+    mac_microphone_state_ = MacMicrophoneState::ready;
+  } else {
+    NSString* binary = @"/Library/Audio/Plug-Ins/HAL/CrossDeskMicrophone.driver/Contents/MacOS/CrossDeskMicrophone";
+    mac_microphone_state_ = [NSFileManager.defaultManager isExecutableFileAtPath:binary]
+                                ? MacMicrophoneState::restart_required
+                                : MacMicrophoneState::missing;
   }
   const bool old_screen_recording_granted =
       mac_screen_recording_permission_granted_;

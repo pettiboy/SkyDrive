@@ -29,7 +29,7 @@
 #include <mobile_cursor_presentation.h>
 #include "mobile_direct_connection.h"
 #include "../../../libs/controller/include/mobile_device_trust.h"
-#include "../../../libs/skyrelay/pairing.h"
+#include "../../../libs/skyrelay/mobile_pairing.h"
 #include "mobile_windows_unlock.h"
 #include "file_transfer_session.h"
 #include <mobile_file_browser.h>
@@ -308,27 +308,13 @@ void Pair(Session* s, const char* data, size_t size) {
     if (!message.is_object()) return;
     const auto type = message.value("type", "");
     if (type == "device_trust_challenge") {
-      const auto response = s->trust->ChallengeResponse({data,size},
-          s->controller_login.substr(2), s->phone_name);
-      if (!response || response->empty()) return;
-      auto proof = json::parse(*response);
-      const auto transcript = skyrelay::Transcript(proof.at("nonce"), s->phone_nonce, proof.at("signature"));
-      proof["skyrelay_nonce"] = s->phone_nonce;
-      proof["skyrelay_scan"] = s->scan_secret.empty() ? "" :
-          skyrelay::Mac(s->scan_secret,transcript);
-      s->Send(kControlStream,proof.dump());
+      s->Send(kControlStream, skyrelay::PhoneProof(*s->trust, {data, size},
+          s->controller_login.substr(2), s->phone_name, s->phone_nonce, s->scan_secret));
     } else if (type == "skyrelay_admit") {
-      const auto ticket = message.at("ticket").get<std::string>();
-      const bool control = message.at("control").get<bool>();
-      const std::string payload = "SkyRelay/admit/" + s->phone_nonce + "/" +
-          (control ? "control/" : "view/") + ticket;
-      if (!mobile_controller::DeviceTrustIdentity::VerifySignature(
-            s->mac_key,payload,message.at("signature"))) return;
-      std::string saved;
-      if (!ticket.empty()) saved = skyrelay::Credential(false,s->scan_secret,ticket);
+      const auto approval = skyrelay::VerifyAdmission(message, s->mac_key,
+                                                      s->phone_nonce, s->scan_secret);
       if (!s->admitted.exchange(true))
-        s->Event(16, {{"credential",saved},{"control",control}});
-      mobile_controller::DeviceTrustIdentity::ClearSecret(saved);
+        s->Event(16, {{"credential",approval.credential},{"control",approval.control}});
     }
   } catch (...) { /* Invalid input never admits a session. */ }
 }

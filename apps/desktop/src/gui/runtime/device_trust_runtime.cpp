@@ -299,7 +299,7 @@ void GuiRuntime::TickControllerTrust() {
         if (!state.invalid) occupied = true;
       }
       if ((state.pending && now >= state.deadline) ||
-          (state.returning && !state.IsTrusted(trusted_devices_.get())) ||
+          ((state.returning || state.remember) && !state.IsTrusted(trusted_devices_.get())) ||
           (state.approved && !mac_screen_recording_permission_granted_)) state.invalid = true;
       const bool trusted = state.approved;
       nlohmann::json approval;

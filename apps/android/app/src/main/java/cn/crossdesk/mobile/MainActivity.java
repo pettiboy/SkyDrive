@@ -111,7 +111,6 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     private boolean foreground, resumed;
     private boolean keyboardCaptureRequested;
     private boolean pictureInPictureUi;
-    private boolean enteredPictureInPicture;
     private BackgroundSession backgroundSession;
     private int videoWidth,videoHeight;
     private final RemotePictureInPicture pictureInPicture=new RemotePictureInPicture();
@@ -417,6 +416,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     }
     private static final int SCAN = 72, CAMERA_PERMISSION = 73;
     private PairingCode targetMac, savedMac;
+    private boolean savedUnavailable;
     private Runnable retryConnection;
     private boolean retrying;
     private void cancelRetry() {
@@ -435,10 +435,14 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         installRoot("home",false);
         targetMac=null;
         savedMac=null;
+        savedUnavailable=false;
         try {
             String saved=new SecretStore(this).get(trustScope());
             if(!saved.isEmpty()) savedMac=PairingCode.restore(saved);
-        } catch(Exception unavailable) { message="Saved access unavailable. Scan the Mac again."; }
+        } catch(Exception unavailable) {
+            savedUnavailable=true;
+            message="Unlock your phone and try again. Your pairing hasn’t been cleared.";
+        }
         LinearLayout bar=row();
         bar.setPadding(dp(22),0,dp(12),0);
         ImageView mark=new ImageView(this);
@@ -455,13 +459,14 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         body.setGravity(Gravity.CENTER);
         body.setPadding(dp(24),dp(14),dp(24),dp(24));
         scroll.addView(body);
-        boolean setup=needsMicSetup();
-        TextView heading=text(setup?"Use your phone\nas a mic":savedMac!=null?savedMac.name:"Your Mac,\nwherever you go.",30,true);
+        boolean setup=!savedUnavailable && savedMac==null && needsMicSetup();
+        TextView heading=text(savedUnavailable?"Saved Mac unavailable":setup?"Use your phone\nas a mic":savedMac!=null?savedMac.name:"Your Mac,\nwherever you go.",30,true);
         heading.setGravity(Gravity.CENTER);
         body.addView(heading);
         ui.gap(body,12);
-        TextView detail=text(setup?"Start muted. Tap Unmute to use this phone as your Mac’s microphone during the session.":
-            micAllowed()?"Phone mic muted · Tap Unmute when connected":"Phone microphone off",15,false);
+        TextView detail=text(savedUnavailable?"SkyDrive couldn’t read secure storage.":setup?"Start muted. Tap Unmute to use this phone as your Mac’s microphone during the session.":
+            savedMac!=null?"Paired · Keep SkyDrive open on your Mac. Your mic starts off.":
+            "Show the pairing code on your Mac. Scan once and choose Pair phone on the Mac.",15,false);
         detail.setGravity(Gravity.CENTER);
         detail.setTextColor(ui.secondary);
         body.addView(detail);
@@ -482,13 +487,14 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         }
         if(retryConnection!=null) {
             body.addView(ui.action("Cancel reconnect",ui.red,()->{cancelRetry();home("");}),ui.size(-1,48));
+        } else if(savedUnavailable) {
+            body.addView(ui.primary("Try again",()->home("")),ui.size(-1,54));
         } else if(setup) {
             body.addView(ui.primary("Set up microphone",this::requestMicAccess),ui.size(-1,54));
             body.addView(ui.action("Skip for now",ui.blue,this::skipMic),ui.size(-1,50));
         } else {
             if(savedMac!=null) {
-                body.addView(ui.primary("Reconnect",()->connectMac(savedMac)),ui.size(-1,54));
-                body.addView(ui.action("Scan another Mac",ui.blue,this::scanMac),ui.size(-1,50));
+                body.addView(ui.primary("Connect",()->connectMac(savedMac)),ui.size(-1,54));
             } else {
                 body.addView(ui.primary("Scan Mac QR",this::scanMac),ui.size(-1,54));
                 body.addView(ui.action("Where’s the code?",ui.blue,()->new AlertDialog.Builder(this)
@@ -532,7 +538,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         try { code=PairingCode.parse(value,System.currentTimeMillis()/1000); }
         catch(IllegalArgumentException invalid) {home("Code invalid or expired. Scan the new code on your Mac.");return;}
         new AlertDialog.Builder(this).setTitle("Connect to "+code.name+"?")
-            .setMessage("SkyDrive uses the CrossDesk service to find your Mac. The connection may pass through a relay. Your mic stays off.")
+            .setMessage("Choose Pair phone on the Mac for one-tap access next time. Your mic stays off. SkyDrive uses CrossDesk and may connect through a relay.")
             .setNegativeButton("Cancel",null)
             .setPositiveButton("Connect",(d,w)->connectMac(code)).show();
     }
@@ -574,7 +580,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     }
     private void begin(String id,String secret,boolean saved,boolean viewOnly){
         if (session != null) return;
-        videoWidth=videoHeight=0;enteredPictureInPicture=false;
+        videoWidth=videoHeight=0;
         pictureInPicture.disconnect();updatePictureInPicture();
         remoteServiceAvailable=false;
         resetRemoteVersionCheck();
@@ -722,9 +728,9 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         LinearLayout content=formPage("settings","SkyDrive",()->home(""));
         LinearLayout card=section(content,"Connection");
         link(card,"Phone microphone",micAllowed()?"Ready":"Set up",this::requestMicAccess);
-        if(savedMac!=null) link(card,"Forget "+savedMac.name,"Remove from this phone",()->{
+        if(savedMac!=null || savedUnavailable) link(card,savedMac!=null?"Forget "+savedMac.name:"Forget saved Mac","Remove from this phone",()->{
             new AlertDialog.Builder(this).setTitle("Forget this Mac?")
-                .setMessage("You’ll need a new QR code. To revoke the phone’s access, also remove it on your Mac.")
+                .setMessage("This clears this phone’s saved connection. On the Mac, choose Settings → Paired phone → Unpair before pairing again.")
                 .setNegativeButton("Cancel",null).setPositiveButton("Forget",(d,w)->{
                     new SecretStore(this).remove(trustScope());home("");
                 }).show();
@@ -1053,9 +1059,9 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         if(session==null||ready)return;ready=true;if(progressDialog!=null){progressDialog.dismiss();progressDialog=null;}
         if (targetMac!=null && !session.returnCredential.isEmpty()) {
             try { new SecretStore(this).put(trustScope(),targetMac.save(session.returnCredential)); session.savedCredential=true; }
-            catch(Exception failed) {toast("Couldn’t save trusted access. Scan again next time.");}
+            catch(Exception failed) {toast("Couldn’t save this Mac. Unpair the phone on the Mac before scanning again.");}
             session.returnCredential="";
-        }
+        } else if (!session.savedCredential) toast("Connected once. Pair on your Mac next time to save access.");
         targetMac=null;
         retrying=false;
         hostPlatform="macos";
@@ -1063,7 +1069,9 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         if (!session.remoteControl) toast("View only · Enable Accessibility on the Mac and reconnect for control.");
         windowsUnlockChanged();
         if (session.isViewOnly()) controls.showViewOnlyNotice();
-        if(!canUsePictureInPicture())prepareBackgroundSession(true);
+        // Start while the Activity is visible. A lock can skip onUserLeaveHint,
+        // and Android can refuse service startup once the Activity stops.
+        prepareBackgroundSession(true);
         if(videoSettings.supported&&videoSettings.requestId==0)updateVideoSettings(videoSettings.selection, 0);
 
     }
@@ -1072,18 +1080,18 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         // Never retry a rejected, explicitly closed or one-time session.
         boolean lost=ready && session.transportLost;
         boolean retry=lost && foreground && resumed && session.savedCredential && !retrying;
-        String pin=session.macKey;
+        String pin=session.macKey, target=connectedRemote;
         if(retry) {
             retryConnection=()->{
                 cancelRetry();
                 if(!resumed || session!=null || !page.equals("home") ||
-                   savedMac==null || !savedMac.macKey.equals(pin)) { if(resumed && session==null && page.equals("home"))home("Connection ended."); return; }
+                   savedMac==null || !savedMac.matches(target,pin)) { if(resumed && session==null && page.equals("home"))home("Connection ended."); return; }
                 retrying=true;
                 connectMac(savedMac);
             };
             mainHandler.postDelayed(retryConnection,3000);
         }
-        end(retry?"Connection lost. Mic off. Reconnecting…":lost?"Connection lost. Reconnect or scan a new code.":reason);
+        end(retry?"Connection lost. Mic off. Reconnecting…":lost?"Connection lost. Try connecting again.":reason);
         retrying=false;
     }
     void copyDiagnostics(boolean failure) {
@@ -1104,8 +1112,9 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     }
     @Override public void passwordRejected(){
         if(session!=null){
-            if (session.savedCredential) new SecretStore(this).remove(trustScope());
-            end("This code or saved connection is no longer valid. Scan your Mac again.");
+            end(session.savedCredential
+                ? "Mac declined access. Check Paired phone on the Mac. To pair again, unpair there and forget this Mac in Settings."
+                : "Code expired. Scan the new code on your Mac.");
         }
     }
     private void cancelVideoSettingsTimeout(){if(videoSettingsTimeout!=null)mainHandler.removeCallbacks(videoSettingsTimeout);videoSettingsTimeout=null;}
@@ -1466,12 +1475,10 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         backgroundSession=retained;captureBackgroundSession();retained.attach(this);session.setListener(retained);
         if(!RemoteSessionService.retain(this,retained)){
             session.setListener(this);retained.detach(this);backgroundSession=null;
-            if(inform)toast(L10n.tr("后台保活未能启动，请保持应用在前台"));return false;
+            if(inform)toast("Keep SkyDrive open. Android couldn’t start the background connection.");
+            return false;
         }
-        if(inform){
-            toast(L10n.tr("已启用后台保活，可从连接通知返回或断开"));
-            requestBackgroundNotifications();
-        }
+        if(inform)requestBackgroundNotifications();
         return true;
     }
     private void requestBackgroundNotifications(){
@@ -1483,9 +1490,17 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     private boolean restoreBackgroundSession(){
         BackgroundSession retained=backgroundSession!=null?backgroundSession:RemoteSessionService.current();
         if(retained==null)return false;
-        if(retained.ended||retained.session.isClosed()||!hasNetworkConsent()||!host.equals(retained.host)||port!=retained.port){
-            retained.detach(this);retained.finish(L10n.tr("后台连接已结束，请重新连接"));backgroundSession=null;
-            if(session==retained.session)end(retained.endReason);return false;
+        boolean sameServer=hasNetworkConsent() && host.equals(retained.host) && port==retained.port;
+        if(retained.ended||retained.session.isClosed()||!sameServer){
+            boolean resume=sameServer && retained.background && retained.session.transportLost &&
+                retained.session.savedCredential && session==retained.session;
+            retained.detach(this);retained.finish("Session ended. Tap Connect to try again.");backgroundSession=null;
+            if(session==retained.session)end(retained.endReason);
+            if(resume && !isFinishing() && page.equals("home") && savedMac!=null &&
+               savedMac.matches(retained.remote,retained.session.macKey)) {
+                connectMac(savedMac);
+            }
+            return false;
         }
         boolean rebuild=session!=retained.session||video==null||!page.equals("session");
         backgroundSession=retained;session=retained.session;
@@ -1503,6 +1518,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         if(retained.width>0&&retained.height>0)videoSize(retained.width,retained.height);
         if(controls!=null){controls.setHostPlatform(hostPlatform);controls.setMuted(muted);controls.videoSettings(videoSettings);controls.displayResolutions(displayResolutions,selectedDisplay);}
         filesChanged("");
+        if (retained.background && !rebuild) video.restoreSurface();
         retained.setBackground(false);signaling(signalState,localIdentity);
         return true;
     }
@@ -1548,7 +1564,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     }
     @Override public void onPictureInPictureModeChanged(boolean active,Configuration config){
         super.onPictureInPictureModeChanged(active,config);
-        if(active){enteredPictureInPicture=true;markSignalingBackgrounded();}
+        if(active)markSignalingBackgrounded();
         else if(resumed)verifySignaling();
         setPictureInPictureUi(active);
         if(!active&&video!=null)video.post(this::updatePictureInPicture);
@@ -1558,16 +1574,21 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         super.onPictureInPictureUiStateChanged(state);
         if(android.os.Build.VERSION.SDK_INT>=35&&state.isTransitioningToPip())setPictureInPictureUi(true);
     }
-    @Override protected void onResume(){super.onResume();resumed=true;if(returningFromPermissions){returningFromPermissions=false;if(session==null)home("");}verifySignaling();privacyChanged();if(!isInPictureInPictureMode())enteredPictureInPicture=false;setPictureInPictureUi(isInPictureInPictureMode());updatePictureInPicture();if(ready&&!canUsePictureInPicture())prepareBackgroundSession(true);if(backgroundSession!=null)requestBackgroundNotifications();}
+    @Override protected void onResume(){super.onResume();resumed=true;if(returningFromPermissions){returningFromPermissions=false;if(session==null)home("");}verifySignaling();privacyChanged();setPictureInPictureUi(isInPictureInPictureMode());updatePictureInPicture();if(ready)prepareBackgroundSession(true);if(backgroundSession!=null)requestBackgroundNotifications();}
     // onStart marks a new visit; focus/resume callbacks must not reopen a refused notice.
     @Override protected void onPause(){resumed=false;updateClipboardFocus();dismissWindowsUnlock();if(session!=null)session.setUnlockForeground(false);syncKeyboardCapture();releaseKeys();if(controls!=null)controls.cancelMouseInput();if(video!=null)video.releaseMouse();super.onPause();}
     @Override protected void onStart(){super.onStart();foreground=true;restoreBackgroundSession();skipThemeConsent=false;ensureSignaling();showConnectionMessage();}
-    @Override protected void onStop(){cancelRetry();if(session!=null)session.stopMicrophone();dismissPrivacyUnlockDialog();if(controls!=null)controls.closeKeyboard();foreground=false;appUpdates.setEnabled(false);if(privacyDialog!=null)privacyDialog.dismiss();pageHost.finish();
+    @Override protected void onStop(){
+        if (retryConnection != null) {
+            cancelRetry();
+            if (session == null && page.equals("home") && !isFinishing()) home("Connection lost. Tap Connect to try again.");
+        }
+        if(session!=null)session.stopMicrophone();dismissPrivacyUnlockDialog();if(controls!=null)controls.closeKeyboard();foreground=false;appUpdates.setEnabled(false);if(privacyDialog!=null)privacyDialog.dismiss();pageHost.finish();
         markSignalingBackgrounded();
         if(connectionDialog!=null)connectionDialog.dismiss();
-        // Closing native PiP is an explicit end, not a request for invisible
-        // fallback. An unavailable/failed PiP can hand its live session off.
-        if(!isFinishing()&&!enteredPictureInPicture&&ready&&(backgroundSession!=null||documentSession==null)&&prepareBackgroundSession(false)){
+        // A lock can hide a PiP window too. Keep the authenticated session
+        // until Disconnect, task removal, or a real transport close.
+        if(!isFinishing()&&ready&&(backgroundSession!=null||documentSession==null)&&prepareBackgroundSession(false)){
             if (controls != null) controls.closeFileBrowser();
             captureBackgroundSession();backgroundSession.detach(this);backgroundSession.setBackground(true);
             backgroundSession.signaling=signaling;

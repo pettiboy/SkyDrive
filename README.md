@@ -8,7 +8,7 @@ Leave a document open on your Mac. Pick up your phone, put the cursor where you 
 
 [![SkyDrive shows Skydive making a packing list on a Mac in Bengaluru at the request of a phone user in London](landing/preview.jpg)](https://skydrive.somehow.dev/)
 
-> **Early access.** [Download the Mac DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.14/SkyDrive-1.7.14-mac-arm64-adhoc.dmg) and [download the signed Android APK](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.14/SkyDrive-1.7.14-android-arm64.apk). Open the DMG and drag SkyDrive to Applications. [1.7.14 release notes, source and checksums](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.14) are available on GitHub. The Apple silicon preview is ad hoc signed and unnotarized. Its microphone installer is unsigned. macOS may block either one. [Mobile 1.7.14 downloads](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.14) include an unsigned iOS developer build. End-to-end verification of this release on physical devices is pending.
+> **Early access.** [Download the Mac DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.15/SkyDrive-1.7.15-mac-arm64-adhoc.dmg) and [download the signed Android APK](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.15/SkyDrive-1.7.15-android-arm64.apk). Open the DMG and drag SkyDrive to Applications. [1.7.15 release notes, source and checksums](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15) are available on GitHub. The Apple silicon preview is ad hoc signed and unnotarized. Its microphone installer is unsigned. macOS may block either one. [Mobile 1.7.15 downloads](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15) include an unsigned iOS developer build. End-to-end verification of this release on physical devices is pending.
 
 ## See the connection
 
@@ -18,9 +18,11 @@ Leave a document open on your Mac. Pick up your phone, put the cursor where you 
 
 1. **Set up your Mac.** Allow Screen Recording. Enable Accessibility for taps and typing, or continue in view-only mode. Review the bundled microphone driver and install it if you want to send audio.
 2. **Prepare your phone.** Allow microphone access or choose **Skip for now**. The microphone stays off either way. On the Mac, choose **Show pairing code**. On the phone, tap **Scan Mac QR** and confirm the Mac’s name.
-3. **Approve the phone on your Mac.** Choose **Allow once** for this session or **Trust for future connections** to reconnect later. Decline any request you don’t recognize.
+3. **Approve the phone on your Mac.** Choose **Pair phone → Pair and connect** for one-tap access, or **Allow once** for a single session. Decline any request you don’t recognize.
 
-Each code works once and refreshes after two minutes. Before heading out, leave your Mac awake and online with SkyDrive running. Test **Reconnect** over mobile data. You can revoke a phone’s access under **Settings → Trusted phones** on the Mac.
+Each code works once and refreshes after two minutes. Leave your Mac awake and online with SkyDrive running. Test over mobile data before heading out.
+
+Each Mac pairs with one phone. Reopen SkyDrive and tap **Connect** after quitting the phone app. To change phones, use **Settings → Paired phone → Manage → Unpair** on the Mac. [See how background sessions and existing pairings work](docs/SKYDRIVE.md#return-to-your-mac).
 
 ## In a session
 

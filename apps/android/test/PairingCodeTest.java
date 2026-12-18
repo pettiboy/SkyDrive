@@ -21,6 +21,9 @@ public class PairingCodeTest {
             assert code.login.equals("invite:ABCDEF23");
             PairingCode saved=PairingCode.restore(code.save("Ab123z"));
             assert saved.secret.isEmpty() && saved.macKey.equals(code.macKey);
+            assert saved.expires == Long.MAX_VALUE && saved.login.equals("Ab123z");
+            assert saved.matches(code.id,code.macKey) && !code.matches(code.id,code.macKey);
+            assert !saved.matches("987654321",code.macKey) && !saved.matches(code.id,"different");
             for(String bad:new String[]{decoded+"|extra",decoded.replace("123456789","example.org"),
                  decoded.replace("ABCDEF23","@abcdefg"),"https://example.org",decoded.replace("SKY1","SKY2")}) {
                 try {PairingCode.parse(bad,1777777657L);throw new AssertionError();}

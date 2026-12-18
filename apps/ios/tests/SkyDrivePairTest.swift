@@ -11,6 +11,10 @@ struct SkyDrivePairTest {
         }
         precondition(pair.name == "Alex’s Mac" && pair.id == "123456789" && pair.login == "invite:ABCDEF23")
         precondition(saved.key == pair.key && saved.secret.isEmpty && saved.login == "Ab123z")
+        precondition(saved.expiry == .max && saved.matches(remote: pair.id, macKey: pair.key))
+        precondition(!pair.matches(remote: pair.id, macKey: pair.key))
+        precondition(!saved.matches(remote: "987654321", macKey: pair.key))
+        precondition(!saved.matches(remote: pair.id, macKey: "different"))
         precondition(pair.savedRecord("bad") == nil && SkyDrivePair(record: text) == nil)
         precondition(SkyDrivePair(scan: text, now: now + 120) == nil)
         precondition(SkyDrivePair(scan: text, now: now - 61) == nil)

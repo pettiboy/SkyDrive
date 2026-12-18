@@ -37,6 +37,10 @@ void GuiApplication::RelayAction(const std::string& action) {
       phone_notice_ = "Screen access and a local signing identity are required.";
       return;
     }
+    if (!trusted_devices_->List().empty()) {
+      phone_notice_ = "Unpair the current phone before pairing another.";
+      return;
+    }
     if (!HasRegistration() || !signal_connected_ || !IdConnectionsAllowed() ||
         ui_->main->get_lan_mode() || enable_self_hosted_) {
       phone_notice_ = "Connect to the default SkyDrive network and try again.";
@@ -69,13 +73,18 @@ void GuiApplication::RelayAction(const std::string& action) {
           std::chrono::steady_clock::now() >= state.deadline) continue;
       if (action == "decline") state.invalid = true;
       else {
+        if (!trusted_devices_ || !trusted_devices_->List().empty()) {
+          state.invalid = true;
+          phone_notice_ = "This Mac already has a paired phone.";
+          return;
+        }
         if (action == "trust") {
           try {
             if (std::strlen(password_saved_) != 6) throw std::runtime_error("Registration missing");
             trusted_devices_->Add(*state.verified);
             state.remember = true;
           } catch (...) {
-            phone_notice_ = "Unable to save trust. Try Allow once.";
+            phone_notice_ = "Couldn’t save pairing. Try again or connect just once.";
             return;
           }
         } else if (config_center_->IsTrustedDevicesOnly() && !state.IsTrusted(trusted_devices_.get())) {
@@ -201,7 +210,17 @@ void GuiApplication::SyncRelay() {
     if (main->get_relay_seconds()) main->set_relay_code({});
   }
   main->set_relay_seconds(scan_window_.Remaining());
-  main->set_relay_stage(!active.empty() ? "live" : !pending.empty() ? "approve" : pairing_ ? "pair" : "setup");
+  std::string stage = !active.empty() ? "live" : !pending.empty() ? "approve" : pairing_ ? "pair" : "setup";
+  if (stage == "setup" && trusted_devices_) {
+    const auto phones = trusted_devices_->List();
+    if (phones.size() == 1) {
+      stage = "paired";
+      name = phones.front().name.empty() ? "Phone" : phones.front().name;
+    } else if (!phones.empty()) {
+      stage = "review";
+    }
+  }
+  main->set_relay_stage(UiText(stage));
   main->set_relay_device(UiText(name));
   main->set_relay_notice(UiText(phone_notice_));
   main->set_relay_skydive(UiText(skydive_status_));

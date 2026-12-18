@@ -20,7 +20,7 @@ void GuiRuntime::InitializeTrustedDevices(const std::filesystem::path& directory
     login_identity_ = std::make_unique<TrustedDevices>(
         directory, cache_path_, config_center_ && config_center_->IsTrustedDevicesOnly());
     const auto phones = directory.parent_path() / "skyrelay-phones";
-    trusted_devices_ = std::make_unique<TrustedDevices>(phones, phones, false);
+    trusted_devices_ = std::make_unique<TrustedDevices>(phones, phones, false, TrustedDevices::Policy::SinglePhone);
 #else
     trusted_devices_ = std::make_unique<TrustedDevices>(
         directory, cache_path_, config_center_ && config_center_->IsTrustedDevicesOnly());
@@ -290,7 +290,8 @@ void GuiRuntime::TickControllerTrust() {
           state.invalid = !state.approved;
         } else {
           const auto proof = skydrive::Transcript(state.nonce,state.phone_nonce,state.signature);
-          if (scan_window_.Remaining() && skydrive::Equal(state.scan_proof,
+          if (trusted_devices_ && trusted_devices_->List().empty() &&
+              scan_window_.Remaining() && skydrive::Equal(state.scan_proof,
                 skydrive::Mac(scan_window_.code,proof))) {
             // Consume before displaying the prompt. A second connection
             // cannot reuse this code, even if the first is declined.

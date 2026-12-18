@@ -24,7 +24,7 @@
         <service android:name=".RemoteSessionService" android:exported="false"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Maintain a user-started remote desktop RTC/control session when picture-in-picture is unavailable. Background rendering and audio are suspended; the user can return or disconnect from the notification." />
+                android:value="Maintain a user-started remote desktop RTC/control session across app switches and screen lock. Offscreen rendering and audio are suspended; the user can return or disconnect from the notification." />
         </service>
         <!-- Only the internal QR-only scanner is part of SkyDrive. -->
         <activity android:name="com.journeyapps.barcodescanner.CaptureActivity" tools:node="remove" />

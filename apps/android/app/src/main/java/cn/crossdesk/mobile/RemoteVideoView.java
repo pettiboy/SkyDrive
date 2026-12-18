@@ -1432,6 +1432,11 @@ final class RemoteVideoView extends FrameLayout implements SurfaceHolder.Callbac
         if (Build.VERSION.SDK_INT >= 30 && surface.isValid())
             surface.setFrameRate(preferredFrameRate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
     }
+    // A locked screen can leave the same Surface alive across onStop.
+    void restoreSurface() {
+        SurfaceHolder holder = video.getHolder();
+        if (holder.getSurface().isValid()) surfaceCreated(holder);
+    }
     @Override public void surfaceCreated(SurfaceHolder holder) {
         Surface surface = holder.getSurface();
         if (preferredFrameRate != 0) applySurfaceFrameRate(surface);

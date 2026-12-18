@@ -1,8 +1,8 @@
 # SkyDrive on Mac, Android and iOS
 
-Use the [SkyDrive 1.7.14 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.14) on your Mac and phone for one-tap microphone controls.
+Use the [SkyDrive 1.7.15 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15) on your Mac and phone for one-tap reconnection and phone microphone controls.
 
-The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.14/SkyDrive-1.7.14-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
+The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.15/SkyDrive-1.7.15-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
 
 ## First connection
 
@@ -15,13 +15,19 @@ The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signe
 3. If the driver is installed but missing from the audio device list, choose **Review**. Restarting Mac audio interrupts all audio and could end an active call. Choose **Later** to keep working. Restart the whole Mac only if the installer asks. SkyDrive never starts a restart on its own.
 4. On Android or iPhone, review the privacy notice. SkyDrive uses CrossDesk’s network for discovery and signaling. Traffic may use a relay. Allow microphone access in setup or explicitly skip it. **Granting permission leaves the mic off.**
 5. Choose **Show pairing code** on the Mac. On the phone, tap **Scan Mac QR**, allow camera access and scan the Mac display. Confirm the Mac name. SkyDrive processes the QR on the phone. Keep the code private.
-6. On the Mac, check the request. Use **Allow once**, **Decline**, or **Trust for future connections**. Trust requires a second confirmation. SkyDrive shows a short-lived code for one pairing and refreshes it after two minutes.
+6. Check the phone’s identity on the Mac. Choose **Pair phone → Pair and connect** to save it. **Allow once** lasts for one session and needs another scan next time. Decline unfamiliar requests. A pairing code works once and refreshes after two minutes.
 
-For a second connection, tap **Reconnect** on a trusted phone. An untrusted phone needs a fresh scan and approval. Keep the Mac awake, online and running SkyDrive. Before leaving, test reconnection over mobile data. SkyDrive does not unlock the Mac.
+## Return to your Mac
+
+A single previously trusted phone can keep its saved pairing when you update. Earlier **Allow once** sessions require one new scan and approval.
+
+- **After quitting the phone app**, open SkyDrive and tap **Connect** under the saved Mac. Keep the Mac awake, online and running SkyDrive. Test over mobile data before leaving. SkyDrive does not unlock your Mac.
+- **Switch apps or lock your phone** to leave a session in the background. The phone mic turns off. Android uses a foreground service and offers return and disconnect controls through its notification. iOS may suspend the app. If a paired session loses its connection in the background, SkyDrive can retry on return. If the system ends the app, tap **Connect** again.
+- **End session** stops sharing and keeps your pairing. To change phones, choose **Settings → Paired phone → Manage → Unpair** and confirm on the Mac. The next phone needs its own scan and approval. If an older Mac installation has several phones, connections pause until you unpair all but one. Unpair all to start over.
 
 ## During a session
 
-- Tap **Unmute** on your phone to speak. Tap **Mute** to stop. Use **Cancel** if the mic is still connecting. Backgrounding the phone app stops sharing. If permission was skipped, allow it and tap **Unmute** again.
+- Tap **Unmute** on your phone to speak. Tap **Mute** to stop. Use **Cancel** if the mic is still connecting. Backgrounding the phone app stops microphone sharing. If permission was skipped, allow it and tap **Unmute** again.
 - When the Mac receives the first audio frames, SkyDrive selects **CrossDesk Microphone** as the Mac default for all apps. Apps with a separate input menu may need you to choose it there. Check the level meter on the Mac for incoming sound.
 - Muting keeps the virtual input silent so the Mac’s built-in microphone does not take over. **Restore input** switches back early. Disconnecting restores your previous input unless you already changed it yourself.
 - Open **More** (•••) for the keyboard, touch and trackpad modes, Mac playback and disconnect. View-only sessions omit pointer and keyboard controls.
@@ -32,7 +38,8 @@ For a second connection, tap **Reconnect** on a trusted phone. An untrusted phon
 - **No code or expired code** — Check that the default network is available, the Mac clock is correct and screen access is enabled. Show a fresh code and scan it again.
 - **Camera or microphone denied** — Open the SkyDrive app settings on the phone and allow the specific permission. Return and try again. The Mac’s **Settings** also provides a permission review.
 - **No audio** — Check the driver state on the Mac. If you skipped installation, finish it and reconnect. Check the Mac meter while speaking, then check the input in your voice app.
-- **Lost phone** — Remove the phone in **Settings → Trusted phones** on the Mac. This also ends an active trusted session. Forgetting the Mac on the phone only removes the saved connection on that phone.
+- **Lost phone** — Unpair the phone on your Mac. This ends an active session and revokes future access. **Forget** on the phone clears only the local connection.
+- **Phone reset or secure storage lost** — If unlocking the phone and choosing **Try again** fails, unpair it on the Mac and forget the saved Mac in phone settings. Pair again with a fresh code.
 
 ## Private verification
 
@@ -44,11 +51,11 @@ python3 -B -m unittest discover -s apps/ios/tests -p '*_test.py'
 python3 apps/android/test/run_native.py
 ```
 
-Before a stable release, verify on dedicated hardware with an approved test account. Test camera scanning, permission denial and recovery, one-time approval, trusted return over cellular, revocation, view-only control blocking, live audio and input restoration, sleep and reconnect, and Skydive launch and voice input. Exercise driver installation and restart only during an approved maintenance window. Sign both mobile releases and sign and notarize the Mac distribution with the appropriate identities. Review the inherited license and source delivery requirements before distributing.
+Before a stable release, verify on dedicated hardware with an approved test account. Test camera scanning, permission denial and recovery, one-time approval, trusted return over cellular, switching apps, locking while in picture-in-picture, force-quitting and tapping Connect, second-phone rejection, revocation, view-only control blocking, live audio and input restoration, sleep and reconnect, and Skydive launch and voice input. Exercise driver installation and restart only during an approved maintenance window. Sign both mobile releases and sign and notarize the Mac distribution with the appropriate identities. Review the inherited license and source delivery requirements before distributing.
 
 ## Source for Mac and Android downloads
 
-For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [1.7.14 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.14), use `SkyDrive-1.7.14-source.tar.gz` with the unchanged [library sources](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip). For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
+For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [1.7.15 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15), use `SkyDrive-1.7.15-source.tar.gz` with the unchanged [library sources](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip). For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
 
 Build from a clean, recorded commit and capture the exact dependency revisions. For this fork, prepare the following material for each release.
 
@@ -69,9 +76,9 @@ From the repository root, follow the [Mac prerequisites](BUILD_EN.md#macos) and 
 
 ```sh
 export MACOSX_DEPLOYMENT_TARGET=14.0
-xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.14 --USE_CUDA=false -y
+xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.15 --USE_CUDA=false -y
 xmake b crossdesk
-SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.14
+SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.15
 ```
 
 The app-only build creates a new `build/skydrive.XXXXXXXX/SkyDrive.app` each time with ad-hoc signing by default. The build leaves running copies alone. The bundled audio driver, executable and some settings retain CrossDesk names. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyDrive.

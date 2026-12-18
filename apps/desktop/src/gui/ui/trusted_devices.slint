@@ -118,6 +118,7 @@ export component TrustedDevicesDialog inherits Rectangle {
     in property <string> copy-notice;
     in-out property <string> pairing-input;
     private property <bool> local-fingerprint-open: false;
+    private property <string> unpair-key;
     callback close;
     callback action(string, string, string);
     background: UiTheme.scrim(#15223835);
@@ -137,7 +138,7 @@ export component TrustedDevicesDialog inherits Rectangle {
         height: min(400px, parent.height - 32px);
         min-width: 0px; max-width: parent.width - 32px;
         min-height: 0px; max-height: parent.height - 32px;
-        title: root.phones ? "Trusted phones" : TrustStrings.title; close-label: TrustStrings.close;
+        title: root.phones ? (root.devices.length > 1 ? "Review phones" : "Paired phone") : TrustStrings.title; close-label: TrustStrings.close;
         close => { root.close(); }
         ScrollView {
             x: 24px; y: 64px;
@@ -153,7 +154,9 @@ export component TrustedDevicesDialog inherits Rectangle {
                 width: max(0px, parent.visible-width - dialog.scrollbar-gutter); height: self.preferred-height;
                 spacing: 16px; padding: 0px; alignment: start;
                 if root.phones: Text {
-                    text: root.error != "" ? root.error : "Remove a phone to end its session and require a new scan.";
+                    text: root.error != "" ? root.error : root.devices.length > 1
+                        ? "Connections paused. Only the last phone you keep will be able to connect."
+                        : "Unpairing ends the session and requires a fresh QR code to connect again.";
                     color: root.error != "" ? UiTheme.error-text(#b33c39) : WorkbenchStyle.muted;
                     font-size: 13px; wrap: word-wrap;
                 }
@@ -211,13 +214,21 @@ export component TrustedDevicesDialog inherits Rectangle {
                         outline-color: UiSurface.edge; border-radius: UiRadius.control;
                         Text {
                             x: 14px; width: parent.width - 28px; height: parent.height;
-                            text: TrustStrings.empty; font-size: 12px; color: WorkbenchStyle.muted;
+                            text: root.phones ? "No phone paired" : TrustStrings.empty; font-size: 12px; color: WorkbenchStyle.muted;
                             horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap;
                         }
                     }
                     for device in root.devices: DeviceRow {
-                        device: device; action-text: TrustStrings.remove;
-                        action => { root.action("remove", device.remote-id, device.public-key); }
+                        device: device;
+                        action-text: !root.phones ? TrustStrings.remove : root.unpair-key == device.public-key ? "Confirm unpair" : "Unpair…";
+                        action => {
+                            if root.phones && root.unpair-key != device.public-key {
+                                root.unpair-key = device.public-key;
+                            } else {
+                                root.unpair-key = "";
+                                root.action("remove", device.remote-id, device.public-key);
+                            }
+                        }
                     }
                 }
                 if !root.phones && root.candidates.length > 0: VerticalLayout {

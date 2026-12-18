@@ -56,8 +56,8 @@ struct PrivateText {
 
 TrustedDevices::TrustedDevices(const std::filesystem::path& directory,
                                const std::filesystem::path& cache,
-                               bool require_existing)
-    : path_(directory / "devices.json") {
+                               bool require_existing, Policy policy)
+    : path_(directory / "devices.json"), policy_(policy) {
   private_file::EnsureDirectory(directory);
   const bool exists = std::filesystem::symlink_status(path_).type() !=
                       std::filesystem::file_type::not_found;
@@ -261,6 +261,9 @@ const char* TrustedDevices::ProofFailureReason(ProofFailure failure) {
 
 bool TrustedDevices::Contains(const std::string& public_key) const {
   std::lock_guard lock(mutex_);
+  // Keep legacy lists intact for review, but authorize nobody until the
+  // owner explicitly narrows a multi-phone list to one identity.
+  if (policy_ == Policy::SinglePhone && devices_.size() != 1) return false;
   return devices_.count(public_key) != 0;
 }
 std::vector<TrustedDevices::Device> TrustedDevices::List() const {
@@ -281,6 +284,8 @@ void TrustedDevices::Add(const Device& device) {
   Require(IsHex(device.public_key, 32) && Label(device.name) && Label(device.device_id));
   std::lock_guard lock(mutex_);
   const auto existing = devices_.find(device.public_key);
+  if (policy_ == Policy::SinglePhone)
+    Require(devices_.empty() || (devices_.size() == 1 && existing != devices_.end()));
   if (existing != devices_.end() && existing->second == device) return;
   Require(existing != devices_.end() || devices_.size() < kMaxTrustedDevices);
   auto next = devices_;
@@ -305,6 +310,8 @@ void TrustedDevices::Replace(const std::vector<Device>& devices) {
   }
   std::lock_guard lock(mutex_);
   if (next == devices_) return;
+  // Bulk identity sync must never enroll, replace or clear a Mac's phone.
+  Require(policy_ != Policy::SinglePhone);
   Save(next);
   devices_.swap(next);
 }

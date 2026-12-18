@@ -538,6 +538,8 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
             connectionFailureMessage = "The code expired. Scan the current code on your Mac."
             return
         }
+        resumeTarget = nil
+        returningFromBackground = false
         pair = code
         connectingName = code.name
         remoteID = code.id
@@ -567,7 +569,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
                ConnectionCredentialStore.save(password: record, for: Self.pairedAccount) {
                 usingSavedCredential = true
             } else {
-                relayIssue = "Connected once. This iPhone could not save the Mac in Keychain."
+                relayIssue = "Couldn’t save this Mac in Keychain. Unpair the phone on your Mac before scanning again."
             }
         }
         self.pair = nil
@@ -671,6 +673,9 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     private var expectedHostKey = ""
     private var verifiedHostKey = ""
     private var usingSavedCredential = false
+    // Memory only. A cold launch always waits for Connect.
+    private var returningFromBackground = false
+    private var resumeTarget: (id: String, key: String)?
     struct HostKeyChange: Equatable {
         let target: String
         let expected: String
@@ -793,10 +798,25 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
         privacyNotice.didBecomeActive(hasNetworkConsent: hasNetworkConsent)
         refreshRecentConnectionPresenceAfterForeground()
         resumeVideoAfterForeground()
+        resumeInterruptedSession()
         syncLocalClipboard()
     }
 
+    private func resumeInterruptedSession() {
+        guard appIsActive, let target = resumeTarget else { return }
+        resumeTarget = nil
+        guard canStartConnection, hasNetworkConsent else { return }
+        guard let record = try? ConnectionCredentialStore.password(for: Self.pairedAccount),
+              let saved = SkyDrivePair(record: record),
+              saved.matches(remote: target.id, macKey: target.key) else {
+            connectionFailureMessage = "Session paused. Unlock this device and check your saved Mac."
+            return
+        }
+        pairMac(saved)
+    }
+
     func applicationDidEnterBackground() {
+        returningFromBackground = isConnected && usingSavedCredential
         appIsActive = false
         cancelWindowsUnlock()
         stopMicrophone()
@@ -1124,6 +1144,8 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
     }
 
     private func resetConnection() {
+        resumeTarget = nil
+        returningFromBackground = false
         admissionTimeout?.cancel()
         pair = nil
         password = ""
@@ -2164,10 +2186,21 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
             updateAudioPlayback()
             AppOrientation.setSessionOrientation(preferences.orientation)
         case 2: connectionStatus = NSLocalizedString("正在收集 ICE 候选", comment: "")
+        case 3 where returningFromBackground, 4 where returningFromBackground:
+            // Retry only a lost transport from an already admitted paired session.
+            // A close, denial or failed retry always returns to the home screen.
+            let target = (id: activeRemoteID, key: expectedHostKey)
+            resetConnection()
+            resumeTarget = target
+            resumeInterruptedSession()
         case 3, 4, 5:
-            finishConnection(withError: "Session ended. Check the Mac and reconnect, or scan a new code.")
+            finishConnection(withError: usingSavedCredential
+                ? "Session ended. Keep SkyDrive open on the Mac and tap Connect to try again."
+                : "Session ended. Scan a fresh code for another session.")
         case 6:
-            finishConnection(withError: "Access expired or was removed. Scan a new SkyDrive code on your Mac.")
+            finishConnection(withError: usingSavedCredential
+                ? "Check Paired phone on the Mac. To pair again, unpair there and forget this Mac in Settings."
+                : "Code expired. Scan a new code on your Mac.")
         case 7, 8, 9:
             finishConnection(withError: "Mac unavailable. Check that it is awake and SkyDrive is online.")
         default: connectionStatus = NSLocalizedString("未知连接状态", comment: "")
@@ -2252,6 +2285,7 @@ final class RemoteSessionModel: NSObject, ObservableObject, CrossDeskRTCBridgeDe
             }
             return
         }
+        returningFromBackground = false
         cancelVideoRecovery()
         videoFrameID &+= 1
         setVideoFrame(RemoteVideoFrame(

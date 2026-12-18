@@ -102,6 +102,7 @@ private struct RelayHome: View {
     @AppStorage("skyrelay.skipMic") private var skipped = false
     @State private var mic = AVAudioSession.sharedInstance().recordPermission
     @State private var saved: SkyDrivePair?
+    @State private var savedUnavailable = false
     @State private var scanned: SkyDrivePair?
     @State private var scanning = false
     @State private var confirming = false
@@ -129,13 +130,17 @@ private struct RelayHome: View {
                         if session.isConnecting {
                             ProgressView().controlSize(.large)
                             title("Connecting to " + session.connectingName,
-                                  "Approve this phone on your Mac if asked. Your microphone is off.")
+                                  saved == nil ? "Choose Pair phone on your Mac. Your mic is off." : "Verifying your Mac. Your mic is off.")
                             Button("Cancel", role: .cancel) { session.disconnect() }
                         } else if !session.hasNetworkConsent {
                             symbol("lock.shield")
                             title("Connect to your Mac", "Review how SkyDrive uses the network before pairing.")
                             primary("Review privacy notice", action: session.showPrivacyNotice)
-                        } else if needsMic {
+                        } else if savedUnavailable {
+                            symbol("lock")
+                            title("Saved Mac unavailable", "Unlock your device and try again. Your pairing hasn’t been cleared.")
+                            primary("Try again", action: refresh)
+                        } else if needsMic && saved == nil {
                             symbol("mic.slash")
                             title("Set up your microphone",
                                   "Allow microphone access now and finish the driver setup on your Mac. Start muted. Tap Unmute to use this phone as your Mac’s microphone.")
@@ -144,10 +149,9 @@ private struct RelayHome: View {
                         } else {
                             symbol(saved == nil ? "qrcode.viewfinder" : "desktopcomputer")
                             title(saved?.name ?? "Connect to your Mac",
-                                  saved == nil ? "Open SkyDrive on your Mac and show its pairing code. Scan it here with your camera." : "Keep SkyDrive open on your Mac. Tap Unmute when connected to use your phone mic.")
+                                  saved == nil ? "Scan once, then choose Pair phone on your Mac for one-tap access." : "Paired · Keep SkyDrive open on your Mac. Your mic starts off.")
                             if let saved {
-                                primary("Reconnect") { session.pairMac(saved) }
-                                Button("Scan another Mac", action: scan).frame(minHeight: 44)
+                                primary("Connect") { session.pairMac(saved) }
                             } else {
                                 primary("Scan Mac QR", action: scan)
                             }
@@ -202,7 +206,7 @@ private struct RelayHome: View {
                 if let scanned { session.pairMac(scanned) }
                 scanned = nil
             }
-        } message: { Text("Only connect to a code on your own Mac. Your microphone stays off.") }
+        } message: { Text("Only scan your own Mac. Choose Pair phone on the Mac to save access. Your mic stays off.") }
     }
 
     private var preferences: some View {
@@ -213,9 +217,9 @@ private struct RelayHome: View {
                 }
                 Button("Camera settings", action: openAppSettings)
             }
-            if let saved {
+            if saved != nil || savedUnavailable {
                 Section("Saved Mac") {
-                    Button("Forget " + saved.name, role: .destructive) { forgetting = true }
+                    Button("Forget " + (saved?.name ?? "saved Mac"), role: .destructive) { forgetting = true }
                 }
             }
             Section {
@@ -236,10 +240,11 @@ private struct RelayHome: View {
             Button("Forget", role: .destructive) {
                 if ConnectionCredentialStore.removePassword(for: RemoteSessionModel.pairedAccount) {
                     saved = nil
+                    savedUnavailable = false
                 } else { error = "Could not remove the saved Mac. Try again." }
                 settings = false
             }
-        } message: { Text("This removes the connection from this device. Remove this phone in SkyDrive on the Mac to revoke its access.") }
+        } message: { Text("This clears the saved connection on this device. On the Mac, choose Settings → Paired phone → Unpair before pairing again.") }
     }
 
     private func symbol(_ name: String) -> some View {
@@ -267,7 +272,11 @@ private struct RelayHome: View {
         do {
             let record = try ConnectionCredentialStore.password(for: RemoteSessionModel.pairedAccount)
             saved = record.flatMap(SkyDrivePair.init(record:))
-        } catch { self.error = "Unlock your device to access the saved Mac, or scan again." }
+            savedUnavailable = record != nil && saved == nil
+        } catch {
+            saved = nil
+            savedUnavailable = true
+        }
     }
     private func requestMic() {
         guard mic == .undetermined else { openAppSettings(); return }

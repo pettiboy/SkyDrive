@@ -42,6 +42,10 @@ struct SkyDrivePair {
         self.expiry = expiry
     }
 
+    func matches(remote: String, macKey: String) -> Bool {
+        secret.isEmpty && id == remote && key == macKey
+    }
+
     func savedRecord(_ credential: String) -> String? {
         guard Self.matches(credential, "[A-Za-z0-9]{6}") else { return nil }
         return [id,key,credential,name].joined(separator: "|")

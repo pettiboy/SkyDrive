@@ -28,6 +28,9 @@ final class PairingCode {
         String mac=new String(bytes,StandardCharsets.UTF_8).replaceAll("[\\p{C}|]","").trim();
         return new PairingCode(p[1],mac.isEmpty()?"Mac":mac,p[4],p[5],"invite:"+p[2],expiry);
     }
+    boolean matches(String remote, String key) {
+        return secret.isEmpty() && id.equals(remote) && macKey.equals(key);
+    }
     String save(String credential) {
         if (!credential.matches("[A-Za-z0-9]{6}")) throw new IllegalArgumentException();
         return id+"|"+macKey+"|"+credential+"|"+name;

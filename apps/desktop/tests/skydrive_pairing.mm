@@ -12,8 +12,10 @@ int main(int argc, char** argv) {
   using Phone = mobile_controller::DeviceTrustIdentity;
   assert(argc == 2);
   auto directory = std::filesystem::path(argv[1]);
-  TrustedDevices host(directory/"trust",directory/"trust");
-  Phone phone(Phone::GeneratePrivateKey());
+  constexpr auto single = TrustedDevices::Policy::SinglePhone;
+  TrustedDevices host(directory/"trust",directory/"trust",false,single);
+  const auto originalKey = Phone::GeneratePrivateKey();
+  Phone phone(originalKey);
   const auto nonce = TrustedDevices::Nonce();
   const auto attempt = skydrive::Random(), secret = skydrive::Random();
   const auto challenge = nlohmann::json{{"type","device_trust_challenge"},
@@ -29,10 +31,36 @@ int main(int argc, char** argv) {
   auto transcript = skydrive::Transcript(nonce,attempt,proof.at("signature"));
   assert(!skydrive::Equal(skydrive::Mac(secret,transcript),skydrive::Mac(skydrive::Random(),transcript)));
   assert(proof.at("skyrelay_scan") == skydrive::Mac(secret,transcript));
-  auto returning = nlohmann::json::parse(skydrive::PhoneProof(phone,challenge,"987654321","iPhone",attempt,""));
-  assert(returning.at("skyrelay_scan") == "" && TrustedDevices::Verify(returning,nonce));
   host.Add(*verified);
-  TrustedDevices reopened(directory/"trust",directory/"trust");
+  TrustedDevices reopened(directory/"trust",directory/"trust",true,single);
+  // Fresh instances, new nonces and no QR. Use the same name and device ID
+  // for both phones to check that only the installation key grants access.
+  Phone restarted(originalKey), second(Phone::GeneratePrivateKey());
+  const auto freshNonce = TrustedDevices::Nonce(), freshAttempt = skydrive::Random();
+  const auto freshChallenge = nlohmann::json{{"type","device_trust_challenge"},
+      {"version",1},{"nonce",freshNonce}}.dump();
+  auto request = [&](Phone& p) {
+    auto response = nlohmann::json::parse(skydrive::PhoneProof(p,freshChallenge,
+        "987654321","Test phone",freshAttempt,""));
+    assert(response.at("skyrelay_scan") == "");
+    return TrustedDevices::Verify(response,freshNonce).value();
+  };
+  auto returning = request(restarted), other = request(second);
+  assert(reopened.Contains(returning.public_key) && !reopened.Contains(other.public_key));
+  reopened.Add(returning);
+  try { reopened.Add(other); assert(false); } catch (const std::runtime_error&) {}
+  try { reopened.Replace({other}); assert(false); } catch (const std::runtime_error&) {}
+  assert(reopened.List().size() == 1 && reopened.Contains(returning.public_key));
+  auto returnMessage = "SkyRelay/admit/" + freshAttempt + "/view/";
+  auto reply = nlohmann::json{{"type","skyrelay_admit"},{"ticket",""},{"control",false},
+                              {"signature",reopened.Sign(returnMessage)}};
+  auto result = skydrive::VerifyAdmission(reply,host.PublicKey(),freshAttempt,"");
+  assert(!result.control && result.credential.empty());
+  legacy.Add(other);
+  TrustedDevices multi(directory/"legacy",directory/"old-cache",true,single);
+  assert(multi.List().size() == 2 && !multi.Contains(returning.public_key) && !multi.Contains(other.public_key));
+  multi.Remove(other.public_key);
+  assert(multi.Contains(returning.public_key));
   assert(reopened.PublicKey() == host.PublicKey() && reopened.Contains(verified->public_key));
   assert(host.Contains(verified->public_key));
   const auto ticket = skydrive::Credential(true,secret,"Ab123z");
@@ -53,8 +81,12 @@ int main(int argc, char** argv) {
   auto bad = ticket;
   bad.back() = bad.back()=='0'?'1':'0';
   try { skydrive::Credential(false,secret,bad); assert(false); } catch (std::runtime_error&) {}
-  host.Remove(verified->public_key);
-  assert(!host.Contains(verified->public_key));
+  reopened.Remove(verified->public_key);
+  assert(!reopened.Contains(returning.public_key));
+  reopened.Add(other);
+  TrustedDevices replaced(directory/"trust",directory/"trust",true,single);
+  assert(!replaced.Contains(returning.public_key) && replaced.Contains(other.public_key));
+  std::cout << "PASS: single-phone enrollment, restart, QR-free return, legacy review and unpair\n";
   const auto wire = "SKY1|123456789|ABCDEF23|1777777777|"+host.PublicKey()+"|"+secret+"|"+skydrive::Hex("Alex’s Mac");
   unsigned side=0;
   auto pixels=skydrive::MakePairingQR(wire,side);

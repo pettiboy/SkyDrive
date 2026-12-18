@@ -40,6 +40,7 @@ export component SkyDrive inherits Rectangle {
     in property <bool> switched;
     in property <bool> chat;
     in property <bool> automatic;
+    in property <bool> online;
     in property <string> stage;
     in property <string> device;
     in property <string> notice;
@@ -142,6 +143,23 @@ export component SkyDrive inherits Rectangle {
                 y: 354px; x: 160px; width: 204px; height: 28px; text: "Continue with view only"; clicked => { root.skip-control = true; }
             }
         }
+        if !root.settings && !root.reviewing && root.stage == "paired": Rectangle {
+            Heading { y: 22px; text: !root.screen ? "Screen access needed" : root.online ? "Ready to connect" : "Waiting for network"; }
+            Hint { y: 65px; text: !root.screen ? "Allow Screen Recording to resume sharing. Your phone is still paired."
+                : root.online ? "Open SkyDrive on your phone and tap Connect. No QR code needed."
+                : "Check your Mac’s connection. Your phone is still paired."; }
+            Row { y: 122px; title: root.device; detail: "Only this phone can connect."; action: "Manage"; select => { root.act("manage"); } }
+            Row { y: 176px; title: "Screen Recording"; detail: root.screen ? "Sharing starts when your phone connects." : "Required to show your Mac.";
+                action: root.screen ? "Allowed" : root.screen-requested ? "Settings" : "Allow"; done: root.screen; select => { root.act("screen"); } }
+            Row { y: 230px; title: "Remote control"; detail: root.control ? "Touch and keyboard enabled." : "View only. Allow Accessibility for control.";
+                action: root.control ? "Allowed" : root.control-requested ? "Settings" : "Allow"; done: root.control; select => { root.act("control"); } }
+            Hint { y: 302px; text: "Changing phones? Choose Manage to unpair this phone first."; }
+        }
+        if !root.settings && !root.reviewing && root.stage == "review": Rectangle {
+            Heading { y: 80px; text: "Choose one phone to keep"; }
+            Hint { y: 135px; height: 64px; text: "This Mac has several saved phones. Connections are paused until you unpair all but one. Unpair all to start over."; }
+            WorkbenchButton { y: 226px; width: parent.width; height: 40px; primary: true; text: "Review phones"; clicked => { root.act("manage"); } }
+        }
         if !root.settings && root.stage == "pair": Rectangle {
             Heading { y: 0px; text: "Connect your phone"; }
             Hint { y: 30px; text: "In SkyDrive on your phone, choose Scan Mac QR."; }
@@ -154,14 +172,14 @@ export component SkyDrive inherits Rectangle {
             }
         }
         if root.stage == "approve": Rectangle {
-            Heading { y: 52px; text: "Allow this phone to connect?"; }
+            Heading { y: 52px; text: "Pair this phone with your Mac?"; }
             Heading { y: 109px; text: root.device; color: WorkbenchStyle.accent; }
             Hint { y: 150px; text: root.control ? "This phone can see and control your Mac. Unmuting switches your Mac input." : "View only. Unmuting on the phone switches your Mac audio input."; }
             HorizontalLayout { x: 0px; width: parent.width; y: 212px; height: 40px; spacing: 12px;
                 WorkbenchButton { width: 256px; text: "Decline"; clicked => { root.act("decline"); } }
-                WorkbenchButton { width: 256px; text: "Allow once"; primary: true; clicked => { root.act("once"); } }
+                WorkbenchButton { width: 256px; text: "Pair phone…"; primary: true; clicked => { root.sheet = "trust"; } }
             }
-            WorkbenchButton { y: 272px; x: 104px; width: 316px; height: 36px; text: "Trust for future connections…"; clicked => { root.sheet = "trust"; } }
+            WorkbenchButton { y: 272px; x: 104px; width: 316px; height: 36px; text: "Allow once · Scan again next time"; clicked => { root.act("once"); } }
         }
         if !root.settings && root.stage == "live": Rectangle {
             Heading { y: 0px; text: "Connected to " + root.device; }
@@ -196,7 +214,7 @@ export component SkyDrive inherits Rectangle {
         if root.settings && !root.reviewing: Rectangle {
             Heading { y: 0px; text: "Connection settings"; }
             Row { y: 58px; title: "Open Skydive on connect"; detail: "Use Control + Space after approval. Reuse an open session."; action: root.automatic ? "Turn off" : "Turn on"; select => { root.act("auto"); } }
-            Row { y: 112px; title: "Trusted phones"; detail: "Review identities or remove future access."; action: "Manage"; select => { root.act("manage"); } }
+            Row { y: 112px; title: "Paired phone"; detail: "Review or unpair your phone."; action: "Manage"; select => { root.act("manage"); } }
             Row { y: 166px; title: "Permissions and audio"; detail: "Review access or finish microphone setup."; action: "Review"; select => { root.reviewing = true; } }
             Row { y: 220px; title: "Sound"; detail: "Check your Mac’s current input."; action: "Sound settings"; select => { root.act("sound"); } }
             Row { y: 274px; title: "About SkyDrive"; detail: "Privacy, licenses and source details"; action: "About"; select => { root.act("about"); } }
@@ -208,16 +226,16 @@ export component SkyDrive inherits Rectangle {
         TouchArea {}
         Rectangle {
             x: 100px; y: 109px; width: parent.width - 200px; height: 254px; border-radius: 18px; background: WorkbenchStyle.surface;
-            Heading { y: 18px; font-size: 19px; text: root.sheet == "network-settings" ? "Allow local connections?" : root.sheet == "trust" ? "Trust this phone?" : root.sheet == "driver" ? "Install the audio driver?" : root.sheet == "reload" ? "Mac audio is still starting" : root.sheet == "end" ? "End this session?" : "Use your phone as the mic"; }
+            Heading { y: 18px; font-size: 19px; text: root.sheet == "network-settings" ? "Allow local connections?" : root.sheet == "trust" ? "Pair for one-tap access?" : root.sheet == "driver" ? "Install the audio driver?" : root.sheet == "reload" ? "Mac audio is still starting" : root.sheet == "end" ? "End this session?" : "Use your phone as the mic"; }
             Hint { x: 30px; y: 57px; width: parent.width - 60px; height: 88px;
                 text: root.sheet == "network-settings" ? "In System Settings, go to Privacy & Security → Local Network. Turn on SkyDrive (formerly SkyRelay). Leave Skydive unchanged. Return here to check again."
-                    : root.sheet == "trust" ? "Allow future access while SkyDrive runs. Your phone will save an encrypted connection credential. Remove trust in Settings at any time."
+                    : root.sheet == "trust" ? "Only this phone will be able to connect, without a new QR code or approval. It will save the connection securely. Unpair it on this Mac to revoke access."
                     : root.sheet == "driver" ? root.driver ? "The included CrossDesk Microphone driver adds a virtual input. macOS will ask for administrator approval." : "The installer is missing. Reinstall the complete SkyDrive package."
                     : root.sheet == "reload" ? "SkyDrive checks again automatically. Keep sharing now, or restart Mac audio after your call. Restart the Mac only if the installer asks."
                     : root.sheet == "end" ? "Stop sharing your screen and microphone. Restore the previous input if SkyDrive switched it."
                     : "Tap Unmute on your phone. SkyDrive switches the Mac input for all apps. Mute keeps it silent. Disconnect to restore the previous input."; }
             WorkbenchButton { x: 32px; y: 151px; width: parent.width - 64px; height: 36px; primary: true;
-                text: root.sheet == "network-settings" ? "Open System Settings" : root.sheet == "trust" ? "Trust and connect" : root.sheet == "driver" ? "Install driver" : root.sheet == "reload" ? "Review audio restart…" : root.sheet == "end" ? "End session" : "Got it";
+                text: root.sheet == "network-settings" ? "Open System Settings" : root.sheet == "trust" ? "Pair and connect" : root.sheet == "driver" ? "Install driver" : root.sheet == "reload" ? "Review audio restart…" : root.sheet == "end" ? "End session" : "Got it";
                 enabled: root.sheet != "driver" || root.driver;
                 clicked => { if root.sheet != "audio" { root.act(root.sheet == "reload" ? "restart-audio" : root.sheet); } root.sheet = ""; }
             }

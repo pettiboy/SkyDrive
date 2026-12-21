@@ -24,7 +24,7 @@ For a smoke test, use a unique address at `example.invalid`, check that the form
 
 ## Native downloads
 
-The [1.7.15 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15) includes Mac, Android and iOS downloads. [downloads.sha256](downloads.sha256) includes the local Mac ZIP used to create the DMG. Only the DMG is distributed as a Mac binary for 1.7.15. The two platform buttons link directly to the Mac preview and Android APK. Keep native packages out of the Firebase web root. Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
+Use the [1.7.16 Mac preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.16) alongside [1.7.15 for Android and iOS](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15). [downloads.sha256](downloads.sha256) includes the local Mac ZIP used to create the DMG. Only the DMG is distributed as a Mac binary for 1.7.16. The two platform buttons link directly to the Mac preview and Android APK. Keep native packages out of the Firebase web root. Verify them with `shasum -a 256 -c` from the release directory. The Spark plan [restricts executable downloads](https://firebase.google.com/docs/hosting/faq-and-troubleshooting).
 
 Android version 1.7.15 (15) uses the release certificate with SHA-256 fingerprint `0924970d459a679033cc5da5a1b011d72887ba6b5849145c6334ce28bf9a6607`. Verify future APKs with Android SDK apksigner. Keep credentials outside the repository and staging folder. The iOS developer ZIP is unsigned. The Mac preview is ad hoc signed. Keep the signing warning visible until a notarized release replaces it.
 
@@ -33,7 +33,7 @@ Android version 1.7.15 (15) uses the release certificate with SHA-256 fingerprin
 On macOS with Xcode command line tools and Python 3.10+, run this from the repository root. Supply the verified Mac staging ZIP. The output goes next to the ZIP. The script refuses to replace an existing DMG.
 
 ```sh
-python3 scripts/build_skydrive_dmg.py /path/to/SkyDrive-1.7.15-mac-arm64-adhoc.zip
+python3 scripts/build_skydrive_dmg.py /path/to/SkyDrive-1.7.16-mac-arm64-adhoc.zip
 ```
 
 The builder verifies the ZIP against `landing/downloads.sha256`, loads two hash-pinned Python wheels in a temporary directory, and draws a Retina Finder background using the site's artwork. It creates a compressed, read-only HFS+ image, checks the Applications link and icon locations, compares every app file to the ZIP and verifies the existing app signature. No Finder automation, signing keys or paid services are needed. Each build has fresh volume metadata and a new digest. Publish the verified image and update both checksum lists together. Keep the staging ZIP local.

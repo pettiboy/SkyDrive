@@ -1,12 +1,13 @@
 # SkyDrive on Mac, Android and iOS
 
-Use the [SkyDrive 1.7.15 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15) on your Mac and phone for one-tap reconnection and phone microphone controls.
+Use [SkyDrive 1.7.16 for Mac](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.16) and [1.7.15 for mobile](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15) for one-tap reconnection and phone microphone controls.
 
-The Mac preview requires Apple silicon and macOS 14 or later. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.15/SkyDrive-1.7.15-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
+The Mac preview targets Apple silicon and macOS 14 or later. Tests ran on macOS 26 only. Some linked libraries were compiled for macOS 26, so compatibility with earlier versions is unverified. It is ad hoc signed and unnotarized. The optional microphone installer is unsigned. macOS may block either one. Open the [DMG](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.16/SkyDrive-1.7.16-mac-arm64-adhoc.dmg), drag SkyDrive to Applications, then open it from Applications. If Apple cannot verify the app, choose **Done** and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only approve an exception for a copy you trust. Stop if macOS reports malware or damage. The Android APK is release-signed for ARM64 devices running Android 8 or later. The iOS developer ZIP requires signing and provisioning before installation.
 
 ## First connection
 
 1. Open SkyDrive on the Mac. Allow **Screen Recording** to share the display. If macOS asks you to quit and reopen, do that before pairing. **Accessibility** enables the pointer and keyboard. Choose **Continue with view only** to skip control.
+   - In either permission list, turn on **SkyDrive** if it’s already there. If it’s missing, drag the **SkyDrive** row from the setup guide into the list or click **+** and choose SkyDrive from Applications. Leave **Skydive** unchanged.
    - On macOS 15 or later, **Show pairing code** also checks whether SkyDrive can connect directly on the local network. Use **Check now** to test earlier. The check does not send data to another device. Pairing can continue over the internet.
    - macOS normally prompts only on the first local connection attempt. If it reports a block, choose **Review** and check **System Settings → Privacy & Security → Local Network → SkyDrive**. Return to SkyDrive to check again. If the network is unavailable, reconnect to Wi-Fi or Ethernet and choose **Try again**. The app reports whether a local connection is available at the time of the check.
    - **Mac microphone** requests permission to use Mac input. It is optional and separate from receiving a phone microphone. The request itself does not capture audio.
@@ -55,7 +56,7 @@ Before a stable release, verify on dedicated hardware with an approved test acco
 
 ## Source for Mac and Android downloads
 
-For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [1.7.15 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15), use `SkyDrive-1.7.15-source.tar.gz` with the unchanged [library sources](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip). For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
+For network distribution under [GPLv3 sections 1 and 6(d)](../LICENSE), provide recipients equivalent access to the matching source at no extra charge. For the [1.7.16 Mac preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.16), use `SkyDrive-1.7.16-source.tar.gz` with the same library sources as 1.7.15. For the [1.7.15 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.15), use `SkyDrive-1.7.15-source.tar.gz` with the unchanged [library sources](https://github.com/pettiboy/SkyDrive/releases/download/v1.7.12/SkyDrive-1.7.12-libraries.zip). For the [1.7.12 preview](https://github.com/pettiboy/SkyDrive/releases/tag/v1.7.12), download both `SkyDrive-1.7.12-source.tar.gz` and `SkyDrive-1.7.12-libraries.zip`. Verify them against `SHA256SUMS` and follow the included `BUILD.md`. GitHub’s automatic source archives omit dependency inputs.
 
 Build from a clean, recorded commit and capture the exact dependency revisions. For this fork, prepare the following material for each release.
 
@@ -76,9 +77,9 @@ From the repository root, follow the [Mac prerequisites](BUILD_EN.md#macos) and 
 
 ```sh
 export MACOSX_DEPLOYMENT_TARGET=14.0
-xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.15 --USE_CUDA=false -y
+xmake f -c -m release --target_minver=14.0 --CROSSDESK_VERSION=1.7.16 --USE_CUDA=false -y
 xmake b crossdesk
-SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.15
+SKYDRIVE_APP_ONLY=1 bash apps/desktop/scripts/macos/pkg_arm64.sh 1.7.16
 ```
 
 The app-only build creates a new `build/skydrive.XXXXXXXX/SkyDrive.app` each time with ad-hoc signing by default. The build leaves running copies alone. The bundled audio driver, executable and some settings retain CrossDesk names. The regular upstream installer targets CrossDesk, so use the app-only command above for SkyDrive.

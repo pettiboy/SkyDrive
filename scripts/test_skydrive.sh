@@ -4,6 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+xcrun clang++ -std=c++20 -fobjc-arc -framework AppKit -framework CoreGraphics \
+  apps/desktop/tests/macos_permission_guide_test.mm -o "$work/permission-guide"
+"$work/permission-guide"
+echo "PASS: Mac permission guide layout, drag payload and dismissal"
 zxing=$(find "$HOME/.gradle/caches/modules-2/files-2.1/com.google.zxing/core/3.5.4" -name '*.jar' | head -1)
 json=$(find apps/android/.native/packages/n/nlohmann_json -path '*/include/nlohmann/json.hpp' | head -1)
 crypto_root="${OPENSSL_PREFIX:-$(brew --prefix openssl@3)}"

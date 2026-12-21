@@ -74,13 +74,13 @@ export component SkyDrive inherits Rectangle {
             Hint { y: 32px; height: 24px; text: root.reviewing ? "Change access in System Settings → Privacy & Security." : root.chat ? "ChatGPT found · Choose Skydive in its sidebar for voice control." : "Skydive needs ChatGPT on macOS 26 or later. You can still pair."; }
             Row {
                 y: 56px; height: 49px; title: "Screen Recording"; done: root.screen;
-                detail: root.screen-requested && !root.screen ? "Enable SkyDrive, then reopen it if asked." : "Required to show your Mac on your phone.";
+                detail: root.screen-requested && !root.screen ? "Turn on SkyDrive. If missing, drag it in or use +." : "Required to show your Mac on your phone.";
                 action: root.screen ? "Allowed" : root.screen-requested ? "Settings" : "Allow";
                 select => { root.act("screen"); }
             }
             Row {
                 y: 105px; height: 49px; title: "Accessibility"; done: root.control;
-                detail: root.control-requested && !root.control ? "Enable SkyDrive for remote control." : "Tap and type from your phone. Optional.";
+                detail: root.control-requested && !root.control ? "Turn on SkyDrive. If missing, drag it in or use +." : "Tap and type from your phone. Optional.";
                 action: root.control ? "Allowed" : root.control-requested ? "Settings" : "Allow";
                 select => { root.act("control"); }
             }

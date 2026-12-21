@@ -1,4 +1,5 @@
 #include "runtime/gui_runtime.h"
+#include "mac_permission_guide.h"
 
 #include <SDL3/SDL_timer.h>
 
@@ -99,6 +100,7 @@ bool GuiRuntime::CheckAccessibilityPermission() {
 }
 
 void GuiRuntime::RequestMacMicrophoneAccess() {
+  DismissMacPermissionGuide();
   const auto status = [AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio];
   if (status == AVAuthorizationStatusNotDetermined) {
     // Poll the result with the other permissions. No capture session is started.
@@ -190,6 +192,7 @@ void GuiRuntime::RequestLocalNetworkAccess() {
 }
 
 void GuiRuntime::ReviewLocalNetworkAccess() {
+  DismissMacPermissionGuide();
   if (mac_local_path_->load() != LocalPath::blocked) return;
   mac_network_review_ = true;
   mac_network_left_app_ = false;
@@ -238,6 +241,7 @@ bool GuiRuntime::ToggleSkyDriveAwake() {
 
 void GuiRuntime::OpenAccessibilityPreferences() {
   if (mac_permission_migration_task_.valid()) return;
+  ArmMacPermissionGuide(MacPermissionPane::Accessibility);
   if (!mac_accessibility_permission_requested_) {
     NSDictionary *options = @{(__bridge id)kAXTrustedCheckOptionPrompt : @YES};
     AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options);
@@ -249,6 +253,7 @@ void GuiRuntime::OpenAccessibilityPreferences() {
 
 void GuiRuntime::OpenScreenRecordingPreferences() {
   if (mac_permission_migration_task_.valid()) return;
+  ArmMacPermissionGuide(MacPermissionPane::ScreenRecording);
   if (@available(macOS 10.15, *)) {
     if (!mac_screen_recording_permission_requested_) {
       CGRequestScreenCaptureAccess();
@@ -312,6 +317,8 @@ void GuiRuntime::RefreshMacPermissionStatus(bool force) {
 
   mac_screen_recording_permission_granted_ = CheckScreenRecordingPermission();
   mac_accessibility_permission_granted_ = CheckAccessibilityPermission();
+  UpdateMacPermissionGuide(mac_screen_recording_permission_granted_,
+                           mac_accessibility_permission_granted_);
   mac_permission_last_check_tick_ = now;
   mac_permission_status_initialized_ = true;
 
